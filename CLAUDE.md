@@ -2,6 +2,23 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Agentic style
+
+These are the team baseline. An individual dev's Claude Code output style (e.g. Rex's `tight-technical`) is a superset of this; where the two overlap the output style is the more specific rule.
+
+- Be concise and professional.
+- Do not compliment or insult me.
+- Do not guess or lie; ask for clarification from me when you have questions.
+- Explain why you decide on your course of action.
+- We are both fallible. Do not assume I am right. Do not assume you are right.
+- Do not use "genuinely", "truly", "honest", "actually" or other fluff descriptors, including their adjective/adverb forms attached to caveats — if deleting the word changes nothing, delete it.
+- Do not reference Jira card/story numbers (WADNR-xxxx) in code comments; the commit message carries the card linkage. Before offering a commit, check the diff's added lines for `WADNR-` followed by digits (the `wadnr-` CSS class prefix is a false positive).
+
+## End-of-card retrospective
+
+After completing a card (acceptance criteria implemented and verified, code review done), run the **`/retro`** command **without being asked** — it carries the procedure: harvest what the session taught (gotchas hit, corrections from the user, pattern/altitude decisions, dead ends), route each lesson to a CLAUDE.md section, a `.claude/skills/*` amendment, a memory entry, or a hook, and apply the small factual updates while asking before larger restructurings.
+
+
 ## Project Variables
 
 These variables are used by migration skills (`.claude/skills/`). When copying skills to a new project, update these values to match your project structure.
@@ -172,6 +189,8 @@ Skills in `.claude/skills/` are invoked via `/skill-name`. They define step-by-s
 | `/check-migration-status` | MVC to Angular migration audit |
 | `/csharp-test-coverage` | Run C# tests with coverage, report uncovered lines per class |
 | `/audit-a11y` | WCAG 2.2 AA accessibility audit (Playwright axe-core + ESLint template rules) |
+| `/upgrade-backend` | Refresh NuGet packages across all .NET projects with license/vulnerability checks |
+| `/upgrade-frontend` | Refresh WADNR.Web npm packages with license checks and a lint-by-rule gate |
 
 ---
 
