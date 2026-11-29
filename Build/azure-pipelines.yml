@@ -84,8 +84,11 @@ stages:
   - job: BuildAPI
     displayName: Build API
     condition: eq(variables['build'], 'true')
+    # Managed DevOps Pool (8 vCPU / 32 GB, stateless, ubuntu-24.04 image): faster than hosted for this
+    # three-image build. See sitka-aks-terraform `West US/azdo-managed-pool`. To revert, set this back to
+    # `vmImage: ubuntu-latest`.
     pool:
-      vmImage: ubuntu-latest
+      name: esa-managed-linux
     steps:
     - checkout: self
       fetchDepth: 0
