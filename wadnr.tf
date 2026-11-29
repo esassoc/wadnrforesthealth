@@ -17,14 +17,6 @@ variable "resourceGroupName" {
   type = string
 }
 
-variable "sqlUsername" {
-  type = string
-}
-
-variable "sqlPassword" {
-  type = string
-}
-
 variable "databaseName" {
   type = string
 }
@@ -402,28 +394,6 @@ resource "azurerm_key_vault_access_policy" "thisPipeline" {
   ]
 }
 
-resource "azurerm_key_vault_secret" "sqlAdminPass" {
-  name                         = "sqlAdministratorPassword"
-  value                        = var.sqlPassword
-  key_vault_id                 = azurerm_key_vault.web.id
-
-  tags                         = local.tags
-  depends_on = [
-    azurerm_key_vault_access_policy.thisPipeline
-  ]
-}
- 
-resource "azurerm_key_vault_secret" "sqlAdminUser" {
-  name                         = "sqlAdministratorUsername"
-  value                        = var.sqlUsername
-  key_vault_id                 = azurerm_key_vault.web.id
-
-  tags                         = local.tags
-  depends_on = [
-    azurerm_key_vault_access_policy.thisPipeline
-  ]
-}
- 
 resource "azurerm_key_vault_secret" "sqlApiUsername" {
   name                         = "sqlApiUsername"
   value                        = var.sqlApiUsername
