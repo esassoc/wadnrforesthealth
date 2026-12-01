@@ -191,6 +191,7 @@ Skills in `.claude/skills/` are invoked via `/skill-name`. They define step-by-s
 | `/audit-a11y` | WCAG 2.2 AA accessibility audit (Playwright axe-core + ESLint template rules) |
 | `/upgrade-backend` | Refresh NuGet packages across all .NET projects with license/vulnerability checks |
 | `/upgrade-frontend` | Refresh WADNR.Web npm packages with license checks and a lint-by-rule gate |
+| `/wadnr-story-writing` | Write, refine or review a WADNR Jira card's description and acceptance criteria |
 
 ---
 
