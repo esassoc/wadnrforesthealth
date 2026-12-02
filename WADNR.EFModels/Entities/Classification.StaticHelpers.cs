@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using WADNR.Models.DataTransferObjects;
 using WADNR.Common;
@@ -21,6 +23,26 @@ public static class Classifications
     public static async Task<ClassificationDetail?> GetByIDAsDetailAsync(WADNRDbContext dbContext, int id)
         => await ClassificationProjections.AsDetail(dbContext.Classifications.AsNoTracking().Where(x => x.ClassificationID == id))
             .SingleOrDefaultAsync();
+
+    /// <summary>The ClassificationDescription column's length (varchar(300)), read from the scaffolded entity.</summary>
+    public static readonly int ClassificationDescriptionMaxLength = typeof(Classification)
+        .GetProperty(nameof(Classification.ClassificationDescription))!
+        .GetCustomAttribute<StringLengthAttribute>()!.MaximumLength;
+
+    /// <summary>
+    /// Returns an error message if the description will not fit its column once sanitized, or null. Sanitizing can
+    /// lengthen the HTML (a targeted link gains rel="noopener noreferrer"), so the stored value is what is measured.
+    /// </summary>
+    public static string? ValidateUpsert(ClassificationUpsertRequest dto)
+    {
+        var length = RichTextSanitizer.Sanitize(dto.ClassificationDescription)?.Length ?? 0;
+        if (length > ClassificationDescriptionMaxLength)
+        {
+            return $"The description is too long: it is {length} characters as stored, including formatting, and the limit is {ClassificationDescriptionMaxLength}.";
+        }
+
+        return null;
+    }
 
     public static async Task<ClassificationDetail?> CreateAsync(WADNRDbContext dbContext, ClassificationUpsertRequest dto)
     {
