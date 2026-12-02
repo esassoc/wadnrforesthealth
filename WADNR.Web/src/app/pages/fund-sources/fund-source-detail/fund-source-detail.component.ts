@@ -3,6 +3,7 @@ import { AfterViewChecked, Component, DestroyRef, inject, Input, ViewChild } fro
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
 import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
+import { trustSanitizedHtml } from "src/app/shared/helpers/sanitize-html";
 import { RouterLink } from "@angular/router";
 import { DialogService } from "@ngneat/dialog";
 import { BehaviorSubject, combineLatest, distinctUntilChanged, filter, map, Observable, of, shareReplay, startWith, Subject, switchMap, take } from "rxjs";
@@ -256,7 +257,7 @@ export class FundSourceDetailComponent implements AfterViewChecked {
     private loadAboutContent(html: string | null | undefined): void {
         const content = html || "";
         this.editedAboutContent = content;
-        this.aboutContentSubject.next(this.sanitizer.bypassSecurityTrustHtml(content));
+        this.aboutContentSubject.next(trustSanitizedHtml(this.sanitizer, content));
         this.aboutIsEmptySubject.next(content.trim().length === 0);
     }
 

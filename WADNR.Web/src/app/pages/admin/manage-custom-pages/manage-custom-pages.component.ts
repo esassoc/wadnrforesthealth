@@ -1,6 +1,7 @@
 import { Component, OnInit } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
+import { trustSanitizedHtml } from "src/app/shared/helpers/sanitize-html";
 import { ColDef, GridOptions } from "ag-grid-community";
 import { BehaviorSubject, Observable, of, switchMap, map, startWith, shareReplay } from "rxjs";
 import { DialogService } from "@ngneat/dialog";
@@ -76,7 +77,7 @@ export class ManageCustomPagesComponent implements OnInit {
                     map(detail => ({
                         loading: false,
                         html: detail.CustomPageContent
-                            ? this.sanitizer.bypassSecurityTrustHtml(detail.CustomPageContent)
+                            ? trustSanitizedHtml(this.sanitizer, detail.CustomPageContent)
                             : null,
                     } as PreviewState)),
                     startWith({ loading: true, html: null } as PreviewState)

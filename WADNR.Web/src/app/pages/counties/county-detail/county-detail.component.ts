@@ -3,6 +3,7 @@ import { AfterViewChecked, Component, DestroyRef, OnInit, ViewChild, inject } fr
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
 import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
+import { trustSanitizedHtml } from "src/app/shared/helpers/sanitize-html";
 import { ActivatedRoute } from "@angular/router";
 import { EditorComponent, TINYMCE_SCRIPT_SRC } from "@tinymce/tinymce-angular";
 import { Feature } from "geojson";
@@ -135,7 +136,7 @@ export class CountyDetailComponent implements OnInit, AfterViewChecked {
         );
 
         this.countyContentSafeHtml$ = this.county$.pipe(
-            map((c) => this.sanitizer.bypassSecurityTrustHtml(c?.CountyContent ?? ""))
+            map((c) => trustSanitizedHtml(this.sanitizer, c?.CountyContent))
         );
 
         this.hasContent$ = this.county$.pipe(

@@ -3,6 +3,7 @@ import { Component, Input, OnInit, ViewChild, AfterViewChecked, inject, DestroyR
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { HttpErrorResponse } from "@angular/common/http";
 import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
+import { trustSanitizedHtml } from "src/app/shared/helpers/sanitize-html";
 import { BehaviorSubject, of, map } from "rxjs";
 import { NavigationEnd, Router } from "@angular/router";
 import { catchError, distinctUntilChanged, filter, startWith, switchMap, tap } from "rxjs/operators";
@@ -105,7 +106,7 @@ export class CustomPageComponent implements OnInit, AfterViewChecked {
     }
 
     public safeHtml(content: string | null | undefined): SafeHtml {
-        return this.sanitizer.bypassSecurityTrustHtml(content ?? "");
+        return trustSanitizedHtml(this.sanitizer, content);
     }
 
     public enterEdit(): void {

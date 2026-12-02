@@ -1,6 +1,7 @@
 import { AsyncPipe, DatePipe } from "@angular/common";
 import { Component } from "@angular/core";
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from "@angular/platform-browser";
+import { trustSanitizedHtml } from "src/app/shared/helpers/sanitize-html";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { DialogService } from "@ngneat/dialog";
 import { Map } from "leaflet";
@@ -88,7 +89,7 @@ export class InteractionEventDetailComponent {
     ) {}
 
     public sanitizeHtml(html: string | null | undefined): SafeHtml {
-        return html ? this.sanitizer.bypassSecurityTrustHtml(html) : "";
+        return html ? trustSanitizedHtml(this.sanitizer, html) : "";
     }
 
     ngOnInit(): void {
