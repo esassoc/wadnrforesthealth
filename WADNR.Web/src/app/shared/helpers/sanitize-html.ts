@@ -46,6 +46,9 @@ const CODE_ELEMENTS = ["PRE", "CODE"];
 // data: URLs: only a base64 raster image in an <img src>, the same rule as the server's RichTextSanitizer.
 // DOMPurify on its own allows any data: URL on media elements.
 const INLINE_RASTER_IMAGE = /^\s*data:image\/(png|jpe?g|gif|webp);base64,[a-z0-9+/=\s]+$/i;
+// Only URL-valued attributes are checked for data: URLs, so alt or title text that happens to start with "data:" is
+// left alone. srcset is forbidden outright (below): it holds a list of URLs, and DOMPurify only checks the first one.
+const URL_ATTRIBUTES = new Set(["src", "href", "xlink:href", "action", "formaction", "poster", "background", "cite", "longdesc", "data"]);
 
 purifier.addHook("uponSanitizeAttribute", (node, data) => {
     if (data.attrName === "class") {
@@ -59,7 +62,7 @@ purifier.addHook("uponSanitizeAttribute", (node, data) => {
         return;
     }
     const isInlineRasterImage = node.nodeName === "IMG" && data.attrName === "src" && INLINE_RASTER_IMAGE.test(data.attrValue);
-    if (/^\s*data:/i.test(data.attrValue) && !isInlineRasterImage) {
+    if (URL_ATTRIBUTES.has(data.attrName) && /^\s*data:/i.test(data.attrValue) && !isInlineRasterImage) {
         data.keepAttr = false;
         return;
     }
@@ -95,6 +98,9 @@ const FORBIDDEN_TAGS = ["style", "form", "input", "button", "select", "option", 
 const PURIFY_CONFIG = {
     ADD_ATTR: ["target"],
     FORBID_TAGS: FORBIDDEN_TAGS,
+    // id and name: the app's global styles target some ids (#dropdown-host is fixed to the viewport at z-index 1060),
+    // and both can shadow document properties. The editor writes neither. srcset: see URL_ATTRIBUTES above.
+    FORBID_ATTR: ["id", "name", "srcset"],
 };
 
 /** Returns `html` with anything that can run script removed. Null and undefined become "". */
@@ -122,12 +128,18 @@ legendPurifier.addHook("uponSanitizeAttribute", (_node, data) => {
 });
 legendPurifier.addHook("afterSanitizeAttributes", addNoopener);
 
+// The legend markup is the app's own, and its scoped styles may rely on its structure, so it keeps id and name.
+const LEGEND_PURIFY_CONFIG = {
+    ADD_ATTR: ["target"],
+    FORBID_TAGS: FORBIDDEN_TAGS,
+};
+
 /** Returns serialized map-legend markup with anything that can run script removed. Null and undefined become "". */
 export const sanitizeMapLegendHtml = (html: string | null | undefined): string => {
     if (!html) {
         return "";
     }
-    return legendPurifier.sanitize(html, PURIFY_CONFIG);
+    return legendPurifier.sanitize(html, LEGEND_PURIFY_CONFIG);
 };
 
 /**

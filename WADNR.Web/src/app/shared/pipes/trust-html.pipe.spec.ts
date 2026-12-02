@@ -78,6 +78,21 @@ describe("TrustHtmlPipe", () => {
         expect(render(`<img src="data:image/webp;base64,UklGRg==">`)).toBe(`<img src="data:image/webp;base64,UklGRg==">`);
     });
 
+    it("drops id, name and srcset", () => {
+        const result = render(
+            `<div id="dropdown-host"><a name="cookie" href="https://example.com/">x</a>` +
+                `<img src="https://example.com/a.png" srcset="https://example.com/a.png 1x, data:image/svg+xml;base64,PHN2Zy8+ 2x" alt="a"></div>`
+        );
+
+        expect(result).toBe(`<div><a href="https://example.com/">x</a><img src="https://example.com/a.png" alt="a"></div>`);
+    });
+
+    it("keeps text attributes that start with data:", () => {
+        expect(render(`<img src="https://example.com/chart.png" alt="Data: monthly rainfall" title="data: 2026">`)).toBe(
+            `<img src="https://example.com/chart.png" alt="Data: monthly rainfall" title="data: 2026">`
+        );
+    });
+
     it("keeps rich-text formatting", () => {
         const html =
             `<h2>Title</h2>` +
@@ -126,6 +141,10 @@ describe("sanitizeMapLegendHtml", () => {
             `</span></div>`;
 
         expect(sanitizeMapLegendHtml(legend)).toBe(legend);
+    });
+
+    it("keeps ids, as before", () => {
+        expect(sanitizeMapLegendHtml(`<div id="legend-1" class="legend"><span>x</span></div>`)).toBe(`<div id="legend-1" class="legend"><span>x</span></div>`);
     });
 
     it("still strips script, event handlers and javascript: URLs", () => {

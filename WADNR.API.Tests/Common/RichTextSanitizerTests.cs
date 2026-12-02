@@ -173,6 +173,25 @@ public class RichTextSanitizerTests
     }
 
     [TestMethod]
+    public void DropsIdNameAndSrcset()
+    {
+        var result = RichTextSanitizer.Sanitize(
+            "<div id=\"dropdown-host\"><a name=\"cookie\" href=\"https://example.com/\">x</a>" +
+            "<img src=\"https://example.com/a.png\" srcset=\"https://example.com/a.png 1x, data:image/svg+xml;base64,PHN2Zy8+ 2x\" alt=\"a\"></div>");
+
+        Assert.AreEqual("<div><a href=\"https://example.com/\">x</a><img src=\"https://example.com/a.png\" alt=\"a\"></div>", result);
+    }
+
+    [TestMethod]
+    public void KeepsTextAttributesThatStartWithData()
+    {
+        var result = RichTextSanitizer.Sanitize("<img src=\"https://example.com/chart.png\" alt=\"Data: monthly rainfall\" title=\"data: 2026\">");
+
+        Assert.Contains("alt=\"Data: monthly rainfall\"", result);
+        Assert.Contains("title=\"data: 2026\"", result);
+    }
+
+    [TestMethod]
     [DataRow(null)]
     [DataRow("")]
     [DataRow("   ")]

@@ -28,6 +28,8 @@ namespace WADNR.Common;
 ///   - iframes stay removed: the TinyMCE config loads no media plugin, so the editor cannot insert embeds;
 ///   - `target`, `rel` and `colwidth` are kept for the editor's links and tables, and a link with any target gets
 ///     rel="noopener noreferrer";
+///   - `id`, `name` and `srcset` are removed: app styles target some ids, both id and name can shadow document
+///     properties, and srcset is a URL list;
 ///   - `mailto:` and `tel:` links are allowed;
 ///   - `data:` URLs are refused everywhere EXCEPT a base64 raster image (png, jpeg, gif, webp) in an <c>img</c>,
 ///     because the rich-text editor embeds inserted images that way. SVG is excluded: it can carry script. A data:
@@ -90,6 +92,14 @@ public static class RichTextSanitizer
         foreach (var attribute in new[] { "class", "target", "rel", "colwidth" })
         {
             sanitizer.AllowedAttributes.Add(attribute);
+        }
+
+        // id and name: the app's global styles target some ids (#dropdown-host is fixed to the viewport at z-index
+        // 1060), and both can shadow document properties. srcset: a list of URLs, harder to police than src. The
+        // editor writes none.
+        foreach (var attribute in new[] { "id", "name", "srcset" })
+        {
+            sanitizer.AllowedAttributes.Remove(attribute);
         }
 
         foreach (var scheme in new[] { "mailto", "tel", "data" })
