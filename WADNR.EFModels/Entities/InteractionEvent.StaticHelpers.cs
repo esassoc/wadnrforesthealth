@@ -3,6 +3,7 @@ using NetTopologySuite.Features;
 using NetTopologySuite.Geometries;
 using WADNR.Models.DataTransferObjects;
 using WADNR.Models.DataTransferObjects.InteractionEvent;
+using WADNR.Common;
 
 namespace WADNR.EFModels.Entities;
 
@@ -43,7 +44,7 @@ public static class InteractionEvents
             InteractionEventTypeID = dto.InteractionEventTypeID,
             StaffPersonID = dto.StaffPersonID,
             InteractionEventTitle = dto.InteractionEventTitle,
-            InteractionEventDescription = dto.InteractionEventDescription,
+            InteractionEventDescription = RichTextSanitizer.Sanitize(dto.InteractionEventDescription),
             InteractionEventDate = dto.InteractionEventDate
         };
         dbContext.InteractionEvents.Add(entity);
@@ -86,7 +87,7 @@ public static class InteractionEvents
         entity.InteractionEventTypeID = dto.InteractionEventTypeID;
         entity.StaffPersonID = dto.StaffPersonID;
         entity.InteractionEventTitle = dto.InteractionEventTitle;
-        entity.InteractionEventDescription = dto.InteractionEventDescription;
+        entity.InteractionEventDescription = RichTextSanitizer.Sanitize(dto.InteractionEventDescription);
         entity.InteractionEventDate = dto.InteractionEventDate;
 
         // Sync project associations

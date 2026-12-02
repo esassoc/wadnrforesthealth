@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WADNR.Models.DataTransferObjects;
+using WADNR.Common;
 
 namespace WADNR.EFModels.Entities;
 
@@ -57,7 +58,7 @@ public static class Counties
             return null;
         }
 
-        entity.CountyContent = content;
+        entity.CountyContent = RichTextSanitizer.Sanitize(content);
         await dbContext.SaveChangesAsync();
         return new CountyDetail
         {

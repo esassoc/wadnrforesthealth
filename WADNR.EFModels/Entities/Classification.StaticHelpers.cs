@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading.Tasks;
 using WADNR.Models.DataTransferObjects;
+using WADNR.Common;
 
 namespace WADNR.EFModels.Entities;
 
@@ -27,7 +28,7 @@ public static class Classifications
         {
             ClassificationSystemID = dto.ClassificationSystemID,
             DisplayName = dto.DisplayName,
-            ClassificationDescription = dto.ClassificationDescription,
+            ClassificationDescription = RichTextSanitizer.Sanitize(dto.ClassificationDescription),
             ThemeColor = dto.ThemeColor,
             GoalStatement = dto.GoalStatement,
             KeyImageFileResourceID = dto.KeyImageFileResourceID,
@@ -43,7 +44,7 @@ public static class Classifications
         var entity = await dbContext.Classifications.FirstAsync(x => x.ClassificationID == id);
         entity.ClassificationSystemID = dto.ClassificationSystemID;
         entity.DisplayName = dto.DisplayName;
-        entity.ClassificationDescription = dto.ClassificationDescription;
+        entity.ClassificationDescription = RichTextSanitizer.Sanitize(dto.ClassificationDescription);
         entity.ThemeColor = dto.ThemeColor;
         entity.GoalStatement = dto.GoalStatement;
         entity.KeyImageFileResourceID = dto.KeyImageFileResourceID;

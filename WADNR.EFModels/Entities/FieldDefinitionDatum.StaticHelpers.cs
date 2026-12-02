@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using WADNR.Models.DataTransferObjects;
+using WADNR.Common;
 
 namespace WADNR.EFModels.Entities;
 
@@ -31,14 +32,14 @@ public static class FieldDefinitionData
             fieldDefinitionDatum = new FieldDefinitionDatum
             {
                 FieldDefinitionID = fieldDefinitionID,
-                FieldDefinitionDatumValue = upsertRequest.FieldDefinitionDatumValue,
+                FieldDefinitionDatumValue = RichTextSanitizer.Sanitize(upsertRequest.FieldDefinitionDatumValue),
                 FieldDefinitionLabel = upsertRequest.FieldDefinitionLabel,
             };
             dbContext.FieldDefinitionData.Add(fieldDefinitionDatum);
         }
         else
         {
-            fieldDefinitionDatum.FieldDefinitionDatumValue = upsertRequest.FieldDefinitionDatumValue;
+            fieldDefinitionDatum.FieldDefinitionDatumValue = RichTextSanitizer.Sanitize(upsertRequest.FieldDefinitionDatumValue);
             fieldDefinitionDatum.FieldDefinitionLabel = upsertRequest.FieldDefinitionLabel;
         }
 

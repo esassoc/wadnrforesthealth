@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WADNR.Models.DataTransferObjects;
+using WADNR.Common;
 
 namespace WADNR.EFModels.Entities;
 
@@ -120,7 +121,7 @@ public static class CustomPages
 
     public static async Task UpdateContentAsync(WADNRDbContext dbContext, CustomPage entity, CustomPageContentUpsertRequest request)
     {
-        entity.CustomPageContent = request.CustomPageContent;
+        entity.CustomPageContent = RichTextSanitizer.Sanitize(request.CustomPageContent);
         await dbContext.SaveChangesAsync();
     }
 
