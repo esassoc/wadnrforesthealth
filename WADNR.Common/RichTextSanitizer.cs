@@ -6,9 +6,9 @@ namespace WADNR.Common;
 
 /// <summary>
 /// Cleans rich-text HTML before it is saved: custom pages, custom rich text (page content), field definitions,
-/// county, fund source and priority landscape content, classification and project type descriptions,
-/// interaction/event descriptions, program notification email text, project update email intro content, and
-/// custom notification emails.
+/// county, fund source and priority landscape content, classification and project type descriptions, program
+/// notification email text, project update email intro content, and custom notification emails. Interaction/event
+/// descriptions are plain text from a textarea and are stored as entered; the client sanitizes them on display.
 ///
 /// The Angular app renders much of this HTML with Angular's own sanitizer bypassed (so formatting survives), and
 /// some of it goes out in email. The client runs DOMPurify before every bypass too; this keeps scripts, event
