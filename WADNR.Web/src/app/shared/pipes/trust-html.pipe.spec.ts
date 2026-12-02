@@ -61,6 +61,13 @@ describe("TrustHtmlPipe", () => {
         );
     });
 
+    // The table cell dialog writes the padding shorthand.
+    it("keeps table cell padding", () => {
+        const html = `<table><tbody><tr><td style="padding: 8px;">a</td></tr></tbody></table>`;
+
+        expect(render(html)).toBe(html);
+    });
+
     it("drops classes other than language-* on code blocks", () => {
         const result = render(`<a class="modal-backdrop" href="https://example.com/">x</a><pre class="language-sql overlay"><code class="language-sql spinner">select 1</code></pre>`);
 

@@ -88,6 +88,17 @@ public class RichTextSanitizerTests
     }
 
     [TestMethod]
+    public void KeepsTinyMceTableCellPadding()
+    {
+        // The table cell dialog writes the padding shorthand.
+        const string html = "<table><tbody><tr><td style=\"padding: 8px\">a</td></tr></tbody></table>";
+
+        var result = RichTextSanitizer.Sanitize(html);
+
+        Assert.AreEqual(html, result);
+    }
+
+    [TestMethod]
     [DataRow("<a href=\"data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==\">x</a>")]
     [DataRow("<a href=\"data:image/png;base64,iVBORw0KGgo=\">x</a>")]
     [DataRow("<img src=\"data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9YWxlcnQoMSk+\">")]

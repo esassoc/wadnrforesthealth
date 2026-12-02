@@ -48,13 +48,14 @@ public static class RichTextSanitizer
 
     /// <summary>
     /// The inline CSS properties the TinyMCE editor writes: alignment, indentation, underline, table and image sizing
-    /// and placement, table borders and table-cell shading. Nothing that positions or layers content (position, top,
-    /// z-index, ...). AngleSharp, the parser HtmlSanitizer uses, expands the text-decoration shorthand into its
-    /// longhands before checking them, so those are listed too; the client's list has only the shorthand.
+    /// and placement, table borders, and table-cell shading and padding. Nothing that positions or layers content
+    /// (position, top, z-index, ...). AngleSharp, the parser HtmlSanitizer uses, expands the text-decoration and
+    /// padding shorthands into their longhands before checking them, so those are listed too.
     /// </summary>
     private static readonly string[] EditorCssProperties =
     [
-        "text-align", "text-decoration", "text-decoration-line", "text-decoration-style", "text-decoration-color", "width", "min-width", "height", "padding-left", "margin-left", "margin-right",
+        "text-align", "text-decoration", "text-decoration-line", "text-decoration-style", "text-decoration-color", "width", "min-width", "height",
+        "padding", "padding-top", "padding-right", "padding-bottom", "padding-left", "margin-left", "margin-right",
         "float", "display", "vertical-align", "border-collapse", "border-width", "border-style", "border-color",
         "background-color"
     ];

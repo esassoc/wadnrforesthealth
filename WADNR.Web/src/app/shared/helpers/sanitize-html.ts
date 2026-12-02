@@ -17,7 +17,7 @@ import DOMPurify from "dompurify";
 const purifier = DOMPurify(window);
 
 // Inline CSS: keep only what the TinyMCE editor writes (alignment, indentation, underline, table and image sizing and
-// placement, table borders, table-cell shading). Keep in step with RichTextSanitizer.EditorCssProperties on the API.
+// placement, table borders, table-cell shading and padding). Keep in step with RichTextSanitizer.EditorCssProperties on the API.
 // Anything else in a style attribute (position: fixed, a page-sized z-index, ...) could lay stored content over the page.
 const ALLOWED_CSS_PROPERTIES = [
     "text-align",
@@ -25,6 +25,10 @@ const ALLOWED_CSS_PROPERTIES = [
     "width",
     "min-width",
     "height",
+    "padding",
+    "padding-top",
+    "padding-right",
+    "padding-bottom",
     "padding-left",
     "margin-left",
     "margin-right",
@@ -71,8 +75,13 @@ purifier.addHook("uponSanitizeAttribute", (node, data) => {
     }
     const probe = document.createElement("span");
     probe.setAttribute("style", data.attrValue);
-    const kept = ALLOWED_CSS_PROPERTIES.map((property) => [property, probe.style.getPropertyValue(property)])
-        .filter(([, value]) => value && !/url\s*\(|expression\s*\(/i.test(value))
+    const values = new Map(ALLOWED_CSS_PROPERTIES.map((property) => [property, probe.style.getPropertyValue(property)]));
+    // A shorthand (padding) that has a value already carries its longhands (padding-left, ...), so they are not
+    // written out a second time.
+    const coveredByShorthand = (property: string) =>
+        ALLOWED_CSS_PROPERTIES.some((shorthand) => property.startsWith(`${shorthand}-`) && values.get(shorthand));
+    const kept = [...values]
+        .filter(([property, value]) => value && !coveredByShorthand(property) && !/url\s*\(|expression\s*\(/i.test(value))
         .map(([property, value]) => `${property}: ${value};`)
         .join(" ");
     if (kept) {
