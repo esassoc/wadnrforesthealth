@@ -35,6 +35,7 @@ const ALLOWED_CSS_PROPERTIES = [
     "float",
     "display",
     "vertical-align",
+    "border-spacing",
     "border-collapse",
     "border-width",
     "border-style",
@@ -102,7 +103,7 @@ purifier.addHook("afterSanitizeAttributes", addNoopener);
 
 // DOMPurify keeps these by default. None is something the rich-text editor produces, and each lets content restyle
 // the page or collect input (a fake sign-in form, say). DOMPurify already drops script, iframe, object and embed.
-const FORBIDDEN_TAGS = ["style", "form", "input", "button", "select", "option", "optgroup", "textarea", "label", "fieldset", "legend"];
+const FORBIDDEN_TAGS = ["style", "form", "input", "button", "select", "option", "optgroup", "textarea", "label", "fieldset", "legend", "dialog"];
 
 const PURIFY_CONFIG = {
     ADD_ATTR: ["target"],
@@ -110,6 +111,9 @@ const PURIFY_CONFIG = {
     // id and name: the app's global styles target some ids (#dropdown-host is fixed to the viewport at z-index 1060),
     // and both can shadow document properties. The editor writes neither. srcset: see URL_ATTRIBUTES above.
     FORBID_ATTR: ["id", "name", "srcset"],
+    // dialog (above): an open <dialog> lays itself over the page. data-* attributes: the editor doesn't write them
+    // and the server strips them, but Bootstrap's data API acts on them (data-bs-dismiss can remove an element).
+    ALLOW_DATA_ATTR: false,
 };
 
 /** Returns `html` with anything that can run script removed. Null and undefined become "". */
