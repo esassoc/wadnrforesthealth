@@ -180,7 +180,7 @@ The `docker-compose.yml` + `docker-compose.override.yml` define these services:
 | **wadnr.api** | `wadnr/api` | `3211:8080` (HTTP), `3212:8081` (HTTPS) | The main REST API |
 | **wadnr.scalar** | `wadnr/scalar` | `5611:8080`, `5612:8081` | API documentation (Scalar UI) |
 | **wadnr.gdalapi** | `wadnr/gdalapi` | `3213:8080` | Geospatial processing (GDAL) |
-| **geoserver** | `kartoza/geoserver:2.28.0` | `3280:8080` | Map tile server (WMS/WFS) |
+| **geoserver** | `kartoza/geoserver:3.0.2` | `3280:8080` | Map tile server (WMS/WFS) |
 | **sitkacapture** | `containersesaqa.azurecr.io/sitkacapture:latest` | `3216:3216` | Screenshot/PDF capture service |
 
 **Legacy comparison**: In the old stack, you just hit F5 and IIS Express served everything as one process. Now F5 launches a fleet of Docker containers, each responsible for a different concern.
