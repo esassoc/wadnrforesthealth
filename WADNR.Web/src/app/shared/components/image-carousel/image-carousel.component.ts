@@ -1,5 +1,4 @@
 import { Component, Input, OnInit, OnDestroy, OnChanges, SimpleChanges, signal } from "@angular/core";
-import { DomSanitizer, SafeStyle } from "@angular/platform-browser";
 import { environment } from "src/environments/environment";
 
 export interface ImageCarouselItem {
@@ -28,8 +27,6 @@ export class ImageCarouselComponent implements OnInit, OnChanges, OnDestroy {
 
     private timer: any;
 
-    constructor(private sanitizer: DomSanitizer) {}
-
     ngOnInit(): void {
         this.startTimer();
     }
@@ -46,9 +43,14 @@ export class ImageCarouselComponent implements OnInit, OnChanges, OnDestroy {
         this.stopTimer();
     }
 
-    getSlideBackgroundUrl(image: ImageCarouselItem): SafeStyle {
+    /**
+     * The slide's background-image value. Angular does not sanitize [style.*] bindings (they are set one property at
+     * a time, so a value cannot add other declarations), so no bypass is needed. The GUID is URI-encoded, which
+     * escapes the double quotes and backslashes that could end the url("...") string early.
+     */
+    getSlideBackgroundUrl(image: ImageCarouselItem): string {
         const url = `${environment.mainAppApiUrl}/file-resources/${encodeURIComponent(image.FileResourceGUID)}`;
-        return this.sanitizer.bypassSecurityTrustStyle(`url('${url}')`);
+        return `url("${url}")`;
     }
 
     goToSlide(index: number): void {

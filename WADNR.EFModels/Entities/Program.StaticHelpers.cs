@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using WADNR.Models.DataTransferObjects;
+using WADNR.Common;
 
 namespace WADNR.EFModels.Entities;
 
@@ -563,7 +564,7 @@ public static partial class Programs
             ProgramID = programID,
             ProgramNotificationTypeID = request.ProgramNotificationTypeID,
             RecurrenceIntervalID = request.RecurrenceIntervalID,
-            NotificationEmailText = request.NotificationEmailText
+            NotificationEmailText = RichTextSanitizer.Sanitize(request.NotificationEmailText)
         };
         dbContext.ProgramNotificationConfigurations.Add(entity);
         await dbContext.SaveChangesAsync();
@@ -588,7 +589,7 @@ public static partial class Programs
 
         entity.ProgramNotificationTypeID = request.ProgramNotificationTypeID;
         entity.RecurrenceIntervalID = request.RecurrenceIntervalID;
-        entity.NotificationEmailText = request.NotificationEmailText;
+        entity.NotificationEmailText = RichTextSanitizer.Sanitize(request.NotificationEmailText);
 
         await dbContext.SaveChangesAsync();
 

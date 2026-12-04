@@ -11,6 +11,9 @@ https://github.com/typescript-eslint/tslint-to-eslint-config/blob/master/docs/FA
 
 Happy linting! 💖
 */
+// The sanitize-before-bypass rule is shared with eslint.sanitizer.config.js, the CI gate that runs only that rule.
+const sanitizerRule = require("./eslint.sanitizer-rule");
+
 module.exports = {
     "env": {
         "browser": true,
@@ -299,6 +302,12 @@ module.exports = {
                 "@angular-eslint/template/no-autofocus": "warn",
                 "@angular-eslint/template/table-scope": "warn"
             }
+        },
+        {
+            // No bypassSecurityTrust* outside src/app/shared/helpers/sanitize-html.ts; see eslint.sanitizer-rule.js.
+            "files": sanitizerRule.files,
+            "excludedFiles": sanitizerRule.ignores,
+            "rules": sanitizerRule.rules
         }
     ]
 };

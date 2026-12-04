@@ -102,6 +102,15 @@
                         }
                     }
                 },
+                "test": {
+                    "builder": "@angular/build:unit-test",
+                    "options": {
+                        "buildTarget": "WADNR.Web:build",
+                        "tsConfig": "src/tsconfig.spec.json",
+                        "runner": "vitest",
+                        "include": ["src/app/shared/pipes/**/*.spec.ts", "src/app/shared/helpers/**/*.spec.ts"]
+                    }
+                },
                 "lint": {
                     "builder": "@angular-eslint/builder:lint",
                     "options": {

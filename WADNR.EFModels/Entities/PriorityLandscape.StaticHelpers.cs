@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using WADNR.Models.DataTransferObjects;
 using WADNR.Models.DataTransferObjects.PriorityLandscape;
+using WADNR.Common;
 
 namespace WADNR.EFModels.Entities;
 
@@ -31,10 +32,10 @@ public static class PriorityLandscapes
         var entity = new PriorityLandscape
         {
             PriorityLandscapeName = dto.PriorityLandscapeName,
-            PriorityLandscapeDescription = dto.PriorityLandscapeDescription,
+            PriorityLandscapeDescription = RichTextSanitizer.Sanitize(dto.PriorityLandscapeDescription),
             PlanYear = dto.PlanYear,
             PriorityLandscapeCategoryID = dto.PriorityLandscapeCategoryID,
-            PriorityLandscapeExternalResources = dto.PriorityLandscapeExternalResources,
+            PriorityLandscapeExternalResources = RichTextSanitizer.Sanitize(dto.PriorityLandscapeExternalResources),
             PriorityLandscapeAboveMapText = dto.PriorityLandscapeAboveMapText
         };
         dbContext.PriorityLandscapes.Add(entity);
@@ -48,10 +49,10 @@ public static class PriorityLandscapes
             .FirstAsync(x => x.PriorityLandscapeID == priorityLandscapeID);
 
         entity.PriorityLandscapeName = dto.PriorityLandscapeName;
-        entity.PriorityLandscapeDescription = dto.PriorityLandscapeDescription;
+        entity.PriorityLandscapeDescription = RichTextSanitizer.Sanitize(dto.PriorityLandscapeDescription);
         entity.PlanYear = dto.PlanYear;
         entity.PriorityLandscapeCategoryID = dto.PriorityLandscapeCategoryID;
-        entity.PriorityLandscapeExternalResources = dto.PriorityLandscapeExternalResources;
+        entity.PriorityLandscapeExternalResources = RichTextSanitizer.Sanitize(dto.PriorityLandscapeExternalResources);
         entity.PriorityLandscapeAboveMapText = dto.PriorityLandscapeAboveMapText;
 
         await dbContext.SaveChangesAsync();

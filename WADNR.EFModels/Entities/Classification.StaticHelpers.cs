@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using WADNR.Models.DataTransferObjects;
+using WADNR.Common;
 
 namespace WADNR.EFModels.Entities;
 
@@ -21,13 +24,33 @@ public static class Classifications
         => await ClassificationProjections.AsDetail(dbContext.Classifications.AsNoTracking().Where(x => x.ClassificationID == id))
             .SingleOrDefaultAsync();
 
+    /// <summary>The ClassificationDescription column's length (varchar(300)), read from the scaffolded entity.</summary>
+    public static readonly int ClassificationDescriptionMaxLength = typeof(Classification)
+        .GetProperty(nameof(Classification.ClassificationDescription))!
+        .GetCustomAttribute<StringLengthAttribute>()!.MaximumLength;
+
+    /// <summary>
+    /// Returns an error message if the description will not fit its column once sanitized, or null. Sanitizing can
+    /// lengthen the HTML (a targeted link gains rel="noopener noreferrer"), so the stored value is what is measured.
+    /// </summary>
+    public static string? ValidateUpsert(ClassificationUpsertRequest dto)
+    {
+        var length = RichTextSanitizer.Sanitize(dto.ClassificationDescription)?.Length ?? 0;
+        if (length > ClassificationDescriptionMaxLength)
+        {
+            return $"The description is too long: it is {length} characters as stored, including formatting, and the limit is {ClassificationDescriptionMaxLength}.";
+        }
+
+        return null;
+    }
+
     public static async Task<ClassificationDetail?> CreateAsync(WADNRDbContext dbContext, ClassificationUpsertRequest dto)
     {
         var entity = new Classification
         {
             ClassificationSystemID = dto.ClassificationSystemID,
             DisplayName = dto.DisplayName,
-            ClassificationDescription = dto.ClassificationDescription,
+            ClassificationDescription = RichTextSanitizer.Sanitize(dto.ClassificationDescription),
             ThemeColor = dto.ThemeColor,
             GoalStatement = dto.GoalStatement,
             KeyImageFileResourceID = dto.KeyImageFileResourceID,
@@ -43,7 +66,7 @@ public static class Classifications
         var entity = await dbContext.Classifications.FirstAsync(x => x.ClassificationID == id);
         entity.ClassificationSystemID = dto.ClassificationSystemID;
         entity.DisplayName = dto.DisplayName;
-        entity.ClassificationDescription = dto.ClassificationDescription;
+        entity.ClassificationDescription = RichTextSanitizer.Sanitize(dto.ClassificationDescription);
         entity.ThemeColor = dto.ThemeColor;
         entity.GoalStatement = dto.GoalStatement;
         entity.KeyImageFileResourceID = dto.KeyImageFileResourceID;

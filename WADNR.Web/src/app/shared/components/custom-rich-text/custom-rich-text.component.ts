@@ -6,6 +6,7 @@ import { AlertContext } from "../../models/enums/alert-context.enum";
 import { EditorComponent, TINYMCE_SCRIPT_SRC } from "@tinymce/tinymce-angular";
 import TinyMCEHelpers from "../../helpers/tiny-mce-helpers";
 import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
+import { trustSanitizedHtml } from "src/app/shared/helpers/sanitize-html";
 import { CustomRichTextService } from "src/app/shared/generated/api/custom-rich-text.service";
 import { FormsModule } from "@angular/forms";
 import { AsyncPipe } from "@angular/common";
@@ -71,7 +72,7 @@ export class CustomRichTextComponent implements OnInit, AfterViewChecked {
 
     private loadCustomRichText(customRichText: { FirmaPageContent?: string }) {
         const content = customRichText.FirmaPageContent || "";
-        this.customRichTextContentSubject.next(this.sanitizer.bypassSecurityTrustHtml(content));
+        this.customRichTextContentSubject.next(trustSanitizedHtml(this.sanitizer, content));
         this.editedContent = content;
         this.isEmptyContentSubject.next(!content || content.trim().length === 0);
         this.isLoadingSubject.next(false);

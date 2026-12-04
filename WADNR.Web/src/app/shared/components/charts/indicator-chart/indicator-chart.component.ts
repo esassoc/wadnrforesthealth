@@ -3,6 +3,7 @@ import { CommonModule } from "@angular/common";
 import { IndicatorService } from "src/app/shared/generated/api/indicator.service";
 import { FileResourceService } from "src/app/shared/generated/api/file-resource.service";
 import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
+import { trustHttpResourceUrl } from "src/app/shared/helpers/sanitize-html";
 import { getFileResourceUrl } from "src/app/shared/utils/file-resource-utils";
 import { Observable, of } from "rxjs";
 import { catchError, map, startWith, shareReplay } from "rxjs/operators";
@@ -105,13 +106,8 @@ export class IndicatorChartComponent implements OnChanges {
         return getFileResourceUrl(this.fileResourceService, this.sanitizer, guid);
     }
 
+    /** The chart's source URL for its iframe, only if it is http(s) or app-relative (see trustHttpResourceUrl). */
     public getSafeUrl(url?: string | null): SafeResourceUrl | null {
-        if (!url) return null;
-        try {
-            return this.sanitizer.bypassSecurityTrustResourceUrl(url);
-        } catch (e) {
-            console.error("Failed to sanitize url", e);
-            return null;
-        }
+        return trustHttpResourceUrl(this.sanitizer, url);
     }
 }

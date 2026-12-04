@@ -23,6 +23,7 @@ using WADNR.Models.DataTransferObjects;
 using WADNR.Models.DataTransferObjects.Invoice;
 using WADNR.Models.DataTransferObjects.InvoicePaymentRequest;
 using WADNR.Models.DataTransferObjects.ProjectUpdate;
+using WADNR.Common;
 
 namespace WADNR.API.Controllers;
 
@@ -2799,7 +2800,7 @@ public class ProjectController(
         var message = new MailMessage
         {
             Subject = request.Subject,
-            Body = request.NotificationContent ?? string.Empty,
+            Body = RichTextSanitizer.Sanitize(request.NotificationContent) ?? string.Empty,
             IsBodyHtml = true
         };
 
@@ -2838,7 +2839,7 @@ public class ProjectController(
         var message = new MailMessage
         {
             Subject = request.Subject,
-            Body = request.NotificationContent ?? string.Empty,
+            Body = RichTextSanitizer.Sanitize(request.NotificationContent) ?? string.Empty,
             IsBodyHtml = true
         };
         message.To.Add(new MailAddress(currentUser.Email, currentUser.FullName));
