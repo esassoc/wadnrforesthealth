@@ -373,7 +373,7 @@ stages:
               sqlAdministratorPassword: '$(kv-sqlAdministratorPassword)'
               desiredSqlUsername: '$(sqlGeoserverUsername)'
               desiredSqlPassword: '$(SQL_GEOSERVER_PASSWORD)'
-              roles: 'db_datareader'
+              roles: 'GeoServerReader' # defined in WADNR.Database/Security/GeoServerReader.sql; other roles are removed by the post-deploy script
 
 - stage: DeployGeoServer
   displayName: Deploy GeoServer
