@@ -1,6 +1,6 @@
 <wps>
   <id>WPSInfoImpl--6a1bba1a:18188084c2d:-8000</id>
-  <enabled>true</enabled>
+  <enabled>false</enabled>
   <name>WPS</name>
   <title>Prototype GeoServer WPS</title>
   <versions>

@@ -1,6 +1,6 @@
 <csw>
   <id>csw</id>
-  <enabled>true</enabled>
+  <enabled>false</enabled>
   <name>My GeoServer CSW</name>
   <title>My GeoServer CSW</title>
   <maintainer>http://geoserver.org/comm</maintainer>

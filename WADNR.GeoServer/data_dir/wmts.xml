@@ -1,6 +1,6 @@
 <wmts>
   <id>WMTSInfoImpl--5d7df96a:16925a779e8:-8000</id>
-  <enabled>true</enabled>
+  <enabled>false</enabled>
   <name>WMTS</name>
   <title>GeoServer Web Map Tile Service</title>
   <maintainer>http://geoserver.org/com</maintainer>
