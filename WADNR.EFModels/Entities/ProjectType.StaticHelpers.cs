@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading.Tasks;
 using WADNR.Models.DataTransferObjects;
+using WADNR.Common;
 
 namespace WADNR.EFModels.Entities;
 
@@ -38,7 +39,7 @@ public static class ProjectTypes
         {
             TaxonomyBranchID = taxonomyBranchID,
             ProjectTypeName = dto.ProjectTypeName,
-            ProjectTypeDescription = dto.ProjectTypeDescription,
+            ProjectTypeDescription = RichTextSanitizer.Sanitize(dto.ProjectTypeDescription),
             ProjectTypeCode = dto.ProjectTypeCode,
             ThemeColor = dto.ThemeColor,
             ProjectTypeSortOrder = dto.ProjectTypeSortOrder,
@@ -57,7 +58,7 @@ public static class ProjectTypes
             entity.TaxonomyBranchID = dto.TaxonomyBranchID.Value;
         }
         entity.ProjectTypeName = dto.ProjectTypeName;
-        entity.ProjectTypeDescription = dto.ProjectTypeDescription;
+        entity.ProjectTypeDescription = RichTextSanitizer.Sanitize(dto.ProjectTypeDescription);
         entity.ProjectTypeCode = dto.ProjectTypeCode;
         entity.ThemeColor = dto.ThemeColor;
         entity.ProjectTypeSortOrder = dto.ProjectTypeSortOrder;

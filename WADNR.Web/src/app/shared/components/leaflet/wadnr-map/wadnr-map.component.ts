@@ -12,6 +12,7 @@ import { NgSelectModule } from "@ng-select/ng-select";
 import { FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from "@angular/forms";
 import { LegendItem } from "src/app/shared/models/legend-item";
 import { DomSanitizer } from "@angular/platform-browser";
+import { trustSanitizedMapLegendHtml } from "src/app/shared/helpers/sanitize-html";
 import { GroupedLayers } from "src/scripts/leaflet.groupedlayercontrol";
 
 @Component({
@@ -288,7 +289,7 @@ export class WADNRMapComponent implements OnInit, AfterViewInit, OnChanges, OnDe
                 legendItem.Title = obj.group && obj.group.name ? obj.group.name : obj.name;
                 if (LeafletHelperService.hasLegendHtml(obj.layer)) {
                     const legendHtml = obj.layer.legendHtml;
-                    legendItem.LegendHtml = this.sanitizer.bypassSecurityTrustHtml(legendHtml);
+                    legendItem.LegendHtml = trustSanitizedMapLegendHtml(this.sanitizer, legendHtml);
                 } else if (LeafletHelperService.hasUrl(obj.layer)) {
                     legendItem.WmsUrl = LeafletHelperService.getLayerUrl(obj.layer);
                     const wmsParams = (obj.layer as unknown as L.TileLayer.WMS).wmsParams;

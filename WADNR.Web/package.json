@@ -15,8 +15,10 @@
         "build-ci": "node --max_old_space_size=8000 ./node_modules/@angular/cli/bin/ng build --configuration=qa",
         "build-prod": "node --max_old_space_size=8000 ./node_modules/@angular/cli/bin/ng build --configuration=production",
         "test": "ng test",
+        "test:ci": "ng test --watch=false",
         "lint": "ng lint",
         "lint-fix": "ng lint --fix",
+        "lint:sanitizer": "eslint -c eslint.sanitizer.config.js \"src/**/*.ts\"",
         "e2e": "npx playwright test",
         "e2e:headed": "npx playwright test --headed",
         "e2e:ui": "npx playwright test --ui",
@@ -62,6 +64,7 @@
         "@types/wellknown": "^0.5.8",
         "ag-grid-angular": "^34.3.1",
         "ag-grid-community": "^34.3.1",
+        "dompurify": "3.4.18",
         "esri-leaflet": "^3.1.0",
         "esri-leaflet-renderers": "^3.0.1",
         "font-awesome": "^4.7.0",
@@ -107,7 +110,9 @@
         "eslint-plugin-prefer-arrow": "^1.2.3",
         "eslint-plugin-simple-import-sort": "^12.1.1",
         "eslint-plugin-unused-imports": "^4.4.1",
+        "jsdom": "29.1.1",
         "ts-node": "~10.9.2",
-        "typescript": "^5.9.3"
+        "typescript": "^5.9.3",
+        "vitest": "4.1.12"
     }
 }

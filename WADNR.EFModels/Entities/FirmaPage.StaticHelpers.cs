@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using WADNR.Models.DataTransferObjects;
+using WADNR.Common;
 
 namespace WADNR.EFModels.Entities;
 
@@ -21,7 +22,7 @@ public static class FirmaPages
             return null;
         }
 
-        firmaPage.FirmaPageContent = upsertRequest.FirmaPageContent;
+        firmaPage.FirmaPageContent = RichTextSanitizer.Sanitize(upsertRequest.FirmaPageContent);
         await dbContext.SaveChangesAsync();
 
         return await GetByFirmaPageTypeAsDetailAsync(dbContext, firmaPageTypeID);

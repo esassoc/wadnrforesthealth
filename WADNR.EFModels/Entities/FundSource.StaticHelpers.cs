@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using WADNR.Models.DataTransferObjects;
 using WADNR.Models.DataTransferObjects.FundSource;
 using WADNR.Models.DataTransferObjects.FundSourceAllocation;
+using WADNR.Common;
 
 namespace WADNR.EFModels.Entities;
 
@@ -111,7 +112,7 @@ public static class FundSources
             return null;
         }
 
-        entity.AboutThisFundSource = string.IsNullOrWhiteSpace(aboutThisFundSource) ? null : aboutThisFundSource;
+        entity.AboutThisFundSource = string.IsNullOrWhiteSpace(aboutThisFundSource) ? null : RichTextSanitizer.Sanitize(aboutThisFundSource);
         await dbContext.SaveChangesAsync();
         return await GetByIDAsDetailAsync(dbContext, fundSourceID);
     }

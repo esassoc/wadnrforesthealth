@@ -2,6 +2,7 @@ import { FileResourceService } from "src/app/shared/generated/api/file-resource.
 import { AsyncPipe, DatePipe } from "@angular/common";
 import { Component } from "@angular/core";
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from "@angular/platform-browser";
+import { trustSanitizedHtml } from "src/app/shared/helpers/sanitize-html";
 import { ActivatedRoute } from "@angular/router";
 import { Map } from "leaflet";
 import * as L from "leaflet";
@@ -99,7 +100,7 @@ export class PriorityLandscapeDetailComponent {
     ) {}
 
     public sanitizeHtml(html: string | null | undefined): SafeHtml {
-        return html ? this.sanitizer.bypassSecurityTrustHtml(html) : "";
+        return html ? trustSanitizedHtml(this.sanitizer, html) : "";
     }
 
     ngOnInit(): void {

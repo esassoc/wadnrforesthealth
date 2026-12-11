@@ -1,6 +1,7 @@
 import { CommonModule } from "@angular/common";
 import { Component } from "@angular/core";
 import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
+import { trustSanitizedMapLegendHtml } from "src/app/shared/helpers/sanitize-html";
 
 import { MarkerHelper } from "src/app/shared/helpers/marker-helper";
 import { ProjectStagesAsSelectDropdownOptions } from "src/app/shared/generated/enum/project-stage-enum";
@@ -38,7 +39,7 @@ export class ProjectStageMapLegendComponent {
             const rawHtml: string = String(icon?.options?.html ?? "");
             return {
                 id,
-                html: this.sanitizer.bypassSecurityTrustHtml(rawHtml),
+                html: trustSanitizedMapLegendHtml(this.sanitizer, rawHtml),
                 label: this.resolveLabel(id),
             };
         });

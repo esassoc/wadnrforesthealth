@@ -1,6 +1,7 @@
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using WADNR.Models.DataTransferObjects.ProjectUpdate;
+using WADNR.Common;
 
 namespace WADNR.EFModels.Entities;
 
@@ -34,13 +35,13 @@ public static class ProjectUpdateConfigurations
 
         config.EnableProjectUpdateReminders = request.EnableProjectUpdateReminders;
         config.ProjectUpdateKickOffDate = request.ProjectUpdateKickOffDate;
-        config.ProjectUpdateKickOffIntroContent = request.ProjectUpdateKickOffIntroContent;
+        config.ProjectUpdateKickOffIntroContent = RichTextSanitizer.Sanitize(request.ProjectUpdateKickOffIntroContent);
         config.SendPeriodicReminders = request.SendPeriodicReminders;
         config.ProjectUpdateReminderInterval = request.ProjectUpdateReminderInterval;
-        config.ProjectUpdateReminderIntroContent = request.ProjectUpdateReminderIntroContent;
+        config.ProjectUpdateReminderIntroContent = RichTextSanitizer.Sanitize(request.ProjectUpdateReminderIntroContent);
         config.SendCloseOutNotification = request.SendCloseOutNotification;
         config.ProjectUpdateCloseOutDate = request.ProjectUpdateCloseOutDate;
-        config.ProjectUpdateCloseOutIntroContent = request.ProjectUpdateCloseOutIntroContent;
+        config.ProjectUpdateCloseOutIntroContent = RichTextSanitizer.Sanitize(request.ProjectUpdateCloseOutIntroContent);
 
         await dbContext.SaveChangesAsync();
     }

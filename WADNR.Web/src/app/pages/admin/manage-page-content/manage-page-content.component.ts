@@ -1,6 +1,7 @@
 import { Component, OnInit } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
+import { trustSanitizedHtml } from "src/app/shared/helpers/sanitize-html";
 import { ColDef, GridOptions } from "ag-grid-community";
 import { BehaviorSubject, Observable, of, switchMap, map, startWith, shareReplay, first } from "rxjs";
 import { DialogService } from "@ngneat/dialog";
@@ -68,7 +69,7 @@ export class ManagePageContentComponent implements OnInit {
                     map(detail => ({
                         loading: false,
                         html: detail.FirmaPageContent
-                            ? this.sanitizer.bypassSecurityTrustHtml(detail.FirmaPageContent)
+                            ? trustSanitizedHtml(this.sanitizer, detail.FirmaPageContent)
                             : null,
                     } as PreviewState)),
                     startWith({ loading: true, html: null } as PreviewState)

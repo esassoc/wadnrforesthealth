@@ -53,6 +53,12 @@ public class ClassificationController(
     [AdminFeature]
     public async Task<ActionResult<ClassificationDetail>> Create([FromBody] ClassificationUpsertRequest dto)
     {
+        var validationError = Classifications.ValidateUpsert(dto);
+        if (validationError != null)
+        {
+            return BadRequest(new { message = validationError });
+        }
+
         var created = await Classifications.CreateAsync(DbContext, dto);
         if (created == null)
         {
@@ -66,6 +72,12 @@ public class ClassificationController(
     [EntityNotFound(typeof(Classification), "classificationID")]
     public async Task<ActionResult<ClassificationDetail>> Update([FromRoute] int classificationID, [FromBody] ClassificationUpsertRequest dto)
     {
+        var validationError = Classifications.ValidateUpsert(dto);
+        if (validationError != null)
+        {
+            return BadRequest(new { message = validationError });
+        }
+
         var updated = await Classifications.UpdateAsync(DbContext, classificationID, dto);
         return RequireNotNullThrowNotFound(updated, "Classification", classificationID);
     }
