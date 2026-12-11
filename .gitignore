@@ -70,3 +70,5 @@ WADNR.API.Tests/environment.json
 
 # Test results output
 TestResults/
+# Terraform working directories (downloaded providers and modules)
+.terraform/
