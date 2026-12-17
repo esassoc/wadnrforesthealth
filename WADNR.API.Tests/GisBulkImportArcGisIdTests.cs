@@ -3,9 +3,11 @@ using Microsoft.EntityFrameworkCore;
 using NetTopologySuite.Features;
 using NetTopologySuite.Geometries;
 using NetTopologySuite.IO.Converters;
+using WADNR.API.Controllers;
 using WADNR.API.Services;
 using WADNR.API.Tests.Helpers;
 using WADNR.EFModels.Entities;
+using WADNR.Models.DataTransferObjects;
 using WADNR.Models.DataTransferObjects.GisBulkImport;
 
 namespace WADNR.API.Tests;
@@ -287,6 +289,215 @@ public class GisBulkImportArcGisIdTests
             easternCountiesAfterFirstRun,
             await AssignedCountyIDsAsync(db, projectIDByIdentifier["PROJ-EAST"]),
             "Region assignment deletes and re-inserts, so a re-import must land on the same set, not a doubled one.");
+    }
+
+    #endregion
+
+    #region Point features
+
+    private const double EastLon = -118.45;
+    private const double EastLat = 46.45;
+    private const double NorthwestLon = -122.35;
+    private const double NorthwestLat = 48.45;
+
+    [TestMethod]
+    public async Task ImportProjects_SetsSimpleLocationOnly_WhenFeatureIsPoint()
+    {
+        await using var db = NewContext();
+        var point = PointAt(EastLon, EastLat);
+        var request = await ArrangePointsAsync(db, (Identifier, point));
+
+        var result = await GisBulkImports.ImportProjectsAsync(db, _attemptID, request);
+
+        Assert.AreEqual(1, result.ProjectsCreated);
+        Assert.AreEqual(0, result.LocationsCreated);
+        Assert.IsFalse(result.Warnings.Any(w => w.Contains("Treatment import failed")), string.Join(" | ", result.Warnings));
+
+        db.ChangeTracker.Clear();
+        var project = await SingleImportedProjectAsync(db);
+        AssertSimpleLocation(project, EastLon, EastLat);
+
+        // Unfiltered on ImportedFromGisUpload: the treatment proc writes its own ProjectLocation rows
+        // without that flag, and a point must not produce one of those either.
+        Assert.AreEqual(0, await db.ProjectLocations.CountAsync(l => l.ProjectID == project.ProjectID),
+            "A point must never be saved as a ProjectLocation.");
+        Assert.AreEqual(0, await db.Treatments.CountAsync(t => t.ProjectID == project.ProjectID));
+
+        var expectedCounties = await ExpectedCountyIDsAsync(db, point);
+        Assert.AreEqual(1, expectedCounties.Count, "The test point should fall in exactly one county.");
+        CollectionAssert.AreEquivalent(expectedCounties, await AssignedCountyIDsAsync(db, project.ProjectID));
+        CollectionAssert.AreEquivalent(await ExpectedRegionIDsAsync(db, point), await AssignedRegionIDsAsync(db, project.ProjectID));
+    }
+
+    [TestMethod]
+    public async Task ImportProjects_OverwritesSimpleLocationAndRegions_WhenPointIsReImported()
+    {
+        await using var db = NewContext();
+        var request = await ArrangePointsAsync(db, (Identifier, PointAt(EastLon, EastLat)));
+        await GisBulkImports.ImportProjectsAsync(db, _attemptID, request);
+
+        db.ChangeTracker.Clear();
+        var moved = PointAt(NorthwestLon, NorthwestLat);
+        await StagePointsAsync(db, (Identifier, moved));
+        var secondRun = await GisBulkImports.ImportProjectsAsync(db, _attemptID, request);
+
+        Assert.AreEqual(0, secondRun.ProjectsCreated);
+        Assert.AreEqual(1, secondRun.ProjectsUpdated);
+
+        db.ChangeTracker.Clear();
+        var project = await SingleImportedProjectAsync(db);
+        AssertSimpleLocation(project, NorthwestLon, NorthwestLat);
+        CollectionAssert.AreEquivalent(await ExpectedCountyIDsAsync(db, moved), await AssignedCountyIDsAsync(db, project.ProjectID));
+
+        // The old coordinates exist nowhere else once overwritten.
+        var audit = await SimpleLocationAuditLogs(db, project.ProjectID).SingleAsync();
+        Assert.AreEqual(PointAt(EastLon, EastLat).AsText(), audit.OriginalValue);
+        Assert.AreEqual(moved.AsText(), audit.NewValue);
+
+        await StagePointsAsync(db, (Identifier, moved));
+        await GisBulkImports.ImportProjectsAsync(db, _attemptID, request);
+        Assert.AreEqual(1, await SimpleLocationAuditLogs(db, project.ProjectID).CountAsync(), "An unmoved point must not be audited.");
+    }
+
+    [TestMethod]
+    public async Task ImportProjects_KeepsExistingAreasAndTreatments_WhenReImportedAsPoint()
+    {
+        await using var db = NewContext();
+        var request = await ArrangeMultiAsync(db, (Identifier, EasternWashington()));
+        await GisBulkImports.ImportProjectsAsync(db, _attemptID, request);
+
+        db.ChangeTracker.Clear();
+        var projectID = (await SingleImportedProjectAsync(db)).ProjectID;
+        var locationIDs = await db.ProjectLocations.Where(l => l.ProjectID == projectID).Select(l => l.ProjectLocationID).ToListAsync();
+        var treatmentIDs = await db.Treatments.Where(t => t.ProjectID == projectID).Select(t => t.TreatmentID).ToListAsync();
+        Assert.IsTrue(locationIDs.Count > 0 && treatmentIDs.Count > 0, "The polygon import should have created both.");
+
+        await StagePointsAsync(db, (Identifier, PointAt(NorthwestLon, NorthwestLat)));
+        await GisBulkImports.ImportProjectsAsync(db, _attemptID, request);
+
+        db.ChangeTracker.Clear();
+        AssertSimpleLocation(await SingleImportedProjectAsync(db), NorthwestLon, NorthwestLat);
+        CollectionAssert.AreEquivalent(locationIDs,
+            await db.ProjectLocations.Where(l => l.ProjectID == projectID).Select(l => l.ProjectLocationID).ToListAsync());
+        CollectionAssert.AreEquivalent(treatmentIDs,
+            await db.Treatments.Where(t => t.ProjectID == projectID).Select(t => t.TreatmentID).ToListAsync());
+    }
+
+    [TestMethod]
+    public async Task ImportProjects_UsesFirstPointAndWarns_WhenProjectHasSeveralPoints()
+    {
+        await using var db = NewContext();
+        var request = await ArrangePointsAsync(db,
+            (Identifier, PointAt(EastLon, EastLat)),
+            (Identifier, PointAt(NorthwestLon, NorthwestLat)));
+
+        var result = await GisBulkImports.ImportProjectsAsync(db, _attemptID, request);
+
+        Assert.AreEqual(1, result.ProjectsCreated);
+        Assert.IsTrue(result.Warnings.Any(w => w.Contains("more than one distinct point")), string.Join(" | ", result.Warnings));
+
+        db.ChangeTracker.Clear();
+        AssertSimpleLocation(await SingleImportedProjectAsync(db), EastLon, EastLat);
+    }
+
+    [TestMethod]
+    public async Task ImportProjects_StoresPoint_WhenFeatureIsSingleMemberMultiPoint()
+    {
+        await using var db = NewContext();
+        var multiPoint = new MultiPoint([(Point)PointAt(EastLon, EastLat)]) { SRID = 4326 };
+        var request = await ArrangePointsAsync(db, (Identifier, multiPoint));
+
+        var result = await GisBulkImports.ImportProjectsAsync(db, _attemptID, request);
+
+        Assert.IsFalse(result.Warnings.Any(w => w.Contains("more than one distinct point")));
+        db.ChangeTracker.Clear();
+        AssertSimpleLocation(await SingleImportedProjectAsync(db), EastLon, EastLat);
+    }
+
+    [TestMethod]
+    public async Task UploadAndProcessFile_DropsPoints_WhenPointsNotAllowed()
+    {
+        await using var db = NewContext();
+        await SeedFixtureAsync(db);
+
+        await StageFeaturesAsync(db, (Identifier, PointAt(EastLon, EastLat)));
+
+        var detail = await GisBulkImports.GetAttemptDetailAsync(db, _attemptID);
+        Assert.AreEqual(0, detail!.FeatureCount);
+        Assert.AreNotEqual(true, detail.FileUploadSuccessful);
+    }
+
+    [TestMethod]
+    public async Task ImportProjects_StillCreatesTreatments_WhenPolygonIsInvalid()
+    {
+        // The proc excludes points by dimension, and SQL Server throws 24144 when asked for the dimension
+        // of an invalid instance. That would surface only as a swallowed "treatment import failed" warning.
+        await using var db = NewContext();
+        var bowtie = new Polygon(new LinearRing(
+        [
+            new Coordinate(-118.5, 46.4), new Coordinate(-118.4, 46.5), new Coordinate(-118.4, 46.4),
+            new Coordinate(-118.5, 46.5), new Coordinate(-118.5, 46.4)
+        ])) { SRID = 4326 };
+        Assert.IsFalse(bowtie.IsValid);
+        var request = await ArrangeMultiAsync(db, (Identifier, bowtie));
+
+        var result = await GisBulkImports.ImportProjectsAsync(db, _attemptID, request);
+
+        Assert.AreEqual(0, result.Warnings.Count, string.Join(" | ", result.Warnings));
+        db.ChangeTracker.Clear();
+        var projectID = (await SingleImportedProjectAsync(db)).ProjectID;
+        Assert.AreEqual(1, await db.Treatments.CountAsync(t => t.ProjectID == projectID));
+    }
+
+    [TestMethod]
+    [DataRow("Point", 5, "Multi Polygon", 3, "B", DisplayName = "Polygons win over an earlier point layer")]
+    [DataRow("Multi Polygon", 0, "3D Point", 4, "B", DisplayName = "Empty polygon layer is passed over")]
+    [DataRow("Line String", 5, "Multi Point", 4, "B", DisplayName = "Unusable layer is passed over")]
+    [DataRow("Point", 5, "Multi Surface", 3, "B", DisplayName = "Curved polygons count as polygons")]
+    [DataRow("Unknown (any)", 5, "Point", 3, "A", DisplayName = "Earlier untyped layer is not displaced by points")]
+    [DataRow("Line String", 5, "Line String", 4, "A", DisplayName = "Falls back to the first layer")]
+    public void SelectLayerToImport_PicksFirstUsableLayer(string typeA, int countA, string typeB, int countB, string expected)
+    {
+        var selected = GisBulkImportController.SelectLayerToImport(
+        [
+            new GdbFeatureClassPreview { FeatureClassName = "A", FeatureType = typeA, FeatureCount = countA },
+            new GdbFeatureClassPreview { FeatureClassName = "B", FeatureType = typeB, FeatureCount = countB }
+        ]);
+
+        Assert.AreEqual(expected, selected.FeatureClassName);
+    }
+
+    private static IQueryable<AuditLog> SimpleLocationAuditLogs(WADNRDbContext dbContext, int projectID) =>
+        dbContext.AuditLogs.AsNoTracking()
+            .Where(a => a.ProjectID == projectID && a.ColumnName == nameof(Project.ProjectLocationPoint));
+
+    private static Geometry PointAt(double longitude, double latitude) => new Point(longitude, latitude) { SRID = 4326 };
+
+    private static void AssertSimpleLocation(Project project, double longitude, double latitude)
+    {
+        Assert.AreEqual((int)ProjectLocationSimpleTypeEnum.PointOnMap, project.ProjectLocationSimpleTypeID);
+        Assert.IsInstanceOfType(project.ProjectLocationPoint, typeof(Point));
+        Assert.AreEqual(4326, project.ProjectLocationPoint!.SRID);
+        Assert.AreEqual(longitude, project.ProjectLocationPoint.Coordinate.X, 1e-9);
+        Assert.AreEqual(latitude, project.ProjectLocationPoint.Coordinate.Y, 1e-9);
+    }
+
+    private async Task<GisBulkImportRequest> ArrangePointsAsync(
+        WADNRDbContext dbContext, params (string Identifier, Geometry Geometry)[] features)
+    {
+        await SeedFixtureAsync(dbContext);
+        await StagePointsAsync(dbContext, features);
+        return await BuildRequestAsync(dbContext);
+    }
+
+    private async Task StagePointsAsync(WADNRDbContext dbContext, params (string Identifier, Geometry Geometry)[] features) =>
+        await GisBulkImports.UploadAndProcessFileAsync(
+            dbContext, _attemptID, BuildMultiFeatureGeoJson(features), allowPoints: true);
+
+    private async Task<Project> SingleImportedProjectAsync(WADNRDbContext dbContext)
+    {
+        var projectID = (await ImportedProjectsAsync(dbContext)).Single();
+        return await dbContext.Projects.AsNoTracking().SingleAsync(p => p.ProjectID == projectID);
     }
 
     #endregion

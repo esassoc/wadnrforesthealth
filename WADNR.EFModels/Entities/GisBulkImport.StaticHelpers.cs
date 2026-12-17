@@ -52,6 +52,23 @@ public static class GisBulkImports
         };
     }
 
+    private static AuditLog BuildSimpleLocationAuditLog(
+        int projectID, NetTopologySuite.Geometries.Geometry previousPoint, NetTopologySuite.Geometries.Geometry newPoint,
+        int gisUploadAttemptID, int personID, DateTime auditDate) =>
+        new()
+        {
+            PersonID = personID,
+            AuditLogDate = auditDate,
+            AuditLogEventTypeID = AuditLogEventType.Modified.AuditLogEventTypeID,
+            TableName = nameof(Project),
+            RecordID = projectID,
+            ColumnName = nameof(Project.ProjectLocationPoint),
+            OriginalValue = previousPoint?.AsText(),
+            NewValue = newPoint.AsText(),
+            AuditDescription = $"Simple location set from GIS bulk upload #{gisUploadAttemptID}",
+            ProjectID = projectID
+        };
+
     public static async Task<List<GisUploadSourceOrganizationSummary>> ListSourceOrganizationsAsync(WADNRDbContext dbContext)
     {
         return await dbContext.GisUploadSourceOrganizations
@@ -98,7 +115,15 @@ public static class GisBulkImports
             .SingleOrDefaultAsync();
     }
 
-    public static async Task UploadAndProcessFileAsync(WADNRDbContext dbContext, int gisUploadAttemptID, string geoJson)
+    /// <summary>
+    /// Stages the features of an uploaded layer onto an attempt, replacing anything staged before.
+    /// </summary>
+    /// <param name="allowPoints">
+    /// Also stage Point / MultiPoint features, which import as the project's simple location. Off by
+    /// default so the scheduled feeds stay polygon-only.
+    /// </param>
+    public static async Task UploadAndProcessFileAsync(
+        WADNRDbContext dbContext, int gisUploadAttemptID, string geoJson, bool allowPoints = false)
     {
         var attempt = await dbContext.GisUploadAttempts
             .FirstAsync(x => x.GisUploadAttemptID == gisUploadAttemptID);
@@ -182,11 +207,10 @@ public static class GisBulkImports
 
         foreach (var feature in featureCollection)
         {
-            // Only areal geometry is usable: every downstream consumer treats a ProjectLocation as a
-            // project *area* (acreage, treatment footprints, region/county intersection). Legacy
-            // filtered to Polygon / MultiPolygon in IsUsableFeatureGeoJson; the rewrite only skipped
-            // null geometry, so a point or line feature would have produced a zero-acre location.
-            if (!IsUsableGeometry(feature.Geometry)) continue;
+            // Areal geometry becomes a ProjectLocation, which every downstream consumer treats as a
+            // project *area* (acreage, treatment footprints, region/county intersection). Points, when
+            // allowed, only ever become the project's simple location. Anything else is unusable.
+            if (!IsAreaGeometry(feature.Geometry) && !(allowPoints && IsPointGeometry(feature.Geometry))) continue;
 
             feature.Geometry.SRID = 4326;
 
@@ -208,6 +232,18 @@ public static class GisBulkImports
 
             dbContext.GisFeatures.Add(gisFeature);
             featureList.Add((gisFeature, feature));
+        }
+
+        if (featureList.Count == 0)
+        {
+            // Nothing usable in the layer. Reset every flag, since an earlier upload may have set them.
+            attempt.FileUploadSuccessful = false;
+            attempt.FeaturesSaved = false;
+            attempt.AttributesSaved = false;
+            attempt.AreaCalculationComplete = false;
+            attempt.ImportedToGeoJson = false;
+            await dbContext.SaveChangesWithNoAuditingAsync();
+            return;
         }
 
         await dbContext.SaveChangesWithNoAuditingAsync(); // Single save — all GisFeatureIDs now populated
@@ -583,6 +619,7 @@ public static class GisBulkImports
         // skipped) straight onto the result. Nothing here is undone by a retry of the transaction
         // below, and nothing here needs to be.
         var plans = new List<ProjectPlan>(featuresByProject.Count);
+        var projectsWithSeveralPoints = 0;
         foreach (var projectGroup in featuresByProject)
         {
             var projectIdentifier = projectGroup.Key;
@@ -676,7 +713,8 @@ public static class GisBulkImports
                 Identifier = projectIdentifier,
                 OriginalIdentifier = originalIdentifier,
                 ProjectName = projectName,
-                Features = projectGroup.ToList(),
+                AreaFeatures = projectGroup.Where(f => IsAreaGeometry(f.GisFeatureGeometry)).ToList(),
+                SimpleLocationPoint = ResolveSimpleLocationPoint(projectGroup, out var distinctPointCount),
                 ExistingProjectID = existingProject?.ProjectID,
                 ProjectStageID = projectStageID,
                 FeatureStartDate = featureStartDate,
@@ -684,6 +722,25 @@ public static class GisBulkImports
                 LandownerValues = landownerValues,
                 LeadImplementerOrganizationID = leadImplementerOrganizationID
             });
+
+            if (distinctPointCount > 1)
+            {
+                projectsWithSeveralPoints++;
+            }
+        }
+
+        var pointProjectCount = plans.Count(p => p.SimpleLocationPoint != null);
+        if (pointProjectCount > 0)
+        {
+            result.Warnings.Add(
+                $"{pointProjectCount} project(s) were imported from point features. Each point was saved as the " +
+                "project's simple location; no detailed locations or treatments were created from points.");
+        }
+        if (projectsWithSeveralPoints > 0)
+        {
+            result.Warnings.Add(
+                $"{projectsWithSeveralPoints} project(s) had more than one distinct point. A project has a single " +
+                "simple location, so the first point in the file was used for each.");
         }
 
         // ---- Write phase ---------------------------------------------------------------------------
@@ -753,6 +810,24 @@ public static class GisBulkImports
                     plan.Project = newProject;
                     plan.WasCreated = true;
                 }
+
+                // The uploaded point always wins, including over one already on the project. Set here so
+                // the region assignment in phase 8 sees it.
+                if (plan.SimpleLocationPoint != null)
+                {
+                    // Audited explicitly: the field-level audit below skips geometry, and this is the only
+                    // record of a point someone placed by hand.
+                    var previousPoint = plan.Project.ProjectLocationPoint;
+                    if (!plan.WasCreated && previousPoint?.EqualsExact(plan.SimpleLocationPoint) != true)
+                    {
+                        dbContext.AuditLogs.Add(BuildSimpleLocationAuditLog(
+                            plan.Project.ProjectID, previousPoint, plan.SimpleLocationPoint,
+                            gisUploadAttemptID, auditPersonID, auditDate));
+                    }
+
+                    plan.Project.ProjectLocationPoint = plan.SimpleLocationPoint;
+                    plan.Project.ProjectLocationSimpleTypeID = (int)ProjectLocationSimpleTypeEnum.PointOnMap;
+                }
             }
 
             // Field-level Audit Log rows for updated projects, captured while the tracker still knows
@@ -800,13 +875,18 @@ public static class GisBulkImports
             }
             await dbContext.SaveChangesWithNoAuditingAsync();
 
-            // ---- Phase 5: drop prior ProjectArea locations for every affected project -------------
+            // ---- Phase 5: drop prior ProjectArea locations for every project getting new ones -----
             // One SELECT and two deletes for the whole import, replacing three statements per project
-            // (matching legacy's DeleteFull behavior).
+            // (matching legacy's DeleteFull behavior). Point-only projects are left out: phase 6 has
+            // nothing to recreate for them, so deleting would just lose their areas and treatments.
             var affectedProjectIDs = plans.Select(p => p.Project.ProjectID).ToList();
+            var projectIDsWithNewAreas = plans
+                .Where(p => p.AreaFeatures.Count > 0)
+                .Select(p => p.Project.ProjectID)
+                .ToList();
 
             var locationIDsToDelete = await dbContext.ProjectLocations
-                .Where(pl => affectedProjectIDs.Contains(pl.ProjectID)
+                .Where(pl => projectIDsWithNewAreas.Contains(pl.ProjectID)
                     && pl.ProjectLocationTypeID == (int)ProjectLocationTypeEnum.ProjectArea
                     && pl.ProgramID == sourceOrg.ProgramID)
                 .Select(pl => pl.ProjectLocationID)
@@ -827,7 +907,7 @@ public static class GisBulkImports
             // ---- Phase 6: all locations, one SaveChanges ------------------------------------------
             foreach (var plan in plans)
             {
-                foreach (var feature in plan.Features)
+                foreach (var feature in plan.AreaFeatures)
                 {
                     dbContext.ProjectLocations.Add(BuildLocation(
                         plan, feature, featureMetadata[feature.GisFeatureID],
@@ -898,6 +978,7 @@ public static class GisBulkImports
                 // "Failed executing DbCommand" entry for the failing proc call sits in the same request
                 // trace, so the two correlate.
                 treatmentsImported = false;
+                result.TreatmentImportFailed = true;
                 result.Warnings.Add(
                     "Treatment import failed, so no treatments were created for this upload. Projects and " +
                     $"locations were still imported. Quote GIS upload attempt {gisUploadAttemptID} when " +
@@ -957,7 +1038,12 @@ public static class GisBulkImports
         public required string Identifier { get; init; }
         public required string OriginalIdentifier { get; init; }
         public required string ProjectName { get; init; }
-        public required List<GisFeature> Features { get; init; }
+
+        /// <summary>Features that become ProjectLocation rows. Point features are never in here.</summary>
+        public required List<GisFeature> AreaFeatures { get; init; }
+
+        /// <summary>The project's simple location, when it was uploaded as points rather than areas.</summary>
+        public NetTopologySuite.Geometries.Point SimpleLocationPoint { get; init; }
 
         /// <summary>The project this identifier matched, or null when one will be created.</summary>
         public int? ExistingProjectID { get; init; }
@@ -1519,11 +1605,47 @@ DROP TABLE #ImportProject;
     }
 
     /// <summary>
-    /// Whether a staged GeoJSON feature's geometry is usable as a project area. Ports legacy's
+    /// Whether a feature's geometry is usable as a project area. Ports legacy's
     /// IsUsableFeatureGeoJson / ListOfValidGeoJsonTypes, which accepted Polygon and MultiPolygon only.
     /// </summary>
-    private static bool IsUsableGeometry(NetTopologySuite.Geometries.Geometry geometry) =>
+    private static bool IsAreaGeometry(NetTopologySuite.Geometries.Geometry geometry) =>
         geometry is NetTopologySuite.Geometries.Polygon or NetTopologySuite.Geometries.MultiPolygon;
+
+    /// <summary>Whether a feature's geometry is usable as a project's simple location.</summary>
+    private static bool IsPointGeometry(NetTopologySuite.Geometries.Geometry geometry) =>
+        geometry is NetTopologySuite.Geometries.Point or NetTopologySuite.Geometries.MultiPoint && !geometry.IsEmpty;
+
+    /// <summary>
+    /// The simple location for a project uploaded as points: the first point in file order, rather than
+    /// a centroid, which could land somewhere no work happened. Null when the project has any area
+    /// feature, because its simple location is then derived from those areas.
+    /// </summary>
+    private static NetTopologySuite.Geometries.Point ResolveSimpleLocationPoint(
+        IEnumerable<GisFeature> projectFeatures, out int distinctPointCount)
+    {
+        distinctPointCount = 0;
+
+        var features = projectFeatures.OrderBy(f => f.GisImportFeatureKey).ToList();
+        if (features.Any(f => IsAreaGeometry(f.GisFeatureGeometry)))
+        {
+            return null;
+        }
+
+        // Coordinates covers Point and MultiPoint alike. Rebuilt as a 2D Point because
+        // CK_Project_ProjectLocationPoint_IsPointData rejects a MultiPoint, even a single-member one.
+        var coordinates = features
+            .Where(f => IsPointGeometry(f.GisFeatureGeometry))
+            .SelectMany(f => f.GisFeatureGeometry.Coordinates)
+            .Select(c => new NetTopologySuite.Geometries.Coordinate(c.X, c.Y))
+            .ToList();
+        if (coordinates.Count == 0)
+        {
+            return null;
+        }
+
+        distinctPointCount = coordinates.Distinct().Count();
+        return new NetTopologySuite.Geometries.Point(coordinates[0]) { SRID = 4326 };
+    }
 
     /// <summary>
     /// Applies the source organization's include/exclude column configuration to the feature set.

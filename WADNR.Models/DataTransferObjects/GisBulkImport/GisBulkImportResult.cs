@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace WADNR.Models.DataTransferObjects.GisBulkImport;
 
 public class GisBulkImportResult
@@ -12,6 +14,10 @@ public class GisBulkImportResult
     public List<GisBulkImportProjectResult> UpdatedProjects { get; set; } = new();
     public List<GisBulkImportProjectResult> BlockedProjects { get; set; } = new();
     public List<string> Warnings { get; set; } = new();
+
+    /// <summary>Server-side only: tells a failure apart from the informational entries in Warnings.</summary>
+    [JsonIgnore]
+    public bool TreatmentImportFailed { get; set; }
 }
 
 public class GisBulkImportProjectResult

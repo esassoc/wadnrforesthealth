@@ -79,6 +79,8 @@ export class UploadStepComponent implements OnInit {
                 const errorMsg = err?.error?.ErrorMessage || "Failed to upload file.";
                 this.alertService.pushAlert(new Alert(errorMsg, AlertContext.Danger));
                 this.isUploading$.next(false);
+                // A rejected file clears whatever an earlier upload staged, so the step is no longer complete.
+                this.workflowProgressService.triggerRefresh();
             },
         });
     }

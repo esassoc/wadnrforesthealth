@@ -62,7 +62,11 @@ declare @otherAcresColName varchar(500) = (select GisMetadataAttributeName from 
 -- column is carried across, which keeps the existing predicates (including the redundant
 -- GisUploadAttemptID filter) valid without touching them.
 if object_id('tempdb.dbo.#AttemptFeature') is not null drop table #AttemptFeature
-select * into #AttemptFeature from dbo.GisFeature where GisUploadAttemptID = @piGisUploadAttemptID
+--
+-- Area features only. Everything below writes a ProjectLocation and a Treatment per feature, and a point
+-- feature must produce neither: it is imported as the project's simple location instead. MakeValid comes
+-- first because STDimension throws (error 24144) on an invalid instance, and staged polygons can be invalid.
+select * into #AttemptFeature from dbo.GisFeature where GisUploadAttemptID = @piGisUploadAttemptID and GisFeatureGeometry.MakeValid().STDimension() > 0
 create unique clustered index IX_AttemptFeature on #AttemptFeature (GisFeatureID)
 
 if object_id('tempdb.dbo.#AttemptMetadata') is not null drop table #AttemptMetadata
@@ -765,6 +769,9 @@ join dbo.Treatment t on p.ProjectID = t.ProjectID
 join dbo.ProjectLocation pl on pl.ProjectLocationID = t.ProjectLocationID
 group by p.ProjectID) y on x.ProjectID = y.ProjectID
 where x.CreateGisUploadAttemptID = @piGisUploadAttemptID
+-- Only projects this run created treatments for. An attempt can be re-uploaded, and one re-uploaded as
+-- points has already had its simple location set from the file, which its older treatments must not replace.
+and x.ProjectID in (select tt.ProjectID from #tempTreatments tt)
 
 
 /*

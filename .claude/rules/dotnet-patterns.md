@@ -255,6 +255,12 @@ public static async Task<EntityDetail?> GetByIDAsDetailAsync(DbContext dbContext
 
 ---
 
+## Audit Logging
+
+`AuditLogHelper` skips geometry properties, so changes to columns such as `Project.ProjectLocationPoint` are not audited automatically. Code that overwrites one should add its own `AuditLog` row (see `GisBulkImports.BuildSimpleLocationAuditLog`).
+
+---
+
 ## Authorization Attributes
 
 All custom attributes live in `WADNR.API/Services/Authorization/` and extend `BaseAuthorizationAttribute` (unless noted).

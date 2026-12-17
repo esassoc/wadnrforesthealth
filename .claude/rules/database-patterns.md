@@ -128,6 +128,8 @@ WHEN NOT MATCHED THEN INSERT (ProjectStageID, ProjectStageName, ProjectStageDisp
 - Use `SPATIAL INDEX` for geometry columns used in spatial queries
 - Add `UNIQUE` constraints on lookup table name columns
 - Composite indexes: put the most selective column first
+- Call `.MakeValid()` before other spatial methods on imported geometry. Even `STDimension()` and `STGeometryType()` throw error 24144 on an invalid instance, and staged GIS polygons can be invalid.
+- `STCentroid()` returns NULL for point geometry
 
 ---
 

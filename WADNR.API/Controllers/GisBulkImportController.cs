@@ -94,23 +94,42 @@ public class GisBulkImportController(
             return BadRequest(new { ErrorMessage = "No feature classes found in the uploaded file." });
         }
 
-        // Convert first feature class to GeoJSON and process
-        var firstLayer = featureClasses[0];
+        // Convert the layer to import to GeoJSON and process
+        var layer = SelectLayerToImport(featureClasses);
         string geoJson;
         try
         {
-            geoJson = await gdalApiService.Ogr2OgrGdbLayerToGeoJson(file, firstLayer.FeatureClassName);
+            geoJson = await gdalApiService.Ogr2OgrGdbLayerToGeoJson(file, layer.FeatureClassName);
         }
         catch
         {
             // Try shapefile format
-            geoJson = await gdalApiService.Ogr2OgrShpLayerToGeoJson(file, firstLayer.FeatureClassName);
+            geoJson = await gdalApiService.Ogr2OgrShpLayerToGeoJson(file, layer.FeatureClassName);
         }
 
-        await GisBulkImports.UploadAndProcessFileAsync(DbContext, gisUploadAttemptID, geoJson);
+        await GisBulkImports.UploadAndProcessFileAsync(DbContext, gisUploadAttemptID, geoJson, allowPoints: true);
 
         var detail = await GisBulkImports.GetAttemptDetailAsync(DbContext, gisUploadAttemptID);
+        if (detail.FeatureCount == 0)
+        {
+            return BadRequest(new { ErrorMessage = $"No polygon or point features were found in layer \"{layer.FeatureClassName}\", so there is nothing to import." });
+        }
         return Ok(detail);
+    }
+
+    /// <summary>
+    /// Picks the one layer an upload imports: the first non-empty polygon layer, else the first non-empty
+    /// layer that is points or may hold either, else the first layer. Polygons come first so an incidental
+    /// point layer in a polygon GDB isn't imported in their place. FeatureType is ogrinfo's name for the
+    /// layer's geometry type: "Multi Polygon", "Multi Surface" (curved polygons), "3D Point", or
+    /// "Unknown (any)" / "Geometry Collection" when it doesn't say what the layer holds.
+    /// </summary>
+    internal static GdbFeatureClassPreview SelectLayerToImport(List<GdbFeatureClassPreview> featureClasses)
+    {
+        GdbFeatureClassPreview FirstNonEmpty(params string[] geometryTypes) => featureClasses.Find(x =>
+            x.FeatureCount > 0 && Array.Exists(geometryTypes, t => x.FeatureType.Contains(t, StringComparison.OrdinalIgnoreCase)));
+
+        return FirstNonEmpty("Polygon", "Surface") ?? FirstNonEmpty("Point", "Unknown", "Collection") ?? featureClasses[0];
     }
 
     [HttpGet("attempts/{gisUploadAttemptID}/features")]
@@ -156,9 +175,10 @@ public class GisBulkImportController(
             // A partially successful import returns 200 with warnings, so without this the failure is
             // visible to the user but invisible in Datadog — the only trace is a bare EF
             // "Failed executing DbCommand" entry with no attempt ID on it.
+            // Error level only when something failed: most warnings just describe what the import did.
             if (result.Warnings?.Count > 0)
             {
-                Logger.LogError(
+                Logger.Log(result.TreatmentImportFailed ? LogLevel.Error : LogLevel.Information,
                     "Bulk import for GisUploadAttemptID {GisUploadAttemptID} completed with {WarningCount} warning(s): {Warnings}",
                     gisUploadAttemptID, result.Warnings.Count, string.Join(" | ", result.Warnings));
             }
