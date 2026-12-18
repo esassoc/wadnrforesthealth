@@ -123,6 +123,71 @@ public class GisTreatmentImportProcTests
             "No treatments were created, so the proc did not run and its absence from EF is meaningless.");
     }
 
+    [TestMethod]
+    public async Task ImportProjects_SkipsTreatmentAndLocation_WhenTreatedAcresIsZero()
+    {
+        await using var dbContext = NewContext();
+        var request = await ArrangeAsync(dbContext,
+            attributesForFeature: i => StateLandsAttributes(i, treatedAcres: i == 0 ? 0 : null));
+
+        var result = await GisBulkImports.ImportProjectsAsync(dbContext, _attemptID, request);
+
+        Assert.AreEqual(0, result.Warnings.Count, $"Import reported warnings: {string.Join(" | ", result.Warnings)}");
+        Assert.AreEqual(FeatureCount, result.ProjectsCreated, "The zero-acre feature should still create its project.");
+
+        var zeroProjectID = await ProjectIDForFeatureAsync(dbContext, 0);
+        Assert.AreEqual(0, await dbContext.Treatments.CountAsync(t => t.ProjectID == zeroProjectID),
+            "A feature with 0 treated acres produced a treatment.");
+        Assert.AreEqual(0, await TreatmentAreaLocationCountAsync(dbContext, zeroProjectID),
+            "A feature with 0 treated acres produced a treatment-area location with no treatment on it.");
+
+        // Negative control: the other features still import, so the zero case is not passing because
+        // the proc did nothing at all.
+        var projectIDs = await ProjectIDsForAttemptAsync(dbContext);
+        var treatmentCount = await dbContext.Treatments.CountAsync(t => projectIDs.Contains(t.ProjectID));
+        Assert.AreEqual(FeatureCount - 1, treatmentCount);
+    }
+
+    [TestMethod]
+    public async Task ImportProjects_CreatesOnlyNonZeroActivityTreatments_WhenFlattened()
+    {
+        await using var dbContext = NewContext();
+        var request = await ArrangeAsync(dbContext, isFlattened: true, attributesForFeature: i => i switch
+        {
+            0 => FlattenedAttributes(i, new() { ["prune_acres"] = 5, ["thin_acres"] = 3 }),
+            1 => FlattenedAttributes(i, new()),
+            _ => FlattenedAttributes(i, new() { ["graze_acres"] = 7 })
+        });
+
+        var result = await GisBulkImports.ImportProjectsAsync(dbContext, _attemptID, request);
+
+        Assert.AreEqual(0, result.Warnings.Count, $"Import reported warnings: {string.Join(" | ", result.Warnings)}");
+
+        async Task<List<int>> ActivityTypeIDsForFeatureAsync(int featureIndex)
+        {
+            var projectID = await ProjectIDForFeatureAsync(dbContext, featureIndex);
+            return await dbContext.Treatments.AsNoTracking()
+                .Where(t => t.ProjectID == projectID)
+                .Select(t => t.TreatmentDetailedActivityTypeID)
+                .OrderBy(x => x)
+                .ToListAsync();
+        }
+
+        CollectionAssert.AreEqual(
+            new List<int> { (int)TreatmentDetailedActivityTypeEnum.Pruning, (int)TreatmentDetailedActivityTypeEnum.Thinning },
+            await ActivityTypeIDsForFeatureAsync(0),
+            "Only the activity columns with acres should produce treatments.");
+
+        CollectionAssert.AreEqual(new List<int>(), await ActivityTypeIDsForFeatureAsync(1),
+            "A feature whose activity columns are all 0 produced treatments.");
+        Assert.AreEqual(0, await TreatmentAreaLocationCountAsync(dbContext, await ProjectIDForFeatureAsync(dbContext, 1)),
+            "A feature whose activity columns are all 0 produced a treatment-area location.");
+
+        CollectionAssert.AreEqual(
+            new List<int> { (int)TreatmentDetailedActivityTypeEnum.Grazing },
+            await ActivityTypeIDsForFeatureAsync(2));
+    }
+
     #endregion
 
     #region Fixture
@@ -158,7 +223,10 @@ public class GisTreatmentImportProcTests
     /// GisUploadAttemptGisMetadataAttribute rows the proc joins through. Hand-seeding those is where a
     /// fixture quietly stops resembling production.
     /// </summary>
-    private async Task<GisBulkImportRequest> ArrangeAsync(WADNRDbContext dbContext)
+    private async Task<GisBulkImportRequest> ArrangeAsync(
+        WADNRDbContext dbContext,
+        bool isFlattened = false,
+        Func<int, AttributesTable>? attributesForFeature = null)
     {
         var program = await ProgramHelper.CreateProgramAsync(
             dbContext, AssemblySteps.TestAdminPersonID, name: $"GIS Treatment Proc Test {DateTime.UtcNow:yyyyMMddHHmmssfff}");
@@ -185,7 +253,7 @@ public class GisTreatmentImportProcTests
             ApplyCompletedDateToProject = true,
             ApplyStartDateToTreatments = true,
             ApplyEndDateToTreatments = true,
-            ImportIsFlattened = false,
+            ImportIsFlattened = isFlattened,
             ProjectDescriptionDefaultText = "Created by GisTreatmentImportProcTests."
         };
         dbContext.GisUploadSourceOrganizations.Add(sourceOrganization);
@@ -202,16 +270,56 @@ public class GisTreatmentImportProcTests
         await dbContext.SaveChangesWithNoAuditingAsync();
         _attemptID = attempt.GisUploadAttemptID;
 
-        await GisBulkImports.UploadAndProcessFileAsync(dbContext, _attemptID, BuildGeoJson());
+        await GisBulkImports.UploadAndProcessFileAsync(dbContext, _attemptID,
+            BuildGeoJson(attributesForFeature ?? (i => StateLandsAttributes(i))));
 
-        return await BuildRequestAsync(dbContext, _attemptID);
+        return isFlattened
+            ? await BuildFlattenedRequestAsync(dbContext, _attemptID)
+            : await BuildRequestAsync(dbContext, _attemptID);
     }
 
     /// <summary>
     /// Field names and value shapes follow the DNR State Lands export, which is what the proc's acreage
-    /// and treatment-type branches were written against.
+    /// and treatment-type branches were written against. Pass <paramref name="treatedAcres"/> to override
+    /// the acreage for one feature.
     /// </summary>
-    private static string BuildGeoJson()
+    private static AttributesTable StateLandsAttributes(int index, double? treatedAcres = null) => new()
+    {
+        { "FMA_ID", 9_100_000 + index },
+        { "FMA_NM", $"TREATMENT PROC TEST UNIT {index}" },
+        { "FMA_TYPE_C", "THIN" },
+        { "TECHNIQUE_", "PCT" },
+        { "ACRES_TREA", treatedAcres ?? Math.Round(12.5 + index, 2) },
+        { "STAND_ORIG", IsoDate(2020, 4, 28, index) },
+        { "FMA_DT", IsoDate(2021, 5, 12, index) }
+    };
+
+    /// <summary>The per-activity acre columns a flattened (Service Forestry) feed carries, one per proc parameter.</summary>
+    private static readonly string[] FlattenedAcreColumns =
+    [
+        "prune_acres", "thin_acres", "chip_acres", "mast_acres", "graze_acres", "lopscat_acres",
+        "biomass_acres", "handpile_acres", "handpileburn_acres", "machburn_acres", "bcastburn_acres", "other_acres"
+    ];
+
+    /// <summary>
+    /// A flattened feature: every activity column is present, 0 unless <paramref name="acresByColumn"/>
+    /// sets it, which is how the Service Forestry feed delivers activities a polygon did not have.
+    /// </summary>
+    private static AttributesTable FlattenedAttributes(int index, Dictionary<string, double> acresByColumn)
+    {
+        var attributes = new AttributesTable
+        {
+            { "FMA_ID", 9_100_000 + index },
+            { "FMA_NM", $"TREATMENT PROC TEST UNIT {index}" }
+        };
+        foreach (var column in FlattenedAcreColumns)
+        {
+            attributes.Add(column, acresByColumn.GetValueOrDefault(column, 0));
+        }
+        return attributes;
+    }
+
+    private static string BuildGeoJson(Func<int, AttributesTable> attributesForFeature)
     {
         var featureCollection = new FeatureCollection();
         var factory = new GeometryFactory(new PrecisionModel(), 4326);
@@ -233,16 +341,7 @@ public class GisTreatmentImportProcTests
                 new Coordinate(minX, minY)
             ]));
 
-            featureCollection.Add(new Feature(geometry, new AttributesTable
-            {
-                { "FMA_ID", 9_100_000 + i },
-                { "FMA_NM", $"TREATMENT PROC TEST UNIT {i}" },
-                { "FMA_TYPE_C", "THIN" },
-                { "TECHNIQUE_", "PCT" },
-                { "ACRES_TREA", Math.Round(12.5 + i, 2) },
-                { "STAND_ORIG", IsoDate(2020, 4, 28, i) },
-                { "FMA_DT", IsoDate(2021, 5, 12, i) }
-            }));
+            featureCollection.Add(new Feature(geometry, attributesForFeature(i)));
         }
 
         var options = new JsonSerializerOptions();
@@ -264,16 +363,7 @@ public class GisTreatmentImportProcTests
     /// </summary>
     private static async Task<GisBulkImportRequest> BuildRequestAsync(WADNRDbContext dbContext, int attemptID)
     {
-        var attributeIDByName = await dbContext.GisUploadAttemptGisMetadataAttributes
-            .AsNoTracking()
-            .Where(x => x.GisUploadAttemptID == attemptID)
-            .Select(x => new { x.GisMetadataAttributeID, x.GisMetadataAttribute.GisMetadataAttributeName })
-            .ToDictionaryAsync(x => x.GisMetadataAttributeName, x => x.GisMetadataAttributeID, StringComparer.OrdinalIgnoreCase);
-
-        int Required(string name) => attributeIDByName.TryGetValue(name, out var id)
-            ? id
-            : throw new InvalidOperationException(
-                $"Expected metadata attribute '{name}' on attempt {attemptID}. Present: {string.Join(", ", attributeIDByName.Keys)}");
+        var Required = await AttributeLookupAsync(dbContext, attemptID);
 
         return new GisBulkImportRequest
         {
@@ -287,6 +377,63 @@ public class GisTreatmentImportProcTests
             TreatedAcresMetadataAttributeID = Required("acres_trea")
         };
     }
+
+    /// <summary>
+    /// Maps every per-activity acre column, so each of the proc's twelve flattened inserts runs. The
+    /// treatment-type, footprint and treated-acre mappings are left unset, as a flattened source has none.
+    /// </summary>
+    private static async Task<GisBulkImportRequest> BuildFlattenedRequestAsync(WADNRDbContext dbContext, int attemptID)
+    {
+        var Required = await AttributeLookupAsync(dbContext, attemptID);
+
+        return new GisBulkImportRequest
+        {
+            ProjectIdentifierMetadataAttributeID = Required("fma_id"),
+            ProjectNameMetadataAttributeID = Required("fma_nm"),
+            PruningAcresMetadataAttributeID = Required("prune_acres"),
+            ThinningAcresMetadataAttributeID = Required("thin_acres"),
+            ChippingAcresMetadataAttributeID = Required("chip_acres"),
+            MasticationAcresMetadataAttributeID = Required("mast_acres"),
+            GrazingAcresMetadataAttributeID = Required("graze_acres"),
+            LopScatAcresMetadataAttributeID = Required("lopscat_acres"),
+            BiomassRemovalAcresMetadataAttributeID = Required("biomass_acres"),
+            HandPileAcresMetadataAttributeID = Required("handpile_acres"),
+            HandPileBurnAcresMetadataAttributeID = Required("handpileburn_acres"),
+            MachinePileBurnAcresMetadataAttributeID = Required("machburn_acres"),
+            BroadcastBurnAcresMetadataAttributeID = Required("bcastburn_acres"),
+            OtherAcresMetadataAttributeID = Required("other_acres")
+        };
+    }
+
+    /// <summary>Returns a lookup from attribute name to the metadata attribute ID the upload stage registered.</summary>
+    private static async Task<Func<string, int>> AttributeLookupAsync(WADNRDbContext dbContext, int attemptID)
+    {
+        var attributeIDByName = await dbContext.GisUploadAttemptGisMetadataAttributes
+            .AsNoTracking()
+            .Where(x => x.GisUploadAttemptID == attemptID)
+            .Select(x => new { x.GisMetadataAttributeID, x.GisMetadataAttribute.GisMetadataAttributeName })
+            .ToDictionaryAsync(x => x.GisMetadataAttributeName, x => x.GisMetadataAttributeID, StringComparer.OrdinalIgnoreCase);
+
+        return name => attributeIDByName.TryGetValue(name, out var id)
+            ? id
+            : throw new InvalidOperationException(
+                $"Expected metadata attribute '{name}' on attempt {attemptID}. Present: {string.Join(", ", attributeIDByName.Keys)}");
+    }
+
+    private async Task<int> ProjectIDForFeatureAsync(WADNRDbContext dbContext, int featureIndex)
+    {
+        var identifier = (9_100_000 + featureIndex).ToString(CultureInfo.InvariantCulture);
+        var projectIDs = await ProjectIDsForAttemptAsync(dbContext);
+        return await dbContext.Projects
+            .AsNoTracking()
+            .Where(p => projectIDs.Contains(p.ProjectID) && p.ProjectGisIdentifier == identifier)
+            .Select(p => p.ProjectID)
+            .SingleAsync();
+    }
+
+    private static async Task<int> TreatmentAreaLocationCountAsync(WADNRDbContext dbContext, int projectID) =>
+        await dbContext.ProjectLocations.CountAsync(x =>
+            x.ProjectID == projectID && x.ProjectLocationTypeID == (int)ProjectLocationTypeEnum.TreatmentArea);
 
     private async Task<List<int>> ProjectIDsForAttemptAsync(WADNRDbContext dbContext) =>
         await dbContext.Projects

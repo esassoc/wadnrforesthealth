@@ -231,6 +231,18 @@ where  p.ProjectGisIdentifier in (select distinct gfma.GisFeatureMetadataAttribu
                and pp.ProgramID = @programID
 
 
+-- A feature with no positive treated acres would yield only zero-acre treatments, and the location
+-- created for it would be an empty polygon on the project map. Drop it before either is written.
+-- Flattened features with some positive activity columns stay; the per-activity inserts below skip
+-- the zero columns individually.
+delete from #tempTreatments
+where (@isFlattened = 0 and isnull(TreatedAcres, 0) <= 0)
+   or (@isFlattened = 1
+       and PruningAcres <= 0 and ThinningAcres <= 0 and ChippingAcres <= 0 and MasticationAcres <= 0
+       and GrazingAcres <= 0 and LopScatterAcres <= 0 and BiomassRemovalAcres <= 0 and HandPileAcres <= 0
+       and HandPileBurnAcres <= 0 and MachineBurnAcres <= 0 and BroadcastBurnAcres <= 0 and OtherAcres <= 0)
+
+
 --ProjectLocationTypeID 2 is TreatmentArea
 insert into dbo.ProjectLocation(ProjectLocationGeometry, TemporaryTreatmentCacheID, ProjectID, ProjectLocationTypeID, ProjectLocationName)
 select 
@@ -280,6 +292,7 @@ begin
 
     from #tempTreatments x
     join dbo.ProjectLocation pl on pl.TemporaryTreatmentCacheID = x.TemporaryTreatmentCacheID
+    where x.TreatedAcres > 0
 end
 
 if(@isFlattened = 1)
@@ -320,6 +333,7 @@ begin
 
     from #tempTreatments x
     join dbo.ProjectLocation pl on pl.TemporaryTreatmentCacheID = x.TemporaryTreatmentCacheID
+    where x.PruningAcres > 0
 
 
     ----Thinning--------------------------------------------------------------------------------
@@ -357,6 +371,7 @@ begin
 
     from #tempTreatments x
     join dbo.ProjectLocation pl on pl.TemporaryTreatmentCacheID = x.TemporaryTreatmentCacheID
+    where x.ThinningAcres > 0
 
 
 
@@ -395,6 +410,7 @@ begin
 
     from #tempTreatments x
     join dbo.ProjectLocation pl on pl.TemporaryTreatmentCacheID = x.TemporaryTreatmentCacheID
+    where x.ChippingAcres > 0
 
 
     --Mastication-------------------------------------------------------------
@@ -432,6 +448,7 @@ begin
 
     from #tempTreatments x
     join dbo.ProjectLocation pl on pl.TemporaryTreatmentCacheID = x.TemporaryTreatmentCacheID
+    where x.MasticationAcres > 0
 
     --Grazing-------------------------------------------------------------
     insert into dbo.Treatment ([ProjectID]
@@ -468,6 +485,7 @@ begin
 
     from #tempTreatments x
     join dbo.ProjectLocation pl on pl.TemporaryTreatmentCacheID = x.TemporaryTreatmentCacheID
+    where x.GrazingAcres > 0
 
 
     --Lop and Scatter-------------------------------------------------------------
@@ -505,6 +523,7 @@ begin
 
     from #tempTreatments x
     join dbo.ProjectLocation pl on pl.TemporaryTreatmentCacheID = x.TemporaryTreatmentCacheID
+    where x.LopScatterAcres > 0
 
     --Biomass Removal-------------------------------------------------------------
     insert into dbo.Treatment ([ProjectID]
@@ -541,6 +560,7 @@ begin
 
     from #tempTreatments x
     join dbo.ProjectLocation pl on pl.TemporaryTreatmentCacheID = x.TemporaryTreatmentCacheID
+    where x.BiomassRemovalAcres > 0
 
     --Hand Pile-------------------------------------------------------------
     insert into dbo.Treatment ([ProjectID]
@@ -577,6 +597,7 @@ begin
 
     from #tempTreatments x
     join dbo.ProjectLocation pl on pl.TemporaryTreatmentCacheID = x.TemporaryTreatmentCacheID
+    where x.HandPileAcres > 0
 
 
     --Hand Pile Burn-------------------------------------------------------------
@@ -614,6 +635,7 @@ begin
 
     from #tempTreatments x
     join dbo.ProjectLocation pl on pl.TemporaryTreatmentCacheID = x.TemporaryTreatmentCacheID
+    where x.HandPileBurnAcres > 0
 
 
     --Machine Burn-------------------------------------------------------------
@@ -651,6 +673,7 @@ begin
 
     from #tempTreatments x
     join dbo.ProjectLocation pl on pl.TemporaryTreatmentCacheID = x.TemporaryTreatmentCacheID
+    where x.MachineBurnAcres > 0
 
 
     --Broadcast Burn-------------------------------------------------------------
@@ -688,6 +711,7 @@ begin
 
     from #tempTreatments x
     join dbo.ProjectLocation pl on pl.TemporaryTreatmentCacheID = x.TemporaryTreatmentCacheID
+    where x.BroadcastBurnAcres > 0
 
 
     --Other-------------------------------------------------------------
@@ -725,6 +749,7 @@ begin
 
     from #tempTreatments x
     join dbo.ProjectLocation pl on pl.TemporaryTreatmentCacheID = x.TemporaryTreatmentCacheID
+    where x.OtherAcres > 0
 end
 
 
