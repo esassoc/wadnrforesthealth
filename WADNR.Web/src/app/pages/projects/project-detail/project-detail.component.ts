@@ -1012,6 +1012,8 @@ export class ProjectDetailComponent implements OnDestroy {
             this.utilityFunctions.createLinkColumnDef("User", "PersonName", "PersonID", { InRouterLink: "/people/" }),
             this.utilityFunctions.createBasicColumnDef("Section", "Section", { UseCustomDropdownFilter: true }),
             this.utilityFunctions.createBasicColumnDef("Description", "Description"),
+            this.utilityFunctions.createBasicColumnDef("Original Value", "OriginalValue"),
+            this.utilityFunctions.createBasicColumnDef("New Value", "NewValue"),
         ];
     }
 

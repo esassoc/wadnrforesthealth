@@ -1,4 +1,5 @@
 import { Component, Input, OnInit } from "@angular/core";
+import { HttpErrorResponse } from "@angular/common/http";
 import { AsyncPipe } from "@angular/common";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { Router, RouterLink } from "@angular/router";
@@ -68,6 +69,9 @@ export class UploadStepComponent implements OnInit {
         const file = this.fileControl.value;
         if (!file || !attemptID) return;
 
+        // An earlier upload's error would otherwise stay on screen through a successful retry, because
+        // the page header that shows alerts persists between wizard steps.
+        this.alertService.clearAlerts();
         this.isUploading$.next(true);
         this.gisBulkImportService.uploadFileGisBulkImport(attemptID, file).subscribe({
             next: () => {
@@ -75,9 +79,12 @@ export class UploadStepComponent implements OnInit {
                 this.workflowProgressService.triggerRefresh();
                 this.router.navigate(["/gis-bulk-import", attemptID, "validate-metadata"]);
             },
-            error: (err) => {
-                const errorMsg = err?.error?.ErrorMessage || "Failed to upload file.";
-                this.alertService.pushAlert(new Alert(errorMsg, AlertContext.Danger));
+            error: (err: HttpErrorResponse) => {
+                // HttpErrorInterceptor already shows a 400's message; showing it here too duplicated it.
+                if (err.status !== 400) {
+                    const errorMsg = err?.error?.ErrorMessage || "Failed to upload file.";
+                    this.alertService.pushAlert(new Alert(errorMsg, AlertContext.Danger));
+                }
                 this.isUploading$.next(false);
                 // A rejected file clears whatever an earlier upload staged, so the step is no longer complete.
                 this.workflowProgressService.triggerRefresh();
