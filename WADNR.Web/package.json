@@ -72,7 +72,7 @@
         "leaflet-arrowheads": "1.4.0",
         "leaflet-gesture-handling": "^1.2.2",
         "leaflet.fullscreen": "^5.3.3",
-        "leaflet.markercluster": "^1.5.3",
+        "leaflet.markercluster": "^2.0.0",
         "rxjs": "^7.8.2",
         "sse.js": "^2.8.0",
         "tinymce": "^8.11.1",
