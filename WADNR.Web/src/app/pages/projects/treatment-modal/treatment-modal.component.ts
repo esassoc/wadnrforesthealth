@@ -165,8 +165,8 @@ export class TreatmentModalComponent extends BaseModal implements OnInit {
             TreatmentStartDate: this.form.value.TreatmentStartDate,
             TreatmentEndDate: this.form.value.TreatmentEndDate,
             TreatmentFootprintAcres: this.form.value.TreatmentFootprintAcres,
-            TreatmentTreatedAcres: this.form.value.TreatmentTreatedAcres || null,
-            CostPerAcre: this.form.value.CostPerAcre || null,
+            TreatmentTreatedAcres: this.form.value.TreatmentTreatedAcres ?? null,
+            CostPerAcre: this.form.value.CostPerAcre ?? null,
             TreatmentNotes: this.form.value.TreatmentNotes || null
         });
 
@@ -193,8 +193,8 @@ export class TreatmentModalComponent extends BaseModal implements OnInit {
             TreatmentStartDate: this.form.value.TreatmentStartDate,
             TreatmentEndDate: this.form.value.TreatmentEndDate,
             TreatmentFootprintAcres: this.form.value.TreatmentFootprintAcres,
-            TreatmentTreatedAcres: this.form.value.TreatmentTreatedAcres || null,
-            CostPerAcre: this.form.value.CostPerAcre || null,
+            TreatmentTreatedAcres: this.form.value.TreatmentTreatedAcres ?? null,
+            CostPerAcre: this.form.value.CostPerAcre ?? null,
             TreatmentNotes: this.form.value.TreatmentNotes || null
         });
 

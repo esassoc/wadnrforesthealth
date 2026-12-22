@@ -7,7 +7,6 @@ import { InputErrorsComponent } from "src/app/shared/components/inputs/input-err
 import { FieldDefinitionComponent } from "src/app/shared/components/field-definition/field-definition.component";
 import { EditorComponent, TINYMCE_SCRIPT_SRC } from "@tinymce/tinymce-angular";
 
-import { NgxMaskDirective, provideNgxMask } from "ngx-mask";
 import { NgSelectModule } from "@ng-select/ng-select";
 
 @Component({
@@ -24,9 +23,8 @@ import { NgSelectModule } from "@ng-select/ng-select";
             provide: TINYMCE_SCRIPT_SRC,
             useValue: "tinymce/tinymce.min.js",
         },
-        provideNgxMask(),
     ],
-    imports: [NgxMaskDirective, FormsModule, ReactiveFormsModule, EditorComponent, FieldDefinitionComponent, InputErrorsComponent, RequiredPipe, TinyMceConfigPipe, NgSelectModule],
+    imports: [FormsModule, ReactiveFormsModule, EditorComponent, FieldDefinitionComponent, InputErrorsComponent, RequiredPipe, TinyMceConfigPipe, NgSelectModule],
 })
 export class FormFieldComponent implements OnInit, OnDestroy {
     private static _nextId = 0;
@@ -55,7 +53,6 @@ export class FormFieldComponent implements OnInit, OnDestroy {
     @Input() fieldDefinitionName: string;
     @Input() fieldDefinitionLabelOverride: string;
     @Input() toggleHeight: string = "";
-    @Input() mask: string;
     @Input() horizontal: boolean = false;
 
     // for select dropdown
