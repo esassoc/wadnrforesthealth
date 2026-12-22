@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnDestroy, OnInit, signal, WritableSignal } from "@angular/core";
+import { Component, DestroyRef, inject, OnDestroy, OnInit, signal, WritableSignal, ChangeDetectionStrategy } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { AsyncPipe } from "@angular/common";
 import { ColDef } from "ag-grid-community";
@@ -22,6 +22,7 @@ import { FieldDefinitionEnum } from "src/app/shared/generated/enum/field-definit
     selector: "jobs",
     standalone: true,
     imports: [PageHeaderComponent, WADNRGridComponent, CustomRichTextComponent, AsyncPipe, ButtonLoadingDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./jobs.component.html",
 })
 export class JobsComponent implements OnInit, OnDestroy {

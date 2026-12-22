@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, AfterViewInit, Output, EventEmitter } from "@angular/core";
+import { Component, Input, OnChanges, AfterViewInit, Output, EventEmitter, ChangeDetectionStrategy } from "@angular/core";
 import { environment } from "src/environments/environment";
 import * as L from "leaflet";
 import { MapLayerBase } from "../map-layer-base.component";
@@ -11,6 +11,7 @@ import { MarkerHelper } from "src/app/shared/helpers/marker-helper";
     selector: "generic-wms-wfs-layer",
     imports: [],
     templateUrl: "./generic-wms-wfs-layer.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./generic-wms-wfs-layer.component.scss"],
 })
 export class GenericWmsWfsLayerComponent extends MapLayerBase implements OnChanges, AfterViewInit {

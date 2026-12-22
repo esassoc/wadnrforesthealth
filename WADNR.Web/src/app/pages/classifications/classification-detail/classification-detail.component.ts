@@ -1,5 +1,5 @@
 import { AsyncPipe } from "@angular/common";
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { combineLatest, distinctUntilChanged, filter, forkJoin, map, Observable, shareReplay, startWith, Subject, switchMap } from "rxjs";
 import { DialogService } from "@ngneat/dialog";
@@ -24,6 +24,7 @@ import { IconComponent } from "src/app/shared/components/icon/icon.component";
     standalone: true,
     imports: [PageHeaderComponent, AsyncPipe, BreadcrumbComponent, FieldDefinitionComponent, WADNRGridComponent, LoadingDirective, IconComponent],
     templateUrl: "./classification-detail.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./classification-detail.component.scss"],
 })
 export class ClassificationDetailComponent {

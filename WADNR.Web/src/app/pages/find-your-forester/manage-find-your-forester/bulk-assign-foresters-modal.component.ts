@@ -1,4 +1,4 @@
-import { Component, inject } from "@angular/core";
+import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { AsyncPipe } from "@angular/common";
 import { DialogRef } from "@ngneat/dialog";
@@ -67,6 +67,7 @@ export interface BulkAssignModalData {
             </div>
         </div>
     `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
         .selected-work-units-list {
             max-height: 200px;

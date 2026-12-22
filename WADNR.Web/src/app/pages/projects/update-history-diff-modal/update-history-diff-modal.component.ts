@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ViewEncapsulation } from "@angular/core";
+import { Component, inject, OnInit, ViewEncapsulation, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { DialogRef } from "@ngneat/dialog";
 import { ProjectUpdateDiffSummary } from "src/app/shared/generated/model/project-update-diff-summary";
@@ -27,6 +27,7 @@ export interface UpdateHistoryDiffModalData {
     imports: [CommonModule],
     templateUrl: "./update-history-diff-modal.component.html",
     styleUrls: ["./update-history-diff-modal.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     encapsulation: ViewEncapsulation.None,
 })
 export class UpdateHistoryDiffModalComponent implements OnInit {

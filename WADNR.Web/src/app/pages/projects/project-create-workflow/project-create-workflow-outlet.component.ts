@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from "@angular/core";
+import { Component, Input, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe, CommonModule, DatePipe } from "@angular/common";
 import { Router, RouterLink, RouterOutlet } from "@angular/router";
 import { BehaviorSubject, combineLatest, filter, map, Observable, shareReplay, switchMap, startWith, of } from "rxjs";
@@ -53,6 +53,7 @@ export interface WorkflowStepGroup {
         LoadingDirective,
     ],
     templateUrl: "./project-create-workflow-outlet.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./project-create-workflow-outlet.component.scss"],
 })
 export class ProjectCreateWorkflowOutletComponent implements OnInit {

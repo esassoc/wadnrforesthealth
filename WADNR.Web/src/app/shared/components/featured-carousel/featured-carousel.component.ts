@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, computed, signal } from "@angular/core";
+import { Component, Input, OnDestroy, OnInit, computed, signal, ChangeDetectionStrategy } from "@angular/core";
 import { NgClass } from "@angular/common";
 import { RouterLink } from "@angular/router";
 import { trigger, transition, style, animate, state } from "@angular/animations";
@@ -27,6 +27,7 @@ export interface FeaturedProjectVm {
     templateUrl: "./featured-carousel.component.html",
     styleUrls: ["./featured-carousel.component.scss"],
     imports: [RouterLink],
+    changeDetection: ChangeDetectionStrategy.Eager,
     animations: [
         trigger("slide", [
             state("next", style({ transform: "translateX(0)", opacity: 1 })),

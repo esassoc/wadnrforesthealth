@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from "@angular/core";
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
 import { Observable } from "rxjs";
@@ -32,6 +32,7 @@ export interface ProjectImageModalData {
     standalone: true,
     imports: [ReactiveFormsModule, FormFieldComponent, ModalAlertsComponent, ButtonLoadingDirective],
     templateUrl: "./project-image-modal.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./project-image-modal.component.scss"]
 })
 export class ProjectImageModalComponent extends BaseModal implements OnInit {

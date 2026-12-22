@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy } from "@angular/core";
+import { Component, inject, OnInit, OnDestroy, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe, CommonModule, DecimalPipe } from "@angular/common";
 import { DialogRef } from "@ngneat/dialog";
 import { BehaviorSubject, combineLatest } from "rxjs";
@@ -31,6 +31,7 @@ export interface ProjectMapExtentEditorData {
     selector: "project-map-extent-editor",
     standalone: true,
     imports: [CommonModule, AsyncPipe, DecimalPipe, WADNRMapComponent, ModalAlertsComponent, CountiesLayerComponent, PriorityLandscapesLayerComponent, DNRUplandRegionsLayerComponent, GenericWmsWfsLayerComponent, ExternalMapLayersComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./project-map-extent-editor.component.html",
 })
 export class ProjectMapExtentEditorComponent extends BaseModal implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, ViewContainerRef } from "@angular/core";
+import { Component, OnInit, signal, ViewContainerRef, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { Router, RouterLink } from "@angular/router";
 import { ColDef } from "ag-grid-community";
@@ -21,6 +21,7 @@ import { environment } from "src/environments/environment";
 @Component({
     selector: "pending-projects",
     imports: [PageHeaderComponent, WADNRGridComponent, AsyncPipe, RouterLink, ButtonLoadingDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./pending-projects.component.html",
 })
 export class PendingProjectsComponent implements OnInit {

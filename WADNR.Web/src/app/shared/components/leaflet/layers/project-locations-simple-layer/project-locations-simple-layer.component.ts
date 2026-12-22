@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from "@angular/core";
+import { AfterViewInit, Component, EventEmitter, Input, OnChanges, OnDestroy, Output, ChangeDetectionStrategy } from "@angular/core";
 import * as L from "leaflet";
 import { MarkerClusterGroup } from "leaflet.markercluster";
 import { MapLayerBase } from "../map-layer-base.component";
@@ -12,6 +12,7 @@ import { DEFAULT_LEAFLET_POPUP_OPTIONS, bindTwoPhaseCustomElementPopup, openTwoP
 @Component({
     selector: "project-locations-simple-layer",
     templateUrl: "./project-locations-simple-layer.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./project-locations-simple-layer.component.scss"],
 })
 export class ProjectLocationsSimpleLayerComponent extends MapLayerBase implements AfterViewInit, OnChanges, OnDestroy {

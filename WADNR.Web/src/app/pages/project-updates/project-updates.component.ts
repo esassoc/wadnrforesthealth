@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { Router } from "@angular/router";
 import { AsyncPipe, DatePipe } from "@angular/common";
 import { ColDef, GetRowIdFunc, SelectionChangedEvent } from "ag-grid-community";
@@ -29,6 +29,7 @@ import { PersonOrgLinkRendererComponent } from "./person-org-link-renderer.compo
     selector: "project-updates",
     standalone: true,
     imports: [PageHeaderComponent, WADNRGridComponent, IconComponent, AsyncPipe, DatePipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./project-updates.component.html",
 })
 export class ProjectUpdatesComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { ApplicationRef, ComponentFactoryResolver, ComponentRef, Directive, ElementRef, HostListener, Input, Renderer2, TemplateRef, ViewContainerRef } from "@angular/core";
+import { ApplicationRef, ComponentRef, Directive, ElementRef, HostListener, Input, Renderer2, TemplateRef, ViewContainerRef } from "@angular/core";
 import { createPopper, Instance } from "@popperjs/core";
 import { AppComponent } from "src/app/app.component";
 import { PopperComponent } from "../components/popper/popper.component";
@@ -73,7 +73,6 @@ export class PopperDirective {
 
     constructor(
         private readonly el: ElementRef,
-        private componentFactoryResolver: ComponentFactoryResolver,
         private renderer: Renderer2,
         private popperService: PopperService,
         private popperViewRef: ViewContainerRef,
@@ -117,7 +116,7 @@ export class PopperDirective {
     }
 
     createPopperComponentAtViewRef(viewRef: ViewContainerRef): ComponentRef<PopperComponent> {
-        const component = viewRef.createComponent<PopperComponent>(this.componentFactoryResolver.resolveComponentFactory(PopperComponent));
+        const component = viewRef.createComponent(PopperComponent);
         component.instance.context = this.popper;
         component.instance.title = this.popperTitle;
         component.location.nativeElement.setAttribute("data-popper", "");

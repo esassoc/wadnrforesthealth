@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { AsyncPipe } from "@angular/common";
 import { DialogRef } from "@ngneat/dialog";
@@ -15,6 +15,7 @@ import { GisBulkImportService } from "src/app/shared/generated/api/gis-bulk-impo
     selector: "select-source-org-modal",
     standalone: true,
     imports: [AsyncPipe, ReactiveFormsModule, FormFieldComponent, ModalAlertsComponent, LoadingDirective, ButtonLoadingDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./select-source-org-modal.component.html",
 })
 export class SelectSourceOrgModalComponent extends BaseModal implements OnInit {

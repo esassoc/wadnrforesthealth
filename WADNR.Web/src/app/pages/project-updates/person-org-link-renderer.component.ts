@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { AgRendererComponent } from "ag-grid-angular";
 
@@ -6,6 +6,7 @@ import { AgRendererComponent } from "ag-grid-angular";
     selector: "person-org-link-renderer",
     standalone: true,
     imports: [RouterLink],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         @if (personName) {
             <a [routerLink]="['/people', personID]">{{ personName }}</a>

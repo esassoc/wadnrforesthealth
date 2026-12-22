@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, booleanAttribute } from "@angular/core";
+import { Component, Input, OnInit, booleanAttribute, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { Observable, of } from "rxjs";
 import { tap } from "rxjs/operators";
@@ -15,6 +15,7 @@ import { PopupDataCacheService } from "src/app/shared/services/popup-data-cache.
     imports: [CommonModule, LoadingDirective, RouterLink, CommaJoinPipe],
     templateUrl: "./project-detail-popup.component.html",
     styleUrls: ["./project-detail-popup.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     host: {
         "[class.project-popup--compact]": "!showDetails",
     },

@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnDestroy } from "@angular/core";
+import { Component, Input, OnChanges, OnDestroy, ChangeDetectionStrategy } from "@angular/core";
 import * as L from "leaflet";
 import * as esri from "esri-leaflet";
 import "esri-leaflet-renderers";
@@ -8,6 +8,7 @@ import { ExternalMapLayerDetail } from "src/app/shared/generated/model/external-
 @Component({
     selector: "external-map-layers",
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: "",
 })
 export class ExternalMapLayersComponent implements OnChanges, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { AsyncPipe } from "@angular/common";
 import { DialogRef } from "@ngneat/dialog";
@@ -34,6 +34,7 @@ export interface InvoicePaymentRequestModalData {
     standalone: true,
     imports: [ReactiveFormsModule, AsyncPipe, FormFieldComponent, FieldDefinitionComponent, ModalAlertsComponent, ButtonLoadingDirective, NgSelectModule],
     templateUrl: "./invoice-payment-request-modal.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./invoice-payment-request-modal.component.scss"]
 })
 export class InvoicePaymentRequestModalComponent extends BaseModal implements OnInit {

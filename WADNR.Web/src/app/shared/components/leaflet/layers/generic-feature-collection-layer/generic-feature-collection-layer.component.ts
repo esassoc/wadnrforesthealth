@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from "@angular/core";
+import { AfterViewInit, Component, EventEmitter, Input, OnChanges, OnDestroy, Output, ChangeDetectionStrategy } from "@angular/core";
 import * as L from "leaflet";
 import { Feature, FeatureCollection, GeoJsonProperties, Geometry as GeoJsonGeometry } from "geojson";
 import { MapLayerBase } from "../map-layer-base.component";
@@ -11,6 +11,7 @@ import { IFeature } from "src/app/shared/generated/model/i-feature";
     standalone: true,
     templateUrl: "./generic-feature-collection-layer.component.html",
     styleUrls: ["./generic-feature-collection-layer.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [],
 })
 export class GenericFeatureCollectionLayerComponent extends MapLayerBase implements OnChanges, AfterViewInit, OnDestroy {

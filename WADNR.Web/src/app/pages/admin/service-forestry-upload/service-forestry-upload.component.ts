@@ -1,4 +1,4 @@
-import { Component, signal } from "@angular/core";
+import { Component, signal, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { BehaviorSubject, switchMap, shareReplay, filter } from "rxjs";
 import { DialogService } from "@ngneat/dialog";
@@ -19,6 +19,7 @@ import { ServiceForestryUploadModalComponent } from "./service-forestry-upload-m
     selector: "service-forestry-upload",
     standalone: true,
     imports: [AsyncPipe, ButtonLoadingDirective, PageHeaderComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./service-forestry-upload.component.html",
 })
 export class ServiceForestryUploadComponent {

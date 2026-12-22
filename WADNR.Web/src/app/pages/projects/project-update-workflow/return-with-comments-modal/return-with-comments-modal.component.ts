@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -14,6 +14,7 @@ export interface ReturnWithCommentsModalData {
     selector: "return-with-comments-modal",
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, FormFieldComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./return-with-comments-modal.component.html",
 })
 export class ReturnWithCommentsModalComponent implements OnInit {

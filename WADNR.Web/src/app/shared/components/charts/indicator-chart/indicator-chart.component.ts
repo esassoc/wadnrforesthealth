@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit } from "@angular/core";
+import { Component, Input, OnChanges, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { IndicatorService } from "src/app/shared/generated/api/indicator.service";
 import { FileResourceService } from "src/app/shared/generated/api/file-resource.service";
@@ -14,6 +14,7 @@ import { OneTimeSrcDirective } from "src/app/shared/directives/one-time-src.dire
 import { IndicatorChartTypeEnum } from "src/app/shared/generated/enum/indicator-chart-type-enum";
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
     selector: "indicator-chart",
     templateUrl: "./indicator-chart.component.html",
     styleUrls: ["./indicator-chart.component.scss"],

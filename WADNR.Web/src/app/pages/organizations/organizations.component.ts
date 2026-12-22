@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { Router } from "@angular/router";
 import { ColDef } from "ag-grid-community";
@@ -17,6 +17,7 @@ import { FirmaPageTypeEnum } from "src/app/shared/generated/enum/firma-page-type
 @Component({
     selector: "organizations",
     imports: [PageHeaderComponent, WADNRGridComponent, AsyncPipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./organizations.component.html",
 })
 export class OrganizationsComponent {

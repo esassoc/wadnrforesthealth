@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from "@angular/core";
+import { Component, Input, OnChanges, ChangeDetectionStrategy } from "@angular/core";
 import { default as vegaEmbed, VisualizationSpec } from "vega-embed";
 import { LoadingDirective } from "../../../directives/loading.directive";
 import { DecimalPipe, PercentPipe, CurrencyPipe } from "@angular/common";
@@ -6,6 +6,7 @@ import { DefaultOrderKeyvaluePipe } from "src/app/shared/pipes/default-order-key
 import { ChartData } from "src/app/shared/generated/model/models";
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
     selector: "horizontal-stacked-bar-chart",
     imports: [LoadingDirective, DefaultOrderKeyvaluePipe],
     providers: [DecimalPipe, PercentPipe, CurrencyPipe],

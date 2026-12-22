@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -36,6 +36,7 @@ interface ClassificationSelection {
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, ModalAlertsComponent, LoadingDirective, ButtonLoadingDirective, FormFieldComponent],
     templateUrl: "./project-classification-editor.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./project-classification-editor.component.scss"],
 })
 export class ProjectClassificationEditorComponent extends BaseModal implements OnInit {

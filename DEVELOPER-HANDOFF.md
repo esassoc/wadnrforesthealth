@@ -26,7 +26,7 @@
 | Aspect | Legacy (ProjectFirma) | Modern (WADNR.*) |
 |--------|----------------------|-------------------|
 | **Framework** | .NET Framework 4.8, ASP.NET MVC 5 | .NET 10, ASP.NET Core 10 |
-| **Frontend** | Razor views (.cshtml), jQuery, server-rendered HTML | Angular 21 SPA, TypeScript, standalone components |
+| **Frontend** | Razor views (.cshtml), jQuery, server-rendered HTML | Angular 22 SPA, TypeScript, standalone components |
 | **ORM** | Entity Framework 6 | Entity Framework Core 10 |
 | **Data access** | Direct EF queries in controllers, ViewModels | Static Helpers + Projections returning DTOs |
 | **Package mgmt** | NuGet packages.config | NuGet PackageReference (.csproj), npm (package.json) |
@@ -321,7 +321,7 @@ wadnrforesthealth/
 │   ├── .env.template           # Template for environment variables
 │   └── .env                    # ⚠️ Local only - not committed (copy from template)
 │
-├── WADNR.Web/                  # Angular 21 SPA
+├── WADNR.Web/                  # Angular 22 SPA
 │   └── src/app/
 │       ├── pages/              # Page components (one folder per feature)
 │       └── shared/

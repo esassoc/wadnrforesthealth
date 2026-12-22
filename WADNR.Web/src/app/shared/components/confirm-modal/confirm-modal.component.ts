@@ -1,4 +1,4 @@
-import { Component, inject } from "@angular/core";
+import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 import { DomSanitizer } from "@angular/platform-browser";
 import { ConfirmOptions } from "src/app/shared/services/confirm/confirm-options";
 
@@ -10,6 +10,7 @@ import { TrustHtmlPipe } from "src/app/shared/pipes/trust-html.pipe";
     templateUrl: "./confirm-modal.component.html",
     styleUrls: ["./confirm-modal.component.scss"],
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [TrustHtmlPipe],
 })
 export class ConfirmModalComponent {

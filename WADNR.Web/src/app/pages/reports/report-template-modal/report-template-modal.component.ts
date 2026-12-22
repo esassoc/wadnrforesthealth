@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 
 import { DialogRef } from "@ngneat/dialog";
@@ -31,6 +31,7 @@ export interface ReportTemplateModalData {
     selector: "report-template-modal",
     standalone: true,
     imports: [ReactiveFormsModule, FormFieldComponent, AlertComponent, ButtonLoadingDirective, ModalAlertsComponent, AsyncPipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./report-template-modal.component.html",
 })
 export class ReportTemplateModalComponent extends BaseModal implements OnInit {

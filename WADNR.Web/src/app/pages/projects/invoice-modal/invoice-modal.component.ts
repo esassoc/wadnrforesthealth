@@ -1,5 +1,5 @@
 import { AsyncPipe } from "@angular/common";
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
 import { BehaviorSubject } from "rxjs";
@@ -38,6 +38,7 @@ export interface InvoiceModalData {
     standalone: true,
     imports: [AsyncPipe, ReactiveFormsModule, FormFieldComponent, ModalAlertsComponent, ButtonLoadingDirective, LoadingDirective],
     templateUrl: "./invoice-modal.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./invoice-modal.component.scss"]
 })
 export class InvoiceModalComponent extends BaseModal implements OnInit {

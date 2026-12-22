@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe, CommonModule } from "@angular/common";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { combineLatest, map, Observable, of, shareReplay, startWith, switchMap } from "rxjs";
@@ -48,6 +48,7 @@ const FIELD_DEFINITION_MAP: Record<string, string> = {
     standalone: true,
     imports: [CommonModule, AsyncPipe, ReactiveFormsModule, FormFieldComponent, IconComponent, WorkflowStepActionsComponent, FieldDefinitionComponent],
     templateUrl: "./update-organizations-step.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./update-organizations-step.component.scss"],
 })
 export class UpdateOrganizationsStepComponent extends UpdateWorkflowStepBase implements OnInit {

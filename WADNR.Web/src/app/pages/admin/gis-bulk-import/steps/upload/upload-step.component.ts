@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from "@angular/core";
+import { Component, Input, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { HttpErrorResponse } from "@angular/common/http";
 import { AsyncPipe } from "@angular/common";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
@@ -22,6 +22,7 @@ interface UploadStepVM {
     selector: "gis-upload-step",
     standalone: true,
     imports: [AsyncPipe, ReactiveFormsModule, RouterLink, FormFieldComponent, ButtonLoadingDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./upload-step.component.html",
 })
 export class UploadStepComponent implements OnInit {

@@ -1,8 +1,9 @@
-import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from "@angular/core";
 import { NG_VALUE_ACCESSOR } from "@angular/forms";
 
 import { IconComponent } from "src/app/shared/components/icon/icon.component";
 @Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
     selector: "btn-group-radio-input",
     templateUrl: "./btn-group-radio-input.component.html",
     styleUrls: ["./btn-group-radio-input.component.scss"],

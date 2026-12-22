@@ -2,7 +2,7 @@
 // HTML from the database or a user reaches the DOM only through DOMPurify. src/app/shared/helpers/sanitize-html.ts
 // is the one place that may mark HTML or a resource URL trusted; anywhere else, a bypass needs an eslint-disable comment that says why
 // the markup is not stored or user-entered (there are none in this app today).
-// Shared by .eslintrc.js (full lint, ng lint) and eslint.sanitizer.config.js (the CI gate, which runs only this rule).
+// Shared by eslint.config.js (full lint, ng lint) and eslint.sanitizer.config.js (the CI gate, which runs only this rule).
 /** @type {import("eslint").Linter.Config} */
 module.exports = {
     files: ["src/**/*.ts"],

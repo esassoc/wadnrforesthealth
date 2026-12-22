@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from "@angular/core";
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from "@angular/core";
 import { Alert } from "src/app/shared/models/alert";
 import { AlertComponent } from "src/app/shared/components/alert/alert.component";
 
@@ -7,6 +7,7 @@ import { AlertComponent } from "src/app/shared/components/alert/alert.component"
     selector: "modal-alerts",
     standalone: true,
     imports: [AlertComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         @if (alerts?.length > 0) {
         <div class="mt-2">

@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef, OnDestroy, TemplateRef, ViewContainerRef, ViewEncapsulation } from "@angular/core";
+import { Component, ViewChild, ElementRef, OnDestroy, TemplateRef, ViewContainerRef, ViewEncapsulation, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { NavigationStart, Router } from "@angular/router";
 import { debounceTime, distinctUntilChanged, switchMap, startWith, map, shareReplay, filter } from "rxjs/operators";
@@ -19,6 +19,7 @@ interface SearchState {
     templateUrl: "./project-search-typeahead.component.html",
     styleUrls: ["./project-search-typeahead.component.scss"],
     imports: [CommonModule, AsyncPipe, ReactiveFormsModule, OverlayModule, PortalModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
     encapsulation: ViewEncapsulation.None,
 })
 export class ProjectSearchTypeaheadComponent implements OnDestroy {

@@ -1,7 +1,7 @@
 ---
 name: audit-a11y
 description: Run WCAG 2.2 AA accessibility audit via Playwright axe-core runtime scans and/or ESLint template static analysis, then report findings with scores, grades, and prioritized fix recommendations.
-allowed-tools: [Bash(npx playwright:*), Bash(npm run:*), Bash(cd:*), Bash(node:*), Bash(rm:*), Bash(ESLINT_USE_FLAT_CONFIG:*), Read, Grep, Glob]
+allowed-tools: [Bash(npx playwright:*), Bash(npm run:*), Bash(cd:*), Bash(node:*), Bash(rm:*), Bash(npx eslint:*), Read, Grep, Glob]
 ---
 
 Run a WCAG 2.2 AA accessibility audit against the Angular frontend. Combines two layers:
@@ -76,10 +76,10 @@ cd WADNR.Web && node e2e-tests/accessibility/a11y-report.mjs --json-file a11y-re
 
 ### 3. Static scan (ESLint template rules)
 
-Run ESLint on HTML templates using the dedicated a11y config (avoids TypeScript parser conflicts with the main `.eslintrc.js`):
+Run ESLint on HTML templates using the dedicated a11y config (reports only the template accessibility rules):
 
 ```bash
-cd WADNR.Web && ESLINT_USE_FLAT_CONFIG=false npx eslint --no-eslintrc --config .eslintrc.a11y.js --format json "src/**/*.html" 2>&1
+cd WADNR.Web && npx eslint --config eslint.a11y.config.js --format json "src/**/*.html" 2>&1
 ```
 
 **Parse the JSON output** to extract template accessibility warnings. Filter to only `@angular-eslint/template/*` rules. For each file with violations:
@@ -220,5 +220,5 @@ Modal tests live in `WADNR.Web/e2e-tests/accessibility/modal-pages.a11y.spec.ts`
 - Modal tests: `WADNR.Web/e2e-tests/accessibility/modal-pages.a11y.spec.ts` — scans modals opened by trigger buttons
 - Report helper: `WADNR.Web/e2e-tests/accessibility/a11y-report.mjs` — parses JSON, computes scores, prints summary
 - Playwright config: `WADNR.Web/playwright.config.ts` — accessibility project
-- ESLint a11y config: `WADNR.Web/.eslintrc.a11y.js` — standalone HTML-only config for template accessibility rules (separate from main `.eslintrc.js` to avoid TypeScript parser conflicts)
+- ESLint a11y config: `WADNR.Web/eslint.a11y.config.js` — HTML-only config for template accessibility rules (`eslint.config.js` includes it too)
 - The `PLAYWRIGHT_JSON_OUTPUT_FILE` env var tells Playwright's JSON reporter to write to a file instead of stdout

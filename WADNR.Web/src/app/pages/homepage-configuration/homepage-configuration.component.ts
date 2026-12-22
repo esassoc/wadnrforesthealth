@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewContainerRef } from "@angular/core";
+import { Component, OnInit, ViewContainerRef, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { BehaviorSubject, Observable, switchMap } from "rxjs";
 import { DialogService } from "@ngneat/dialog";
@@ -20,6 +20,7 @@ import { HomepageImageModalComponent, HomepageImageModalData } from "./homepage-
     standalone: true,
     imports: [PageHeaderComponent, AsyncPipe, IconComponent],
     templateUrl: "./homepage-configuration.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./homepage-configuration.component.scss",
 })
 export class HomepageConfigurationComponent implements OnInit {

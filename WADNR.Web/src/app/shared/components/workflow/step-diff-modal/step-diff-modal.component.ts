@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { DialogRef } from "@ngneat/dialog";
 import { DiffSection } from "src/app/shared/generated/model/diff-section";
@@ -8,6 +8,7 @@ import { DiffSection } from "src/app/shared/generated/model/diff-section";
     standalone: true,
     imports: [CommonModule],
     templateUrl: "./step-diff-modal.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./step-diff-modal.component.scss"]
 })
 export class StepDiffModalComponent implements OnInit {

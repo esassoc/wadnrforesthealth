@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges, OnDestroy, EventEmitter, Output } from "@angular/core";
+import { Component, Input, OnChanges, SimpleChanges, OnDestroy, EventEmitter, Output, ChangeDetectionStrategy } from "@angular/core";
 
 import { WADNRMapComponent, WADNRMapInitEvent } from "../leaflet/wadnr-map/wadnr-map.component";
 import { ProjectService } from "src/app/shared/generated/api/project.service";
@@ -10,6 +10,7 @@ import { buildPopupCacheKey, PopupDataCacheService } from "src/app/shared/servic
 import { bindTwoPhaseCustomElementPopup, DEFAULT_LEAFLET_POPUP_OPTIONS } from "src/app/shared/helpers/leaflet-two-phase-popup";
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
     selector: "project-location-map",
     templateUrl: "./project-location-map.component.html",
     styleUrls: ["./project-location-map.component.scss"],

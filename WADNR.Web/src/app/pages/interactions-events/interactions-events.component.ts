@@ -1,4 +1,4 @@
-import { Component, ViewContainerRef } from "@angular/core";
+import { Component, ViewContainerRef, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { Router } from "@angular/router";
 import { ColDef } from "ag-grid-community";
@@ -24,6 +24,7 @@ import { FirmaPageTypeEnum } from "src/app/shared/generated/enum/firma-page-type
 @Component({
     selector: "interactions-events",
     imports: [PageHeaderComponent, WADNRGridComponent, AsyncPipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./interactions-events.component.html",
 })
 export class InteractionsEventsComponent {

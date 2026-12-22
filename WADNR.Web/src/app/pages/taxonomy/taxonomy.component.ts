@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { Observable } from "rxjs";
 import { map } from "rxjs/operators";
 import { AsyncPipe } from "@angular/common";
@@ -16,6 +16,7 @@ import { ProjectLookupItem } from "src/app/shared/generated/model/project-lookup
     standalone: true,
     imports: [PageHeaderComponent, SimpleTreeComponent, AsyncPipe],
     templateUrl: "./taxonomy.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./taxonomy.component.scss"],
 })
 export class TaxonomyComponent {

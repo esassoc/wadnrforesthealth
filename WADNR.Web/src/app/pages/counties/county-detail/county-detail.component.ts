@@ -1,5 +1,5 @@
 import { AsyncPipe } from "@angular/common";
-import { AfterViewChecked, Component, DestroyRef, OnInit, ViewChild, inject } from "@angular/core";
+import { AfterViewChecked, Component, DestroyRef, OnInit, ViewChild, inject, ChangeDetectionStrategy } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
 import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
@@ -36,7 +36,7 @@ import { AlertService } from "src/app/shared/services/alert.service";
 import { Alert } from "src/app/shared/models/alert";
 import { AlertContext } from "src/app/shared/models/enums/alert-context.enum";
 import TinyMCEHelpers from "src/app/shared/helpers/tiny-mce-helpers";
-import { ColDef } from "node_modules/ag-grid-community/dist/types/src/entities/colDef";
+import { ColDef } from "ag-grid-community";
 
 @Component({
     selector: "county-detail",
@@ -61,6 +61,7 @@ import { ColDef } from "node_modules/ag-grid-community/dist/types/src/entities/c
     ],
     providers: [{ provide: TINYMCE_SCRIPT_SRC, useValue: "tinymce/tinymce.min.js" }],
     templateUrl: "./county-detail.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./county-detail.component.scss"],
 })
 export class CountyDetailComponent implements OnInit, AfterViewChecked {

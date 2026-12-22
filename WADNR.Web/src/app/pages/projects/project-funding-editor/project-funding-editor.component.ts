@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -40,6 +40,7 @@ interface AllocationRow {
     selector: "project-funding-editor",
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, FormsModule, FormFieldComponent, IconComponent, FieldDefinitionComponent, ModalAlertsComponent, LoadingDirective, ButtonLoadingDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./project-funding-editor.component.html",
 })
 export class ProjectFundingEditorComponent extends BaseModal implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy, OnChanges, SimpleChanges, signal } from "@angular/core";
+import { Component, Input, OnInit, OnDestroy, OnChanges, SimpleChanges, signal, ChangeDetectionStrategy } from "@angular/core";
 import { environment } from "src/environments/environment";
 
 export interface ImageCarouselItem {
@@ -10,6 +10,7 @@ export interface ImageCarouselItem {
     selector: "image-carousel",
     templateUrl: "./image-carousel.component.html",
     styleUrls: ["./image-carousel.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: true,
 })
 export class ImageCarouselComponent implements OnInit, OnChanges, OnDestroy {

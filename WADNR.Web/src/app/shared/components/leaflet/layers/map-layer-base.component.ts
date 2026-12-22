@@ -1,6 +1,7 @@
-import { Component, Input, OnDestroy, TemplateRef, ViewChild } from "@angular/core";
+import { Component, Input, OnDestroy, TemplateRef, ViewChild, ChangeDetectionStrategy } from "@angular/core";
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: "",
 })
 export class MapLayerBase implements IMapLayer, OnDestroy {

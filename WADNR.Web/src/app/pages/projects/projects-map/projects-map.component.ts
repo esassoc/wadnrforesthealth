@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, AfterViewChecked } from "@angular/core";
+import { Component, Input, OnInit, AfterViewChecked, ChangeDetectionStrategy } from "@angular/core";
 import { Observable, map, forkJoin, combineLatest, startWith, Subscription, of, concat, defer } from "rxjs";
 import { shareReplay, tap } from "rxjs/operators";
 import { AsyncPipe, CommonModule } from "@angular/common";
@@ -40,6 +40,7 @@ import { WamasService } from "src/app/shared/services/wamas.service";
     standalone: true,
     templateUrl: "./projects-map.component.html",
     styleUrls: ["./projects-map.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         AsyncPipe,
         LoadingDirective,
@@ -646,7 +647,7 @@ export class ProjectsMapComponent implements OnInit, AfterViewChecked {
     // requestAnimationFrame runs after that microtask but before the browser paints.
     public onDropdownOpen(select: NgSelectComponent) {
         requestAnimationFrame(() => {
-            const panel = select.element.querySelector(".ng-dropdown-panel-items");
+            const panel = document.getElementById(select.dropdownId)?.closest(".ng-dropdown-panel")?.querySelector(".ng-dropdown-panel-items");
             if (panel) panel.scrollTop = 0;
         });
     }

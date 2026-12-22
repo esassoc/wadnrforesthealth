@@ -28,7 +28,7 @@ WORKDIR /src/WADNR.Web/
 
 RUN npm cache clean --force
 RUN npm uninstall   -g angular-cli
-RUN npm install     -g @angular/cli@21.0.1
+RUN npm install     -g @angular/cli@22.3.2
 RUN npm install
 
 # HTML from the database or a user must go through DOMPurify before Angular's sanitizer is bypassed:

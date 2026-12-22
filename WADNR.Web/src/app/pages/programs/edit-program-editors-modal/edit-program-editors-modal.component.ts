@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit, signal } from "@angular/core";
+import { Component, inject, OnDestroy, OnInit, signal, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -28,6 +28,7 @@ interface PersonLookupItemWithDisplay extends PersonLookupItem {
     selector: "edit-program-editors-modal",
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, ModalAlertsComponent, LoadingDirective, ButtonLoadingDirective, IconComponent, FormFieldComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./edit-program-editors-modal.component.html",
 })
 export class EditProgramEditorsModalComponent extends BaseModal implements OnInit, OnDestroy {

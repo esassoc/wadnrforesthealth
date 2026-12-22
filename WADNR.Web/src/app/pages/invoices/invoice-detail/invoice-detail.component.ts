@@ -1,5 +1,5 @@
 import { AsyncPipe, CurrencyPipe, DatePipe } from "@angular/common";
-import { Component, Input } from "@angular/core";
+import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
 import { RouterModule } from "@angular/router";
 import { BehaviorSubject, combineLatest, filter, map, Observable, shareReplay, startWith, Subject, switchMap } from "rxjs";
 import { DialogService } from "@ngneat/dialog";
@@ -22,6 +22,7 @@ import { InvoiceDetail } from "src/app/shared/generated/model/invoice-detail";
     standalone: true,
     imports: [PageHeaderComponent, AsyncPipe, RouterModule, BreadcrumbComponent, CurrencyPipe, DatePipe, PersonLinkComponent, LoadingDirective, IconComponent],
     templateUrl: "./invoice-detail.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./invoice-detail.component.scss"],
 })
 export class InvoiceDetailComponent {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostBinding, Input, OnDestroy, OnInit, Output, ViewChild } from "@angular/core";
+import { Component, EventEmitter, HostBinding, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, NG_VALUE_ACCESSOR, FormsModule, ReactiveFormsModule, FormArray } from "@angular/forms";
 import { Subscription } from "rxjs";
 import { TinyMceConfigPipe } from "src/app/shared/pipes/tiny-mce-config.pipe";
@@ -24,6 +24,7 @@ import { NgSelectModule } from "@ng-select/ng-select";
             useValue: "tinymce/tinymce.min.js",
         },
     ],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ReactiveFormsModule, EditorComponent, FieldDefinitionComponent, InputErrorsComponent, RequiredPipe, TinyMceConfigPipe, NgSelectModule],
 })
 export class FormFieldComponent implements OnInit, OnDestroy {

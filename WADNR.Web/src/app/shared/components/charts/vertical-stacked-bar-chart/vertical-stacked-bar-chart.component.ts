@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, ElementRef, OnDestroy, Renderer2 } from "@angular/core";
+import { Component, Input, OnChanges, ElementRef, OnDestroy, Renderer2, ChangeDetectionStrategy } from "@angular/core";
 import { default as vegaEmbed, VisualizationSpec } from "vega-embed";
 import { LoadingDirective } from "../../../directives/loading.directive";
 import { DecimalPipe, PercentPipe, CurrencyPipe } from "@angular/common";
@@ -17,6 +17,7 @@ interface ChartDatumAugmented extends ChartDatum {
     imports: [LoadingDirective, DefaultOrderKeyvaluePipe],
     providers: [DecimalPipe, PercentPipe, CurrencyPipe],
     templateUrl: "./vertical-stacked-bar-chart.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./vertical-stacked-bar-chart.component.scss",
 })
 export class VerticalStackedBarChartComponent implements OnChanges, OnDestroy {

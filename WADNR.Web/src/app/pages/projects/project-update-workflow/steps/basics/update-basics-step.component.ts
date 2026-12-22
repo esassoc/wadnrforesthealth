@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe, CommonModule } from "@angular/common";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { combineLatest, map, Observable, of, shareReplay, startWith, switchMap } from "rxjs";
@@ -25,6 +25,7 @@ import { ProgramGridRow } from "src/app/shared/generated/model/program-grid-row"
     standalone: true,
     imports: [CommonModule, AsyncPipe, ReactiveFormsModule, FormFieldComponent, IconComponent, WorkflowStepActionsComponent],
     templateUrl: "./update-basics-step.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./update-basics-step.component.scss"],
 })
 export class UpdateBasicsStepComponent extends UpdateWorkflowStepBase implements OnInit {

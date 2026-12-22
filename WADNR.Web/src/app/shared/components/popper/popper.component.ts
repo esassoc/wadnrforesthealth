@@ -1,10 +1,11 @@
-import { Component, Input, OnInit, TemplateRef } from "@angular/core";
+import { Component, Input, OnInit, TemplateRef, ChangeDetectionStrategy } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 
 @Component({
     selector: "popper",
     templateUrl: "./popper.component.html",
     styleUrls: ["./popper.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgTemplateOutlet]
 })
 export class PopperComponent implements OnInit {

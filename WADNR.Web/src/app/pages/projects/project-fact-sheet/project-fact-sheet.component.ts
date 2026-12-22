@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input, SimpleChanges, HostListener, signal } from "@angular/core";
+import { Component, OnInit, OnDestroy, Input, SimpleChanges, HostListener, signal, ChangeDetectionStrategy } from "@angular/core";
 import { AlertDisplayComponent } from "src/app/shared/components/alert-display/alert-display.component";
 import { CommonModule, AsyncPipe } from "@angular/common";
 import { RouterLink } from "@angular/router";
@@ -32,6 +32,7 @@ import { ProjectImageGridRow } from "src/app/shared/generated/model/models";
     standalone: true,
     templateUrl: "./project-fact-sheet.component.html",
     styleUrls: ["./project-fact-sheet.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AlertDisplayComponent, CommonModule, AsyncPipe, RouterLink, ButtonLoadingDirective, WADNRMapComponent, ProjectLocationsAsReferenceLayersComponent, CountiesLayerComponent, PriorityLandscapesLayerComponent, DNRUplandRegionsLayerComponent, GenericWmsWfsLayerComponent, ExternalMapLayersComponent],
 })
 export class ProjectFactSheetComponent implements OnInit, OnDestroy {

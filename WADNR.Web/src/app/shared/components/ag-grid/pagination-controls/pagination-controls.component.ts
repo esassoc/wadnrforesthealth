@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from "@angular/core";
+import { Component, Input, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AgGridAngular } from "ag-grid-angular";
 import { Observable, combineLatest, map, startWith } from "rxjs";
 import { AsyncPipe } from "@angular/common";
@@ -7,6 +7,7 @@ import { AsyncPipe } from "@angular/common";
     selector: "pagination-controls",
     templateUrl: "./pagination-controls.component.html",
     styleUrl: "./pagination-controls.component.scss",
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AsyncPipe]
 })
 export class PaginationControlsComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from "@angular/core";
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -17,6 +17,7 @@ import { ProjectUpdateConfigurationUpsertRequest } from "src/app/shared/generate
     selector: "edit-project-update-configuration-modal",
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, ModalAlertsComponent, ButtonLoadingDirective, FormFieldComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./edit-project-update-configuration-modal.component.html",
 })
 export class EditProjectUpdateConfigurationModalComponent extends BaseModal implements OnInit {

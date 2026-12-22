@@ -1,6 +1,6 @@
 import { FileResourceService } from "src/app/shared/generated/api/file-resource.service";
 import { AsyncPipe, DatePipe } from "@angular/common";
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from "@angular/platform-browser";
 import { trustSanitizedHtml } from "src/app/shared/helpers/sanitize-html";
 import { ActivatedRoute } from "@angular/router";
@@ -64,6 +64,7 @@ import { LoadingDirective } from "src/app/shared/directives/loading.directive";
         LoadingDirective,
     ],
     templateUrl: "./priority-landscape-detail.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./priority-landscape-detail.component.scss"],
 })
 export class PriorityLandscapeDetailComponent {

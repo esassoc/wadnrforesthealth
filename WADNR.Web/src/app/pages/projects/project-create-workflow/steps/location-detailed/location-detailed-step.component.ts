@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, signal } from "@angular/core";
+import { Component, OnInit, OnDestroy, signal, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe, CommonModule, LowerCasePipe } from "@angular/common";
 import { BehaviorSubject, combineLatest, filter, map, Observable, of, shareReplay, startWith, Subscription, switchMap, take } from "rxjs";
 import { catchError } from "rxjs/operators";
@@ -90,6 +90,7 @@ interface FeatureFormControls {
         ExternalMapLayersComponent,
     ],
     templateUrl: "./location-detailed-step.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./location-detailed-step.component.scss"],
 })
 export class LocationDetailedStepComponent extends CreateWorkflowStepBase implements OnInit, OnDestroy {

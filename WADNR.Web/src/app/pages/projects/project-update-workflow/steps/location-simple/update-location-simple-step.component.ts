@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from "@angular/core";
+import { Component, OnInit, signal, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe, CommonModule, DecimalPipe } from "@angular/common";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { map, Observable, of, shareReplay, startWith, switchMap } from "rxjs";
@@ -31,6 +31,7 @@ import * as L from "leaflet";
     standalone: true,
     imports: [CommonModule, AsyncPipe, DecimalPipe, ReactiveFormsModule, WADNRMapComponent, FormFieldComponent, FieldDefinitionComponent, WorkflowStepActionsComponent, CountiesLayerComponent, PriorityLandscapesLayerComponent, DNRUplandRegionsLayerComponent, GenericWmsWfsLayerComponent, ExternalMapLayersComponent],
     templateUrl: "./update-location-simple-step.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./update-location-simple-step.component.scss"],
 })
 export class UpdateLocationSimpleStepComponent extends UpdateWorkflowStepBase implements OnInit {

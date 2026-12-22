@@ -1,5 +1,5 @@
 import { AsyncPipe, DatePipe } from "@angular/common";
-import { Component, Input } from "@angular/core";
+import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
 import { Router, RouterLink } from "@angular/router";
 import { BehaviorSubject, combineLatest, distinctUntilChanged, filter, forkJoin, map, Observable, of, shareReplay, switchMap, tap } from "rxjs";
 import { toLoadingState } from "src/app/shared/interfaces/page-loading.interface";
@@ -41,6 +41,7 @@ import { PersonEditStewardshipAreasModalComponent, PersonEditStewardshipAreasMod
     standalone: true,
     imports: [PageHeaderComponent, AsyncPipe, DatePipe, RouterLink, BreadcrumbComponent, WADNRGridComponent, LoadingDirective, IconComponent, CopyToClipboardDirective],
     templateUrl: "./person-detail.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./person-detail.component.scss"],
 })
 export class PersonDetailComponent {

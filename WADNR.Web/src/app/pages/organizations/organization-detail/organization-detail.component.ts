@@ -1,5 +1,5 @@
 import { AsyncPipe } from "@angular/common";
-import { Component, signal } from "@angular/core";
+import { Component, signal, ChangeDetectionStrategy } from "@angular/core";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { BehaviorSubject, Subject, combineLatest, distinctUntilChanged, filter, map, Observable, shareReplay, startWith, switchMap, take } from "rxjs";
 import { toLoadingState } from "src/app/shared/interfaces/page-loading.interface";
@@ -69,6 +69,7 @@ import { AuthenticationService } from "src/app/services/authentication.service";
         LoadingDirective,
     ],
     templateUrl: "./organization-detail.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./organization-detail.component.scss"],
 })
 export class OrganizationDetailComponent {

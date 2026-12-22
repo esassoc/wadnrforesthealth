@@ -1,7 +1,8 @@
-import { Component, ComponentRef, ElementRef, HostBinding, HostListener, Input, TemplateRef, ViewChild, ViewContainerRef } from "@angular/core";
+import { Component, ComponentRef, ElementRef, HostBinding, HostListener, Input, TemplateRef, ViewChild, ViewContainerRef, ChangeDetectionStrategy } from "@angular/core";
 import { ModalOptions, ModalService, ModalSizeEnum, ModalThemeEnum } from "../../services/modal/modal.service";
 import { NgTemplateOutlet } from "@angular/common";
 @Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
     selector: "modal",
     templateUrl: "./modal.component.html",
     styleUrls: ["./modal.component.scss"],

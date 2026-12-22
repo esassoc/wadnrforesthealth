@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from "@angular/core";
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
 
 import { FormsModule } from "@angular/forms";
 import { RouterModule } from "@angular/router";
@@ -35,6 +35,7 @@ export interface SimpleTreeNode {
     standalone: true,
     imports: [FormsModule, RouterModule, IconComponent],
     templateUrl: "./simple-tree.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./simple-tree.component.scss"],
 })
 export class SimpleTreeComponent implements OnInit, OnChanges {

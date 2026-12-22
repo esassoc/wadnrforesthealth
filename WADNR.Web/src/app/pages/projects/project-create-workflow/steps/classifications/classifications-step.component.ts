@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe, CommonModule } from "@angular/common";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { combineLatest, map, Observable, of, shareReplay, startWith, switchMap } from "rxjs";
@@ -35,6 +35,7 @@ interface ClassificationsViewModel {
     standalone: true,
     imports: [CommonModule, AsyncPipe, ReactiveFormsModule, WorkflowStepActionsComponent, FormFieldComponent],
     templateUrl: "./classifications-step.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./classifications-step.component.scss"],
 })
 export class ClassificationsStepComponent extends CreateWorkflowStepBase implements OnInit {

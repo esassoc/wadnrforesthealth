@@ -1,4 +1,4 @@
-import { Component, inject, ViewEncapsulation } from "@angular/core";
+import { Component, inject, ViewEncapsulation, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -27,6 +27,7 @@ export interface SelectSinglePolygonGdbModalData {
     imports: [AsyncPipe, ReactiveFormsModule, FormFieldComponent, WADNRMapComponent],
     templateUrl: "./select-single-polygon-gdb-modal.component.html",
     styleUrls: ["./select-single-polygon-gdb-modal.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     encapsulation: ViewEncapsulation.None,
 })
 export class SelectSinglePolygonGdbModalComponent {

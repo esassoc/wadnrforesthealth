@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from "@angular/core";
+import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { AsyncPipe } from "@angular/common";
 import * as L from "leaflet";
@@ -34,6 +34,7 @@ export interface ProjectReferenceLayerDto {
         </generic-feature-collection-layer>
         } }
     `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [""],
 })
 export class ProjectLocationsAsReferenceLayersComponent implements OnChanges {

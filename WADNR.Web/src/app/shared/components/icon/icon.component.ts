@@ -1,9 +1,10 @@
-import { Component, Input } from "@angular/core";
+import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
 
 @Component({
     selector: "icon",
     imports: [],
     templateUrl: "./icon.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./icon.component.scss"],
 })
 export class IconComponent {

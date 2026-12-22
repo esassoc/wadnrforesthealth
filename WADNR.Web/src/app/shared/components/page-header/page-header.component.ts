@@ -1,4 +1,4 @@
-import { AfterContentInit, Component, Input, OnChanges, SimpleChanges, TemplateRef } from "@angular/core";
+import { AfterContentInit, Component, Input, OnChanges, SimpleChanges, TemplateRef, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { ActivatedRoute } from "@angular/router";
 import { CustomRichTextComponent } from "src/app/shared/components/custom-rich-text/custom-rich-text.component";
@@ -9,6 +9,7 @@ import { AlertDisplayComponent } from "../alert-display/alert-display.component"
     selector: "page-header",
     imports: [CommonModule, CustomRichTextComponent, IconComponent, AlertDisplayComponent],
     templateUrl: "./page-header.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./page-header.component.scss"]
 })
 export class PageHeaderComponent implements AfterContentInit, OnChanges {

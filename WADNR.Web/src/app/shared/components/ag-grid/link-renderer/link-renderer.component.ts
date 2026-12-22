@@ -1,4 +1,4 @@
-import { Component, inject } from "@angular/core";
+import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 import { AgRendererComponent } from "ag-grid-angular";
 import { RouterLink } from "@angular/router";
 import { AuthenticationService } from "src/app/services/authentication.service";
@@ -7,6 +7,7 @@ import { AuthenticationService } from "src/app/services/authentication.service";
     selector: "wadnr-link-renderer",
     templateUrl: "./link-renderer.component.html",
     styleUrls: ["./link-renderer.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink],
 })
 export class LinkRendererComponent implements AgRendererComponent {

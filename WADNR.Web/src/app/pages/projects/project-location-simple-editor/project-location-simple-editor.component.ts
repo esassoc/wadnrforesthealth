@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe, CommonModule, DecimalPipe } from "@angular/common";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -35,6 +35,7 @@ export interface ProjectLocationSimpleEditorData {
     selector: "project-location-simple-editor",
     standalone: true,
     imports: [CommonModule, AsyncPipe, DecimalPipe, ReactiveFormsModule, FormFieldComponent, WADNRMapComponent, ModalAlertsComponent, CountiesLayerComponent, PriorityLandscapesLayerComponent, DNRUplandRegionsLayerComponent, GenericWmsWfsLayerComponent, ExternalMapLayersComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./project-location-simple-editor.component.html",
 })
 export class ProjectLocationSimpleEditorComponent extends BaseModal implements OnInit {

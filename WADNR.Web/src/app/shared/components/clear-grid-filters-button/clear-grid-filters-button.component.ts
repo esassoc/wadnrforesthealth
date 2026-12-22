@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from "@angular/core";
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from "@angular/core";
 import { AgGridAngular } from "ag-grid-angular";
 import { GridApi } from "ag-grid-community";
 import { Subscription } from "rxjs";
@@ -7,6 +7,7 @@ import { Subscription } from "rxjs";
     selector: "wadnr-clear-grid-filters-button",
     templateUrl: "./clear-grid-filters-button.component.html",
     styleUrls: ["./clear-grid-filters-button.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: true,
 })
 export class ClearGridFiltersButtonComponent implements OnInit, OnDestroy {

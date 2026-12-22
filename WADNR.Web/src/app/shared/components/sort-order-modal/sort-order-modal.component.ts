@@ -1,4 +1,4 @@
-import { Component, inject } from "@angular/core";
+import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 import { CdkDropList, CdkDrag, CdkDragDrop, moveItemInArray } from "@angular/cdk/drag-drop";
 import { DialogRef } from "@ngneat/dialog";
 
@@ -24,6 +24,7 @@ export interface SortOrderResult {
     standalone: true,
     imports: [CdkDropList, CdkDrag, ButtonLoadingDirective],
     templateUrl: "./sort-order-modal.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./sort-order-modal.component.scss"],
 })
 export class SortOrderModalComponent {

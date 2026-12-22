@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe, CommonModule, CurrencyPipe } from "@angular/common";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { combineLatest, map, Observable, of, shareReplay, startWith, switchMap } from "rxjs";
@@ -63,6 +63,7 @@ interface ExpectedFundingViewModel {
         WorkflowStepActionsComponent
     ],
     templateUrl: "./update-expected-funding-step.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./update-expected-funding-step.component.scss"]
 })
 export class UpdateExpectedFundingStepComponent extends UpdateWorkflowStepBase implements OnInit {

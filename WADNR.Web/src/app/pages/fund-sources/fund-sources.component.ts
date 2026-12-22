@@ -1,4 +1,4 @@
-import { Component, signal, ViewContainerRef } from "@angular/core";
+import { Component, signal, ViewContainerRef, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { Router } from "@angular/router";
 import { ColDef, GridApi, GridReadyEvent, SelectionChangedEvent } from "ag-grid-community";
@@ -26,6 +26,7 @@ import { FirmaPageTypeEnum } from "src/app/shared/generated/enum/firma-page-type
 @Component({
     selector: "fund-sources",
     imports: [PageHeaderComponent, WADNRGridComponent, AsyncPipe, ButtonLoadingDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./fund-sources.component.html",
 })
 export class FundSourcesComponent {

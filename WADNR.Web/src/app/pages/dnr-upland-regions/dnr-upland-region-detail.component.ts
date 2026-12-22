@@ -1,5 +1,5 @@
 import { AsyncPipe } from "@angular/common";
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { DialogService } from "@ngneat/dialog";
 import { distinctUntilChanged, filter, forkJoin, map, Observable, shareReplay, startWith, Subject, switchMap, take } from "rxjs";
@@ -40,6 +40,7 @@ import { VerticalStackedBarChartComponent } from "src/app/shared/components/char
     standalone: true,
     imports: [PageHeaderComponent, AsyncPipe, BreadcrumbComponent, WADNRMapComponent, DNRUplandRegionsLayerComponent, PriorityLandscapesLayerComponent, CountiesLayerComponent, ExternalMapLayersComponent, GenericFeatureCollectionLayerComponent, MapAreaInfoPopupComponent, WADNRGridComponent, LoadingDirective, IconComponent, FieldDefinitionComponent, VerticalStackedBarChartComponent],
     templateUrl: "./dnr-upland-region-detail.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./dnr-upland-region-detail.component.scss"],
 })
 export class DNRUplandRegionDetailComponent {

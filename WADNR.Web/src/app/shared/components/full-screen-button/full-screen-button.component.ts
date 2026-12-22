@@ -1,10 +1,11 @@
-import { Component, EventEmitter, HostListener, Input, Output } from "@angular/core";
+import { Component, EventEmitter, HostListener, Input, Output, ChangeDetectionStrategy } from "@angular/core";
 import { IconComponent } from "../icon/icon.component";
 
 @Component({
     selector: "full-screen-button",
     imports: [IconComponent],
     templateUrl: "./full-screen-button.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./full-screen-button.component.scss"
 })
 export class FullScreenButtonComponent {

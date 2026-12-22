@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { Router, RouterLink } from "@angular/router";
 import { ColDef } from "ag-grid-community";
@@ -19,6 +19,7 @@ import { environment } from "src/environments/environment";
 @Component({
     selector: "projects",
     imports: [PageHeaderComponent, ProjectGridComponent, AsyncPipe, RouterLink, IconComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./projects.component.html",
 })
 export class ProjectsComponent {

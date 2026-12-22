@@ -1,4 +1,4 @@
-import { Component, inject } from "@angular/core";
+import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 import { DialogRef } from "@ngneat/dialog";
 import { ProjectImageGridRow } from "src/app/shared/generated/model/project-image-grid-row";
 import { ProjectImageUpdateItem } from "src/app/shared/generated/model/project-image-update-item";
@@ -21,6 +21,7 @@ export interface ProjectImagePreviewData {
             {{ getCaption() }}
         </div>
     `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
         :host {
             display: block;

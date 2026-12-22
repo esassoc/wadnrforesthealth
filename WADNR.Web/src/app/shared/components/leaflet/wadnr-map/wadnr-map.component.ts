@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, EventEmitter, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from "@angular/core";
+import { AfterViewInit, Component, EventEmitter, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
 
 import { Control, LeafletEvent, Map, MapOptions, DomUtil, ControlPosition } from "leaflet";
 import * as L from "leaflet";
@@ -20,6 +20,7 @@ import { GroupedLayers } from "src/scripts/leaflet.groupedlayercontrol";
     imports: [IconComponent, NgSelectModule, FormsModule, ReactiveFormsModule],
     templateUrl: "./wadnr-map.component.html",
     styleUrls: ["./wadnr-map.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,

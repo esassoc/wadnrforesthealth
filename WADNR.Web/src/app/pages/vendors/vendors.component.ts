@@ -1,4 +1,4 @@
-import { Component, signal } from "@angular/core";
+import { Component, signal, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { ColDef } from "ag-grid-community";
 import { finalize, map, Observable } from "rxjs";
@@ -18,6 +18,7 @@ import { FirmaPageTypeEnum } from "src/app/shared/generated/enum/firma-page-type
     selector: "vendors",
     standalone: true,
     imports: [PageHeaderComponent, WADNRGridComponent, AsyncPipe, ButtonLoadingDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./vendors.component.html",
 })
 export class VendorsComponent {

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe, CommonModule } from "@angular/common";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -45,6 +45,7 @@ export interface ProjectGeographicAreaEditorData {
     standalone: true,
     imports: [CommonModule, AsyncPipe, ReactiveFormsModule, FormFieldComponent, WADNRMapComponent, ModalAlertsComponent, IconComponent, CountiesLayerComponent, PriorityLandscapesLayerComponent, DNRUplandRegionsLayerComponent, GenericWmsWfsLayerComponent, ExternalMapLayersComponent],
     templateUrl: "./project-geographic-area-editor.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./project-geographic-area-editor.component.scss"],
 })
 export class ProjectGeographicAreaEditorComponent extends BaseModal implements OnInit {

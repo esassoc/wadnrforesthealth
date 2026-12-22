@@ -1,5 +1,5 @@
 import { AsyncPipe, NgTemplateOutlet } from "@angular/common";
-import { Component, computed, ElementRef, signal, ViewChild, inject } from "@angular/core";
+import { Component, computed, ElementRef, signal, ViewChild, inject, ChangeDetectionStrategy } from "@angular/core";
 import { Map as LeafletMap } from "leaflet";
 import * as L from "leaflet";
 import { catchError, forkJoin, of, shareReplay, tap } from "rxjs";
@@ -35,6 +35,7 @@ export interface ForesterContactInfo {
     standalone: true,
     imports: [AsyncPipe, NgTemplateOutlet, WADNRMapComponent, MapSearchComponent, LoadingDirective, GenericWmsWfsLayerComponent, PageHeaderComponent, FieldDefinitionComponent],
     templateUrl: "./find-your-forester.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./find-your-forester.component.scss",
 })
 export class FindYourForesterComponent {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { Observable, BehaviorSubject, switchMap, take, first } from "rxjs";
 import { ColDef } from "ag-grid-community";
 import { AsyncPipe } from "@angular/common";
@@ -15,6 +15,7 @@ import { FieldDefinitionEditComponent, FieldDefinitionEditModalData } from "../f
     selector: "field-definition-list",
     templateUrl: "./field-definition-list.component.html",
     styleUrls: ["./field-definition-list.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AsyncPipe, WADNRGridComponent, PageHeaderComponent],
 })
 export class FieldDefinitionListComponent implements OnInit {

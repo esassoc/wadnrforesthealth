@@ -1,4 +1,4 @@
-import { Component, Inject, Renderer2, ViewContainerRef, DOCUMENT } from "@angular/core";
+import { Component, Inject, Renderer2, ViewContainerRef, DOCUMENT, ChangeDetectionStrategy } from "@angular/core";
 import { environment } from "../environments/environment";
 import { Router, RouteConfigLoadStart, RouteConfigLoadEnd, NavigationEnd, RouterOutlet } from "@angular/router";
 import { BusyService } from "./shared/services";
@@ -10,6 +10,7 @@ import { HeaderNavComponent } from "./shared/components";
     templateUrl: "./app.component.html",
     styleUrls: ["./app.component.scss"],
 
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterOutlet, HeaderNavComponent],
 })
 export class AppComponent {

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
 
@@ -33,6 +33,7 @@ export interface TreatmentModalData {
     standalone: true,
     imports: [ReactiveFormsModule, FormFieldComponent, ButtonLoadingDirective, ModalAlertsComponent],
     templateUrl: "./treatment-modal.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./treatment-modal.component.scss"]
 })
 export class TreatmentModalComponent extends BaseModal implements OnInit {

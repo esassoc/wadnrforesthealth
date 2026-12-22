@@ -1,5 +1,5 @@
 import { AsyncPipe } from "@angular/common";
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { RouterModule } from "@angular/router";
 import { Observable } from "rxjs";
 
@@ -14,6 +14,7 @@ import { ClassificationWithProjectCount } from "src/app/shared/generated/model/c
     standalone: true,
     imports: [PageHeaderComponent, RouterModule, AsyncPipe, TruncateWordsPipe],
     templateUrl: "./classifications.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./classifications.component.scss"],
 })
 export class ClassificationsComponent {

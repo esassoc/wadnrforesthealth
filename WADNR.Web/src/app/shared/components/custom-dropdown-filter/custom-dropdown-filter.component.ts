@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { AgFilterComponent } from "ag-grid-angular";
 import { IDoesFilterPassParams, RowNode } from "ag-grid-community";
 import { FormsModule } from "@angular/forms";
@@ -8,6 +8,7 @@ import { NgClass } from "@angular/common";
     selector: "wadnr-custom-dropdown-filter",
     templateUrl: "./custom-dropdown-filter.component.html",
     styleUrls: ["./custom-dropdown-filter.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, NgClass],
 })
 export class CustomDropdownFilterComponent implements AgFilterComponent {

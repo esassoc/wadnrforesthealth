@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from "@angular/core";
+import { Component, ElementRef, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { AgGridAngular, AgGridModule } from "ag-grid-angular";
 import {
@@ -30,13 +30,13 @@ import { FormsModule } from "@angular/forms";
 import { CsvDownloadButtonComponent } from "src/app/shared/components/csv-download-button/csv-download-button.component";
 import { PaginationControlsComponent } from "src/app/shared/components/ag-grid/pagination-controls/pagination-controls.component";
 import { WADNRGridHeaderComponent } from "../wadnr-grid-header/wadnr-grid-header.component";
-import { MultiRowSelectionOptions } from "node_modules/ag-grid-community/dist/types/src/entities/gridOptions";
 import { FullScreenButtonComponent } from "../full-screen-button/full-screen-button.component";
 
 @Component({
     selector: "wadnr-grid",
     imports: [CommonModule, AgGridModule, FormsModule, CsvDownloadButtonComponent, PaginationControlsComponent, WADNRGridHeaderComponent, FullScreenButtonComponent],
     templateUrl: "./wadnr-grid.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./wadnr-grid.component.scss"],
 })
 export class WADNRGridComponent implements OnInit, OnChanges {
@@ -140,7 +140,7 @@ export class WADNRGridComponent implements OnInit, OnChanges {
             if (!this.showMultiRowSelectActions) {
                 this.rowSelection.checkboxes = false;
                 this.rowSelection.enableClickSelection = false;
-                (this.rowSelection as MultiRowSelectionOptions).headerCheckbox = false;
+                (this.rowSelection as Extract<RowSelectionOptions, { mode: "multiRow" }>).headerCheckbox = false;
             }
         }
 

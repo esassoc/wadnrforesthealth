@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ViewChild, AfterViewChecked } from "@angular/core";
+import { Component, inject, OnInit, ViewChild, AfterViewChecked, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -32,6 +32,7 @@ interface ModalLoadState {
     standalone: true,
     imports: [AsyncPipe, FormsModule, EditorComponent, ModalAlertsComponent, LoadingDirective, ButtonLoadingDirective],
     providers: [{ provide: TINYMCE_SCRIPT_SRC, useValue: "tinymce/tinymce.min.js" }],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./page-content-modal.component.html",
 })
 export class PageContentModalComponent extends BaseModal implements OnInit, AfterViewChecked {

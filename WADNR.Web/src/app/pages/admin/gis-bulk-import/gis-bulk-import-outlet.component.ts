@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from "@angular/core";
+import { Component, Input, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe, CommonModule } from "@angular/common";
 import { RouterOutlet } from "@angular/router";
 import { BehaviorSubject, filter, Observable, shareReplay, startWith, switchMap } from "rxjs";
@@ -38,6 +38,7 @@ export interface GisWorkflowStepGroup {
         LoadingDirective,
     ],
     templateUrl: "./gis-bulk-import-outlet.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./gis-bulk-import-outlet.component.scss"],
 })
 export class GisBulkImportOutletComponent implements OnInit {

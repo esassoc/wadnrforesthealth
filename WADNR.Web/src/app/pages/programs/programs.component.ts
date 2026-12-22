@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { PageHeaderComponent } from "src/app/shared/components/page-header/page-header.component";
 import { AsyncPipe } from "@angular/common";
 import { ProgramService } from "src/app/shared/generated/api/program.service";
@@ -19,6 +19,7 @@ import { WADNRGridComponent } from "src/app/shared/components/wadnr-grid/wadnr-g
 @Component({
     selector: "programs",
     imports: [PageHeaderComponent, WADNRGridComponent, AsyncPipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./programs.component.html",
 })
 export class ProgramsComponent {

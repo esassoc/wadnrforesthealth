@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, EventEmitter, Input, OnDestroy, Output } from "@angular/core";
+import { Component, EventEmitter, Input, OnDestroy, Output, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { FormFieldComponent, FormFieldType } from "src/app/shared/components/forms/form-field/form-field.component";
 import * as L from "leaflet";
@@ -14,6 +14,7 @@ import { MAP_SELECTED_COLOR } from "src/app/shared/models/map-colors";
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, FormFieldComponent],
     templateUrl: "./map-search.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./map-search.component.scss"],
 })
 export class MapSearchComponent implements OnDestroy {

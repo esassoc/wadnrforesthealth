@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from "@angular/core";
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from "@angular/core";
 import { DialogRef } from "@ngneat/dialog";
 
 import { LoadingDirective } from "src/app/shared/directives/loading.directive";
@@ -8,6 +8,7 @@ import { ProjectUpdateConfigurationService } from "src/app/shared/generated/api/
     selector: "email-content-preview-modal",
     standalone: true,
     imports: [LoadingDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./email-content-preview-modal.component.html",
 })
 export class EmailContentPreviewModalComponent implements OnInit {

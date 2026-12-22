@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
+import { ChangeDetectorRef, Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -29,6 +29,7 @@ export interface ProjectTagEditorData {
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, IconComponent, ModalAlertsComponent, LoadingDirective, ButtonLoadingDirective],
     templateUrl: "./project-tag-editor.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./project-tag-editor.component.scss"],
 })
 export class ProjectTagEditorComponent extends BaseModal implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -23,6 +23,7 @@ export interface FeedbackModalData {
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, FormFieldComponent, ModalAlertsComponent],
     templateUrl: "./feedback-modal.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./feedback-modal.component.scss"]
 })
 export class FeedbackModalComponent extends BaseModal implements OnInit {

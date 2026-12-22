@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { AsyncPipe } from "@angular/common";
 import { DialogRef } from "@ngneat/dialog";
@@ -23,6 +23,7 @@ import { VendorLookupItem } from "src/app/shared/generated/model/vendor-lookup-i
     standalone: true,
     imports: [ReactiveFormsModule, FormFieldComponent, ModalAlertsComponent, ButtonLoadingDirective, NgSelectModule, AsyncPipe],
     templateUrl: "./add-person-modal.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./add-person-modal.component.scss",
 })
 export class AddPersonModalComponent extends BaseModal implements OnInit {

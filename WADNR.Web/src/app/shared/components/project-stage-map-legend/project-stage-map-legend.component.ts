@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
 import { trustSanitizedMapLegendHtml } from "src/app/shared/helpers/sanitize-html";
 
@@ -12,6 +12,7 @@ import { PROJECT_STAGE_PALETTE } from "src/app/shared/models/legend-colors";
     standalone: true,
     imports: [CommonModule],
     templateUrl: "./project-stage-map-legend.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./project-stage-map-legend.component.scss"],
 })
 export class ProjectStageMapLegendComponent {

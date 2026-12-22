@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { ActivatedRoute, Router } from "@angular/router";
 import { ColDef } from "ag-grid-community";
@@ -20,6 +20,7 @@ type FilterKey = "requiring-update" | "recently-submitted" | "submitted-projects
     selector: "my-projects",
     standalone: true,
     imports: [PageHeaderComponent, WADNRGridComponent, AsyncPipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./my-projects.component.html",
 })
 export class MyProjectsComponent implements OnInit {
