@@ -760,7 +760,7 @@ export class UtilityFunctionsService {
             // exclude actions column from export
             params.columnKeys = columnKeys.filter((x) => x !== UtilityFunctionsService.actionsColumnID);
         }
-        grid.api.exportDataAsCsv(params);
+        grid.api.exportDataAsCsv(params).catch((error) => console.error("CSV export failed", error));
     }
 
     public stripHtml(value: string | null | undefined): string {

@@ -4,6 +4,7 @@ import { AgGridAngular, AgGridModule } from "ag-grid-angular";
 import {
     ColDef,
     FilterChangedEvent,
+    FilterOpenedEvent,
     FirstDataRenderedEvent,
     GetRowIdFunc,
     GridApi,
@@ -13,6 +14,7 @@ import {
     RowDataUpdatedEvent,
     RowSelectionMode,
     RowSelectionOptions,
+    MultiRowSelectionOptions,
     SelectionChangedEvent,
     SelectionColumnDef,
     Theme,
@@ -140,7 +142,7 @@ export class WADNRGridComponent implements OnInit, OnChanges {
             if (!this.showMultiRowSelectActions) {
                 this.rowSelection.checkboxes = false;
                 this.rowSelection.enableClickSelection = false;
-                (this.rowSelection as Extract<RowSelectionOptions, { mode: "multiRow" }>).headerCheckbox = false;
+                (this.rowSelection as MultiRowSelectionOptions).headerCheckbox = false;
             }
         }
 
@@ -251,6 +253,11 @@ export class WADNRGridComponent implements OnInit, OnChanges {
             this.selectedRowsCount = this.gridApi.getSelectedNodes().length;
             this.allRowsSelected = this.selectedRowsCount == this.rowData.length;
         }
+    }
+
+    // ag-grid focuses the filter's operator list. Focus its text box, so users can type as soon as it opens.
+    public onFilterOpened(event: FilterOpenedEvent) {
+        event.eGui.querySelector<HTMLInputElement>(".ag-filter-body input")?.focus({ preventScroll: true });
     }
 
     public onFilterChanged(event: FilterChangedEvent) {

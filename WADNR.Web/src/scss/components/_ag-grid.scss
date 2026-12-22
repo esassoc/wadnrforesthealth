@@ -12,8 +12,9 @@ ag-grid-angular {
     --ag-row-hover-color: rgba(#0d5b73, 0.05);
     --ag-font-size: 0.9rem;
     --ag-font-family: var(--ptsans);
+    --ag-pinned-row-font-weight: 400;
 
-    .ag-body-viewport.ag-selectable .ag-cell-wrapper {
+    .ag-selectable .ag-cell-wrapper {
         overflow: hidden;
         text-overflow: ellipsis;
     }
@@ -167,7 +168,7 @@ ag-grid-angular {
     }
 
     .context-menu-container .ag-cell-value,
-    .ag-body-viewport.ag-selectable .context-menu-container .ag-cell-wrapper {
+    .ag-selectable .context-menu-container .ag-cell-wrapper {
         overflow: visible;
     }
 }
@@ -200,11 +201,6 @@ ag-grid-angular {
 
 .ag-popup {
     z-index: 1000;
-}
-
-.ag-center-cols-container,
-.ag-center-cols-viewport {
-    min-height: 100% !important;
 }
 
 .custom-grid-actions {

@@ -10,7 +10,8 @@ export class AgGridHelper {
 
     public static readonly defaultSingleRowSelectionOptions: RowSelectionOptions = {
         mode: "singleRow",
-        enableClickSelection: true,
+        // Not `true`, which also deselects the selected row when it is clicked again.
+        enableClickSelection: "enableSelection",
         checkboxes: false,
     };
 

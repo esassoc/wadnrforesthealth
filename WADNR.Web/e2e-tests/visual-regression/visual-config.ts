@@ -81,7 +81,7 @@ export function getMapMasks(page: Page): Locator[] {
  * Get locators to mask AG Grid body viewports (row data may vary).
  */
 export function getGridBodyMasks(page: Page): Locator[] {
-    return [page.locator(".ag-body-viewport")];
+    return [page.locator(".ag-grid-scrolling-container")];
 }
 
 /**
