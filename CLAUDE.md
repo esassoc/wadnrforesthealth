@@ -75,7 +75,7 @@ npm run lint             # Run ESLint
 npm run lint-fix         # Fix ESLint issues
 npm run gen-model        # Regenerate TypeScript models from swagger.json
 ```
-Node version: v22.17.0 (use nvm)
+Node version: v22.24.0 (use nvm)
 
 ### Backend (.NET)
 ```powershell
