@@ -23,6 +23,14 @@ public class RichTextSanitizerTests
     }
 
     [TestMethod]
+    public void RemovesContentEditable()
+    {
+        var result = RichTextSanitizer.Sanitize("<p contenteditable=\"true\">Hello</p>");
+
+        Assert.AreEqual("<p>Hello</p>", result);
+    }
+
+    [TestMethod]
     public void RemovesDialog()
     {
         var result = RichTextSanitizer.Sanitize("<dialog open style=\"width: 100vw; height: 100vh\">x</dialog><p>ok</p>");
