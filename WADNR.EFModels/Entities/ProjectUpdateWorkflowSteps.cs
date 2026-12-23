@@ -828,6 +828,8 @@ public static class ProjectUpdateWorkflowSteps
             .AsNoTracking()
             .Include(b => b.TreatmentUpdates)
                 .ThenInclude(t => t.ProjectLocationUpdate)
+            .Include(b => b.TreatmentUpdates)
+                .ThenInclude(t => t.Program)
             .FirstOrDefaultAsync(b => b.ProjectUpdateBatchID == projectUpdateBatchID);
 
         if (batch == null) return null;
@@ -856,12 +858,13 @@ public static class ProjectUpdateWorkflowSteps
                 TreatmentFootprintAcres = t.TreatmentFootprintAcres,
                 TreatmentTreatedAcres = t.TreatmentTreatedAcres,
                 TreatmentNotes = t.TreatmentNotes,
-                TreatmentStartYear = t.TreatmentStartDate?.Year,
-                TreatmentEndYear = t.TreatmentEndDate?.Year,
+                TreatmentStartDate = t.TreatmentStartDate,
+                TreatmentEndDate = t.TreatmentEndDate,
                 CostPerAcre = t.CostPerAcre,
                 TotalCost = t.CostPerAcre.HasValue && t.TreatmentTreatedAcres.HasValue
                     ? t.CostPerAcre.Value * t.TreatmentTreatedAcres.Value
                     : null,
+                ProgramName = t.Program?.ProgramName,
                 ImportedFromGis = t.ImportedFromGis ?? false
             }).ToList()
         };

@@ -34948,14 +34948,14 @@
             "type": "string",
             "nullable": true
           },
-          "TreatmentStartYear": {
-            "type": "integer",
-            "format": "int32",
+          "TreatmentStartDate": {
+            "type": "string",
+            "format": "date",
             "nullable": true
           },
-          "TreatmentEndYear": {
-            "type": "integer",
-            "format": "int32",
+          "TreatmentEndDate": {
+            "type": "string",
+            "format": "date",
             "nullable": true
           },
           "CostPerAcre": {
@@ -34966,6 +34966,10 @@
           "TotalCost": {
             "type": "number",
             "format": "double",
+            "nullable": true
+          },
+          "ProgramName": {
+            "type": "string",
             "nullable": true
           },
           "ImportedFromGis": {

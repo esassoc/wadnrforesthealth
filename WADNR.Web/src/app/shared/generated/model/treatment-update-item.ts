@@ -24,10 +24,11 @@ export class TreatmentUpdateItem {
     TreatmentFootprintAcres?: number | null;
     TreatmentTreatedAcres?: number | null;
     TreatmentNotes?: string | null;
-    TreatmentStartYear?: number | null;
-    TreatmentEndYear?: number | null;
+    TreatmentStartDate?: string | null;
+    TreatmentEndDate?: string | null;
     CostPerAcre?: number | null;
     TotalCost?: number | null;
+    ProgramName?: string | null;
     ImportedFromGis?: boolean;
     constructor(obj?: any) {
         Object.assign(this, obj);
@@ -48,10 +49,11 @@ export interface TreatmentUpdateItemForm {
     TreatmentFootprintAcres?: FormControl<number>;
     TreatmentTreatedAcres?: FormControl<number>;
     TreatmentNotes?: FormControl<string>;
-    TreatmentStartYear?: FormControl<number>;
-    TreatmentEndYear?: FormControl<number>;
+    TreatmentStartDate?: FormControl<string>;
+    TreatmentEndDate?: FormControl<string>;
     CostPerAcre?: FormControl<number>;
     TotalCost?: FormControl<number>;
+    ProgramName?: FormControl<string>;
     ImportedFromGis?: FormControl<boolean>;
 }
 
@@ -186,7 +188,7 @@ export class TreatmentUpdateItemFormControls {
             ],
         }
     );
-    public static TreatmentStartYear = (value: FormControlState<number> | number = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<number>(
+    public static TreatmentStartDate = (value: FormControlState<string> | string = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<string>(
         value,
         formControlOptions ?? 
         {
@@ -196,7 +198,7 @@ export class TreatmentUpdateItemFormControls {
             ],
         }
     );
-    public static TreatmentEndYear = (value: FormControlState<number> | number = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<number>(
+    public static TreatmentEndDate = (value: FormControlState<string> | string = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<string>(
         value,
         formControlOptions ?? 
         {
@@ -217,6 +219,16 @@ export class TreatmentUpdateItemFormControls {
         }
     );
     public static TotalCost = (value: FormControlState<number> | number = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<number>(
+        value,
+        formControlOptions ?? 
+        {
+            nonNullable: false,
+            validators: 
+            [
+            ],
+        }
+    );
+    public static ProgramName = (value: FormControlState<string> | string = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<string>(
         value,
         formControlOptions ?? 
         {

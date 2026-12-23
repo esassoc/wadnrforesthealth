@@ -29,10 +29,11 @@ public class TreatmentUpdateItem
     public decimal? TreatmentFootprintAcres { get; set; }
     public decimal? TreatmentTreatedAcres { get; set; }
     public string? TreatmentNotes { get; set; }
-    public int? TreatmentStartYear { get; set; }
-    public int? TreatmentEndYear { get; set; }
+    public DateOnly? TreatmentStartDate { get; set; }
+    public DateOnly? TreatmentEndDate { get; set; }
     public decimal? CostPerAcre { get; set; }
     public decimal? TotalCost { get; set; }
+    public string? ProgramName { get; set; }
     public bool ImportedFromGis { get; set; }
 }
 
