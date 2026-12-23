@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, OnDestroy, OnInit } from "@angular/core";
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { Map as LeafletMap } from "leaflet";
 import * as L from "leaflet";
 import { ColDef, GetRowIdFunc, GridApi, SelectionChangedEvent, ValueGetterFunc } from "ag-grid-community";
@@ -30,6 +30,7 @@ import { FirmaPageTypeEnum } from "src/app/shared/generated/enum/firma-page-type
     standalone: true,
     imports: [CommonModule, PageHeaderComponent, WADNRMapComponent, WADNRGridComponent, GenericWmsWfsLayerComponent, LoadingDirective],
     templateUrl: "./manage-find-your-forester.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./manage-find-your-forester.component.scss",
 })
 export class ManageFindYourForesterComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, inject } from "@angular/core";
+import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 import { DialogRef } from "@ngneat/dialog";
 import { ImageGalleryItem } from "./image-gallery.component";
 
@@ -19,6 +19,7 @@ export interface ImagePreviewData {
             {{ getCaption() }}
         </div>
     `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [
         `
             :host {

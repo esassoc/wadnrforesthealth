@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { ColDef } from "ag-grid-community";
@@ -27,6 +27,7 @@ enum PeopleFilter {
     standalone: true,
     imports: [PageHeaderComponent, WADNRGridComponent, FormFieldComponent, AsyncPipe, ReactiveFormsModule],
     templateUrl: "./people.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./people.component.scss"],
 })
 export class PeopleComponent {

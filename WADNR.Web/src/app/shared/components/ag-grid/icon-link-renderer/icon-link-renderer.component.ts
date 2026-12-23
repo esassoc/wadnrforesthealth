@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { AgRendererComponent } from "ag-grid-angular";
 import { RouterLink } from "@angular/router";
 import { IconComponent } from "../../icon/icon.component";
@@ -12,6 +12,7 @@ import { IconComponent } from "../../icon/icon.component";
             </a>
         }
     `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, IconComponent],
 })
 export class IconLinkRendererComponent implements AgRendererComponent {

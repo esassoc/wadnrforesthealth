@@ -1,5 +1,5 @@
 import { AsyncPipe } from "@angular/common";
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { combineLatest, distinctUntilChanged, filter, map, Observable, shareReplay, startWith, Subject, switchMap } from "rxjs";
 import * as L from "leaflet";
@@ -51,6 +51,7 @@ import { ProjectTypeModalComponent, ProjectTypeModalData } from "../project-type
         TagCheckedProjectsButtonComponent,
     ],
     templateUrl: "./project-type-detail.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./project-type-detail.component.scss"],
 })
 export class ProjectTypeDetailComponent {

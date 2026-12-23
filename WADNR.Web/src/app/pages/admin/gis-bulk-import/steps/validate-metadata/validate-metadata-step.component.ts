@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from "@angular/core";
+import { Component, Input, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
@@ -25,6 +25,7 @@ import { IFeature } from "src/app/shared/generated/model/i-feature";
     selector: "gis-validate-metadata-step",
     standalone: true,
     imports: [AsyncPipe, ReactiveFormsModule, FormFieldComponent, HybridMapGridComponent, GenericFeatureCollectionLayerComponent, LoadingDirective, ButtonLoadingDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./validate-metadata-step.component.html",
 })
 export class ValidateMetadataStepComponent implements OnInit {

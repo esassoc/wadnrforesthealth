@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from "@angular/core";
+import { Component, Inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { DOCUMENT } from "@angular/common";
 import { ActivatedRoute, Router } from "@angular/router";
 import { AlertService } from "src/app/shared/services/alert.service";
@@ -19,6 +19,7 @@ import { AlertContext } from "src/app/shared/models/enums/alert-context.enum";
 @Component({
     selector: "app-legacy-redirect",
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: "",
 })
 export class LegacyRedirectComponent implements OnInit {

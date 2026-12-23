@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { ColDef } from "ag-grid-community";
 import { BehaviorSubject, Observable, switchMap } from "rxjs";
@@ -25,6 +25,7 @@ import { ProjectRelationshipTypeModalComponent, ProjectRelationshipTypeModalData
     selector: "organization-and-relationship-types",
     standalone: true,
     imports: [PageHeaderComponent, WADNRGridComponent, AsyncPipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./organization-and-relationship-types.component.html",
 })
 export class OrganizationAndRelationshipTypesComponent implements OnInit {

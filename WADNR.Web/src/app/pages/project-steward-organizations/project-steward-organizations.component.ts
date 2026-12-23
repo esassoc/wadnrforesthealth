@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { ColDef } from "ag-grid-community";
 import { map, Observable } from "rxjs";
@@ -13,6 +13,7 @@ import { OrganizationGridRow } from "src/app/shared/generated/model/organization
 @Component({
     selector: "project-steward-organizations",
     imports: [PageHeaderComponent, WADNRGridComponent, AsyncPipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./project-steward-organizations.component.html",
 })
 export class ProjectStewardOrganizationsComponent {

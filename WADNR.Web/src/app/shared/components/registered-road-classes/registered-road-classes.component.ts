@@ -1,4 +1,4 @@
-import { Component, Input } from "@angular/core";
+import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { RouterLink } from "@angular/router";
 import { FieldDefinitionComponent } from "src/app/shared/components/field-definition/field-definition.component";
@@ -11,6 +11,7 @@ import {
 } from "src/app/shared/utils/road-class-utils";
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
     selector: "registered-road-classes",
     standalone: true,
     templateUrl: "./registered-road-classes.component.html",

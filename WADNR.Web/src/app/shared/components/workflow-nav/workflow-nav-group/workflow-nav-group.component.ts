@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy } from "@angular/core";
+import { Component, Input, OnInit, OnDestroy, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { Router, NavigationEnd } from "@angular/router";
 import { Subscription, filter } from "rxjs";
@@ -27,6 +27,7 @@ import { IconComponent } from "../../icon/icon.component";
     standalone: true,
     imports: [CommonModule, IconComponent],
     templateUrl: "./workflow-nav-group.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./workflow-nav-group.component.scss"]
 })
 export class WorkflowNavGroupComponent implements OnInit, OnDestroy {

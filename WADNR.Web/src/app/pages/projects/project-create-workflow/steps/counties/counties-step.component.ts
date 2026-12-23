@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from "@angular/core";
+import { Component, OnInit, signal, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe, CommonModule } from "@angular/common";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { map, Observable, of, shareReplay, startWith, switchMap, combineLatest, BehaviorSubject } from "rxjs";
@@ -30,6 +30,7 @@ import { environment } from "src/environments/environment";
     standalone: true,
     imports: [CommonModule, AsyncPipe, ReactiveFormsModule, FormFieldComponent, WorkflowStepActionsComponent, WADNRMapComponent, IconComponent, PriorityLandscapesLayerComponent, DNRUplandRegionsLayerComponent, GenericWmsWfsLayerComponent, ExternalMapLayersComponent],
     templateUrl: "./counties-step.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./counties-step.component.scss"],
 })
 export class CountiesStepComponent extends CreateWorkflowStepBase implements OnInit {

@@ -1,7 +1,8 @@
-import { Component, Input } from "@angular/core";
+import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
 import { CustomRichTextComponent } from "src/app/shared/components/custom-rich-text/custom-rich-text.component";
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
     selector: "workflow-help",
     imports: [CustomRichTextComponent],
     templateUrl: "./workflow-help.component.html",

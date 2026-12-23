@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectorRef, Input } from "@angular/core";
+import { Component, OnDestroy, OnInit, ChangeDetectorRef, Input, ChangeDetectionStrategy } from "@angular/core";
 import { AlertService } from "../../services/alert.service";
 import { Alert } from "../../models/alert";
 import { Subscription } from "rxjs";
@@ -9,6 +9,7 @@ import { SlicePipe } from "@angular/common";
     selector: "app-alert-display",
     templateUrl: "./alert-display.component.html",
     styleUrls: ["./alert-display.component.css"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AlertComponent, SlicePipe],
 })
 export class AlertDisplayComponent implements OnInit, OnDestroy {

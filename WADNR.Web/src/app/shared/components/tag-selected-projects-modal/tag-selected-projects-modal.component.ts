@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { DialogRef } from "@ngneat/dialog";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
@@ -18,6 +18,7 @@ import { BaseModal } from "src/app/shared/components/modal/base-modal";
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, FormFieldComponent, ModalAlertsComponent],
     templateUrl: "./tag-selected-projects-modal.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./tag-selected-projects-modal.component.scss"],
 })
 export class TagSelectedProjectsModalComponent extends BaseModal implements OnInit {

@@ -14,7 +14,7 @@
                     </label>
                 }
                 <div class="form-field__units-wrapper">
-                    <input [id]="inputId" [attr.aria-labelledby]="fieldDefinitionName ? labelId : null" [mask]="mask" type="text" [placeholder]="placeholder" [formControl]="formControl" [name]="name" />
+                    <input [id]="inputId" [attr.aria-labelledby]="fieldDefinitionName ? labelId : null" type="text" [placeholder]="placeholder" [formControl]="formControl" [name]="name" />
                     @if (units) {
                         <span class="form-field__units">{{ units }}</span>
                     }
@@ -28,7 +28,7 @@
                     </label>
                 }
                 <div class="form-field__units-wrapper">
-                    <input [id]="inputId" [attr.aria-labelledby]="fieldDefinitionName ? labelId : null" type="number" [placeholder]="placeholder" [formControl]="formControl" [mask]="mask" [name]="name" />
+                    <input [id]="inputId" [attr.aria-labelledby]="fieldDefinitionName ? labelId : null" type="number" [placeholder]="placeholder" [formControl]="formControl" [name]="name" />
                     @if (units) {
                         <span class="form-field__units">{{ units }}</span>
                     }

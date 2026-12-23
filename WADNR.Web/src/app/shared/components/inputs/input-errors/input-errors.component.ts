@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from "@angular/core";
+import { Component, Input, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, Validators } from "@angular/forms";
 import { merge, Observable } from "rxjs";
 import { map, startWith } from "rxjs/operators";
@@ -9,6 +9,7 @@ import { AsyncPipe } from "@angular/common";
     selector: "input-errors",
     templateUrl: "./input-errors.component.html",
     styleUrls: ["./input-errors.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NoteComponent, AsyncPipe]
 })
 export class InputErrorsComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from "@angular/core";
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -33,6 +33,7 @@ export interface ProjectBasicsEditorData {
     selector: "project-basics-editor",
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, FormsModule, FormFieldComponent, IconComponent, ModalAlertsComponent, LoadingDirective, ButtonLoadingDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./project-basics-editor.component.html",
 })
 export class ProjectBasicsEditorComponent extends BaseModal implements OnInit {

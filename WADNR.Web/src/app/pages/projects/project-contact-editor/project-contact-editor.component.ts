@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from "@angular/core";
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe, CommonModule } from "@angular/common";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -55,6 +55,7 @@ const FIELD_DEFINITION_MAP: Record<number, string> = {
     selector: "project-contact-editor",
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, FormFieldComponent, IconComponent, FieldDefinitionComponent, ModalAlertsComponent, LoadingDirective, ButtonLoadingDirective, AsyncPipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./project-contact-editor.component.html",
 })
 export class ProjectContactEditorComponent extends BaseModal implements OnInit {

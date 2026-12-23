@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from "@angular/core";
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
 
@@ -24,6 +24,7 @@ export interface FundSourceImageModalData {
     selector: "fund-source-image-modal",
     standalone: true,
     imports: [ReactiveFormsModule, FormFieldComponent, ModalAlertsComponent, ButtonLoadingDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <div class="modal">
             <div class="modal-header">

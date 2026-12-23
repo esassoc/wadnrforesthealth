@@ -1,5 +1,5 @@
 
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { ITooltipAngularComp } from "ag-grid-angular";
 import { ITooltipParams } from "ag-grid-community";
 import { CopyToClipboardDirective } from "src/app/shared/directives/copy-to-clipboard.directive";
@@ -8,6 +8,7 @@ import { CopyToClipboardDirective } from "src/app/shared/directives/copy-to-clip
     selector: "tooltip",
     imports: [CopyToClipboardDirective],
     templateUrl: "./tooltip.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./tooltip.component.scss"
 })
 export class TooltipComponent implements ITooltipAngularComp {

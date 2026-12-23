@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit, signal } from "@angular/core";
+import { Component, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -34,6 +34,7 @@ export interface ProgramModalData {
     standalone: true,
     imports: [ReactiveFormsModule, FormFieldComponent, ModalAlertsComponent, LoadingDirective, ButtonLoadingDirective],
     templateUrl: "./program-modal.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./program-modal.component.scss"]
 })
 export class ProgramModalComponent extends BaseModal implements OnInit {

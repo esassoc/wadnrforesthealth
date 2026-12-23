@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from "@angular/core";
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, ChangeDetectionStrategy } from "@angular/core";
 import * as L from "leaflet";
 import { GenericWmsWfsLayerComponent } from "../generic-wms-wfs-layer/generic-wms-wfs-layer.component";
 import { OverlayMode } from "../generic-wms-wfs-layer/overlay-mode.enum";
@@ -9,6 +9,7 @@ import { environment } from "src/environments/environment";
     selector: "priority-landscapes-layer",
     templateUrl: "./priority-landscapes-layer.component.html",
     styleUrls: ["./priority-landscapes-layer.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [GenericWmsWfsLayerComponent],
 })
 export class PriorityLandscapesLayerComponent implements OnChanges, OnDestroy {

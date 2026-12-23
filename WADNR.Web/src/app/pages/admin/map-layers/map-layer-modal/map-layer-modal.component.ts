@@ -1,5 +1,5 @@
 import { AsyncPipe } from "@angular/common";
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
 import { BehaviorSubject, EMPTY } from "rxjs";
@@ -25,6 +25,7 @@ export interface MapLayerModalData {
     selector: "map-layer-modal",
     standalone: true,
     imports: [AsyncPipe, ReactiveFormsModule, FormFieldComponent, ModalAlertsComponent, ButtonLoadingDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./map-layer-modal.component.html",
 })
 export class MapLayerModalComponent extends BaseModal implements OnInit {

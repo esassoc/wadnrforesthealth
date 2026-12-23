@@ -33,10 +33,11 @@ node ../.claude/skills/upgrade-frontend/license-diff.mjs
 node ../.claude/skills/upgrade-frontend/reset-family.mjs @angular @angular-eslint
 ```
 
-WADNR.Web has **no unit tests** (no `*.spec.ts`, no `test` target in `angular.json` — `npm test` fails),
-**no `typecheck` script**, and a large standing lint backlog (~49K errors, mostly formatting rules).
-Verification is therefore: the Angular build (TypeScript + template type-checking), lint by rule against
-the baseline, the production build, and the Playwright e2e suite when an app is running.
+WADNR.Web has a **small Vitest suite** (`npm run test:ci`, mainly the HTML sanitizer), **no `typecheck`
+script**, and a large standing lint backlog (~42K errors, mostly formatting rules). Verification is
+therefore: the Angular build (TypeScript + template type-checking), `npm run test:ci`,
+`npm run lint:sanitizer` (a Docker build gate), lint by rule against the baseline, the production build,
+and the Playwright e2e suite when an app is running.
 
 ## 0 · Branch
 
@@ -104,7 +105,7 @@ Sort each into one bucket:
 | **License blocker** | Latest is source-available / commercial, or its terms changed | Stay on the last acceptable major; pin the ceiling (`~` / exact range in `package.json`). |
 | **Unused** | No reference in `src/`, `angular.json`, `e2e-tests/`, configs, `tools/`, scripts | Remove it instead (`npm uninstall`), plus any script entry that only it served. `git log -S'"<pkg>"' -- package.json` usually shows it arrived with a template or migration. Candidates to verify, not assume: `@fortawesome/fontawesome-free` (FA 4.7 via `font-awesome` and the FA 5 CDN are the ones in use), `webpack` (the app builds with `@angular/build`/esbuild), `ts-node`, `npm`. |
 | **Blocked** | A peer range excludes it (e.g. TypeScript vs Angular's `typescript` peer) | Defer until the blocker moves. |
-| **Angular-tracking** | Its major follows Angular's (`@angular-eslint/*`, `@ng-select/ng-select`, `ngx-mask`) | `npx ng update <pkg>@<angular-major>` — it runs migrations. |
+| **Angular-tracking** | Its major follows Angular's (`@angular-eslint/*`, `@ng-select/ng-select`) | `npx ng update <pkg>@<angular-major>` — it runs migrations. |
 | **Low** | Small API surface, or dev/test-only (`@playwright/test`, `@axe-core/playwright`, eslint plugins, `@types/*`) | Take it now. |
 | **Medium** | Wide usage or visual/behavioral surface (`ag-grid-*`, `@turf/turf`, `leaflet` and its plugins, `esri-leaflet*`, `@geoman-io/leaflet-geoman-free`, `vega`/`vega-lite`/`vega-embed`, `tinymce`/`@tinymce/tinymce-angular`, `@ngneat/dialog`) | Read the upgrade guide first; hand the user a smoke list. |
 | **Separate project** | Auth (`@auth0/auth0-angular`), telemetry (`@datadog/browser-logs`), the client generator (`@openapitools/openapi-generator-cli`) | Its own story with its own test pass. |
@@ -145,9 +146,10 @@ suspicious package is confirmed from its tarball: `npm pack <pkg>@<ver>` and rea
 4. **Verify, cheapest first:** `npm run build-dev` (TypeScript + template type-checking) → lint diff
    (`lint-diff.mjs`) → `npm run build-prod` for packages that affect bundling/optimization → the
    Playwright suites that cover the area (below).
-5. **Cover what the build can't see.** With no unit tests, behavior is covered by Playwright e2e
+5. **Cover what the build can't see.** The unit tests don't cover pages, so behavior is covered by Playwright e2e
    (`e2e-tests/`). It needs the app running: `npm start` (https://wadnr.localhost.esassoc.com:3215) plus
-   the API with `EnableE2ETestAuth` enabled. Ask the user before relying on it. Useful projects:
+   the API with `EnableE2ETestAuth` enabled. Ask the user before relying on it. Many specs already fail
+   on stale data, so run the suite on the old build first and compare by test name. Useful projects:
    `npx playwright test --project=chromium <dir>` for the area's specs, `npm run e2e:visual` for
    rendering changes (grids, maps, dialogs), `npm run e2e:a11y` for component-library majors. When none
    of that covers the change, hand the user a manual smoke list.
@@ -165,6 +167,9 @@ suspicious package is confirmed from its tarball: `npm pack <pkg>@<ver>` and rea
 | `ng update` rewrites `package.json` / `package-lock.json` with 2-space indent (a huge diff) | Both files use 4 spaces. Re-serialize: `JSON.stringify(json, null, 4) + "\n"`. |
 | Bumping `@openapitools/openapi-generator-cli` doesn't change the generator | The generator version is pinned separately in `WADNR.Web/openapitools.json` (`generator-cli.version`). Changing *that* changes every generated client: run `npm run gen-model` and review the `src/app/shared/generated/` diff (and the custom templates in `Build/typescript-angular`). |
 | A wrapper bundles another library's major (`@tinymce/tinymce-angular` vs `tinymce`) | Keep wrapper and core on compatible majors; list the internals our code touches (`tiny-mce-helpers.ts` init options, plugin names) and confirm each exists in the new version. |
+| npm 10 drops the `libc` fields from `package-lock.json` | Use npm 11 for any command that writes the lockfile. |
+| An `ng update` migration skips components no route or import reaches | After it runs, grep every `@Component` for the change it was meant to make. |
+| A library renames its CSS classes or moves its popups (ag-grid, ng-select's CDK overlay) | Nothing fails to build. Serve the old and new builds side by side and compare computed styles, focus, tooltips and click behavior. |
 | A new recommended lint rule flags a handful of real sites | Fix them in their own commit before the version bump; they can be real bugs. |
 | Built files move into `dist/` (Leaflet plugins, font packages) | Update the `angular.json` `styles` / `assets` / `scripts` path; `ng build` fails on a missing entry. |
 | Types move out of the library (`@turf/turf` 7 → `@types/geojson`) | Import the types from `geojson`. |

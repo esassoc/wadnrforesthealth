@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { Router } from "@angular/router";
 import { DialogService } from "@ngneat/dialog";
 import { FeedbackModalComponent, FeedbackModalData } from "src/app/shared/components/feedback-modal/feedback-modal.component";
@@ -6,6 +6,7 @@ import { FeedbackModalComponent, FeedbackModalData } from "src/app/shared/compon
 @Component({
     selector: "app-support",
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: "",
 })
 export class SupportComponent implements OnInit {

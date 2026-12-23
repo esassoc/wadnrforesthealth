@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from "@angular/core";
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -17,6 +17,7 @@ import { CustomNotificationRequest } from "src/app/shared/generated/model/custom
     selector: "custom-notification-modal",
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, ModalAlertsComponent, ButtonLoadingDirective, FormFieldComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./custom-notification-modal.component.html",
 })
 export class CustomNotificationModalComponent extends BaseModal implements OnInit {

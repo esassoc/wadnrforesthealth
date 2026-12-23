@@ -1,10 +1,11 @@
-import { Component, Input } from "@angular/core";
+import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
 import { FieldDefinitionComponent } from "../field-definition/field-definition.component";
 
 @Component({
     selector: "app-forester-popup",
     standalone: true,
     imports: [FieldDefinitionComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         @if (roleName) {
             <field-definition [fieldDefinition]="roleName"></field-definition>

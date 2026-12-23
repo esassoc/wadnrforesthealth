@@ -1,5 +1,5 @@
 import { AsyncPipe } from "@angular/common";
-import { Component, DestroyRef, inject, Input, signal } from "@angular/core";
+import { Component, DestroyRef, inject, Input, signal, ChangeDetectionStrategy } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
 import { DialogService } from "@ngneat/dialog";
@@ -51,6 +51,7 @@ export interface BudgetVsActualsRow {
     standalone: true,
     imports: [PageHeaderComponent, AsyncPipe, BreadcrumbComponent, RouterLink, PersonLinkComponent, WADNRGridComponent, PieChartComponent, FieldDefinitionComponent, IconComponent, LoadingDirective, LocalDatePipe, ReactiveFormsModule, FormFieldComponent, AlertComponent],
     templateUrl: "./fund-source-allocation-detail.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./fund-source-allocation-detail.component.scss"],
 })
 export class FundSourceAllocationDetailComponent {

@@ -1,4 +1,4 @@
-import { Component, Input, inject } from "@angular/core";
+import { Component, Input, inject, ChangeDetectionStrategy } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { AuthenticationService } from "src/app/services/authentication.service";
 
@@ -14,6 +14,7 @@ import { AuthenticationService } from "src/app/services/authentication.service";
     selector: "person-link",
     standalone: true,
     imports: [RouterLink],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         @if (isAuthenticated && personID) {
             <a [routerLink]="['/people', personID]">{{ displayText }}</a>

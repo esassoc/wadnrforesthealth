@@ -1,4 +1,4 @@
-import { Component, inject, signal } from "@angular/core";
+import { Component, inject, signal, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -19,6 +19,7 @@ export interface CreateBlockListEntryModalData {
     selector: "create-block-list-entry-modal",
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, ModalAlertsComponent, ButtonLoadingDirective, FormFieldComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./create-block-list-entry-modal.component.html",
 })
 export class CreateBlockListEntryModalComponent extends BaseModal {

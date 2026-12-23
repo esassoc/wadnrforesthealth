@@ -1,4 +1,4 @@
-import { Component, signal } from "@angular/core";
+import { Component, signal, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { BehaviorSubject, filter, switchMap, shareReplay } from "rxjs";
 import { DialogService } from "@ngneat/dialog";
@@ -20,6 +20,7 @@ import { LoaUploadModalComponent, LoaUploadModalData } from "./loa-upload-modal/
     selector: "loa-upload",
     standalone: true,
     imports: [AsyncPipe, ButtonLoadingDirective, PageHeaderComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./loa-upload.component.html",
 })
 export class LoaUploadComponent {

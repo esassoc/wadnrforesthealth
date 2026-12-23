@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnDestroy } from "@angular/core";
+import { Component, inject, Input, OnDestroy, ChangeDetectionStrategy } from "@angular/core";
 import { FormGroup } from "@angular/forms";
 import { Router } from "@angular/router";
 import { BehaviorSubject, filter, Observable, shareReplay, Subscription, switchMap, map, of, startWith, Subject } from "rxjs";
@@ -15,7 +15,8 @@ import { WorkflowProgressService } from "src/app/shared/services/workflow-progre
  * Provides common functionality for projectID management, saving state, and navigation.
  * Unlike Create workflow, Update workflow always has an existing projectID.
  */
-@Component({ template: "" })
+@Component({ changeDetection: ChangeDetectionStrategy.Eager,
+ template: "" })
 export abstract class UpdateWorkflowStepBase implements OnDestroy, IDeactivateComponent {
     protected router = inject(Router);
     protected alertService = inject(AlertService);

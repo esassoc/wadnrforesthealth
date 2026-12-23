@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule, DatePipe } from "@angular/common";
 import { DialogRef } from "@ngneat/dialog";
 import { ProjectUpdateHistoryEntry } from "src/app/shared/generated/model/project-update-history-entry";
@@ -11,6 +11,7 @@ export interface UpdateHistoryModalData {
     selector: "update-history-modal",
     standalone: true,
     imports: [CommonModule, DatePipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <div class="modal">
             <div class="modal-header">

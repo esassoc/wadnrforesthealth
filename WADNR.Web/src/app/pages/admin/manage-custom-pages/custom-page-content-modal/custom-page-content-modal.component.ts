@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, ViewChild, AfterViewChecked } from "@angular/core";
+import { Component, inject, OnInit, signal, ViewChild, AfterViewChecked, ChangeDetectionStrategy } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
 import { EditorComponent, TINYMCE_SCRIPT_SRC } from "@tinymce/tinymce-angular";
@@ -23,6 +23,7 @@ export interface CustomPageContentModalData {
     standalone: true,
     imports: [FormsModule, EditorComponent, ModalAlertsComponent, ButtonLoadingDirective],
     providers: [{ provide: TINYMCE_SCRIPT_SRC, useValue: "tinymce/tinymce.min.js" }],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./custom-page-content-modal.component.html",
 })
 export class CustomPageContentModalComponent extends BaseModal implements OnInit, AfterViewChecked {

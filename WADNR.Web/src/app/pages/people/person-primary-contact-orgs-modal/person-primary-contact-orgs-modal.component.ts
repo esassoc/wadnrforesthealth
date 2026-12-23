@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit } from "@angular/core";
+import { Component, inject, OnDestroy, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -25,6 +25,7 @@ export interface PersonPrimaryContactOrgsModalData {
     selector: "person-primary-contact-orgs-modal",
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, FormFieldComponent, ModalAlertsComponent, ButtonLoadingDirective, IconComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./person-primary-contact-orgs-modal.component.html",
 })
 export class PersonPrimaryContactOrgsModalComponent extends BaseModal implements OnInit, OnDestroy {

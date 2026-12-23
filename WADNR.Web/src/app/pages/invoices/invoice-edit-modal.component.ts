@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -33,6 +33,7 @@ export interface InvoiceEditModalInput {
     selector: "invoice-edit-modal",
     standalone: true,
     imports: [AsyncPipe, ReactiveFormsModule, FormFieldComponent, ModalAlertsComponent, LoadingDirective, ButtonLoadingDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <div class="modal">
             <div class="modal-header">

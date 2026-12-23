@@ -506,7 +506,6 @@ export interface FormInputOption {
 | `checkLabel` | `string` | Label for checkbox |
 | `toggleTrue` / `toggleFalse` | `string` | Text for toggle states |
 | `units` | `string` | Unit text (e.g., `"acres"`) |
-| `mask` | `string` | Input mask pattern (ngx-mask) |
 | `horizontal` | `boolean` | Horizontal layout (default: `false`) |
 | `readOnly` | `boolean` | Read-only mode (default: `false`) |
 | `uploadFileAccepts` | `string` | File accept types (e.g., `".docx,.doc"`) |

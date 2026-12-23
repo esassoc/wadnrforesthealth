@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe, CommonModule } from "@angular/common";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { combineLatest, map, Observable, of, shareReplay, startWith, switchMap } from "rxjs";
@@ -35,6 +35,7 @@ interface ExternalLinksViewModel {
         WorkflowStepActionsComponent
     ],
     templateUrl: "./update-external-links-step.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./update-external-links-step.component.scss"]
 })
 export class UpdateExternalLinksStepComponent extends UpdateWorkflowStepBase implements OnInit {

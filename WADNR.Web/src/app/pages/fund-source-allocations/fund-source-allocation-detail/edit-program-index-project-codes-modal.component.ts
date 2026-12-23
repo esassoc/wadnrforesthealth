@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
 import { BehaviorSubject, forkJoin, of } from "rxjs";
@@ -25,6 +25,7 @@ export interface EditProgramIndexProjectCodesModalData {
 }
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
     selector: "edit-program-index-project-codes-modal",
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, FormFieldComponent, IconComponent, ModalAlertsComponent, LoadingDirective],

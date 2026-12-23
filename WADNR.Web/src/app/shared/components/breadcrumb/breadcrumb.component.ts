@@ -1,4 +1,4 @@
-import { Component, Input, TemplateRef } from "@angular/core";
+import { Component, Input, TemplateRef, ChangeDetectionStrategy } from "@angular/core";
 
 import { RouterModule } from "@angular/router";
 
@@ -12,6 +12,7 @@ export interface BreadcrumbItem {
     selector: "breadcrumb",
     imports: [RouterModule],
     templateUrl: "./breadcrumb.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./breadcrumb.component.scss"],
 })
 export class BreadcrumbComponent {

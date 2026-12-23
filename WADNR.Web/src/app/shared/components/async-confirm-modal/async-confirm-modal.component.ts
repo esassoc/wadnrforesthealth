@@ -1,4 +1,4 @@
-import { Component, inject } from "@angular/core";
+import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 import { Observable } from "rxjs";
 import { DialogRef } from "@ngneat/dialog";
 import { ButtonLoadingDirective } from "src/app/shared/directives/button-loading.directive";
@@ -22,6 +22,7 @@ export interface AsyncConfirmModalData {
     selector: "async-confirm-modal",
     standalone: true,
     imports: [ButtonLoadingDirective, TrustHtmlPipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./async-confirm-modal.component.html",
 })
 export class AsyncConfirmModalComponent {

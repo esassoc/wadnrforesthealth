@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { AsyncPipe } from "@angular/common";
 import { DialogRef } from "@ngneat/dialog";
@@ -27,6 +27,7 @@ export interface EditPersonModalData {
     selector: "edit-person-modal",
     standalone: true,
     imports: [ReactiveFormsModule, FormFieldComponent, ModalAlertsComponent, ButtonLoadingDirective, NgSelectModule, AsyncPipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./edit-person-modal.component.html",
 })
 export class EditPersonModalComponent extends BaseModal implements OnInit {

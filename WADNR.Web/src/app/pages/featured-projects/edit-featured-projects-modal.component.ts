@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit, signal } from "@angular/core";
+import { Component, inject, OnDestroy, OnInit, signal, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -19,6 +19,7 @@ import { ProjectLookupItem } from "src/app/shared/generated/model/project-lookup
     selector: "edit-featured-projects-modal",
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, ModalAlertsComponent, LoadingDirective, ButtonLoadingDirective, IconComponent, FormFieldComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <div class="modal">
             <div class="modal-header">

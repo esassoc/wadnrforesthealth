@@ -1,5 +1,5 @@
 import { AsyncPipe, DatePipe } from "@angular/common";
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from "@angular/platform-browser";
 import { trustSanitizedHtml } from "src/app/shared/helpers/sanitize-html";
 import { ActivatedRoute, RouterLink } from "@angular/router";
@@ -51,6 +51,7 @@ import { MAP_SELECTED_COLOR } from "src/app/shared/models/map-colors";
         PersonLinkComponent,
     ],
     templateUrl: "./interaction-event-detail.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./interaction-event-detail.component.scss"],
 })
 export class InteractionEventDetailComponent {

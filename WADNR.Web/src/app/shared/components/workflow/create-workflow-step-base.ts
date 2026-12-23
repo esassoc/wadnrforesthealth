@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnDestroy } from "@angular/core";
+import { Component, inject, Input, OnDestroy, ChangeDetectionStrategy } from "@angular/core";
 import { FormGroup } from "@angular/forms";
 import { Router } from "@angular/router";
 import { BehaviorSubject, filter, Observable, of, shareReplay, Subscription, switchMap, take } from "rxjs";
@@ -35,7 +35,8 @@ import { WorkflowProgressService } from "src/app/shared/services/workflow-progre
  * }
  * ```
  */
-@Component({ template: "" })
+@Component({ changeDetection: ChangeDetectionStrategy.Eager,
+ template: "" })
 export abstract class CreateWorkflowStepBase implements OnDestroy, IDeactivateComponent {
     protected router = inject(Router);
     protected alertService = inject(AlertService);

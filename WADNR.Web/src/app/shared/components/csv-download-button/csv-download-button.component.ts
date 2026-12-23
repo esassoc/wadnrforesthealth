@@ -1,4 +1,4 @@
-import { Component, Input } from "@angular/core";
+import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
 import { AgGridAngular } from "ag-grid-angular";
 import { UtilityFunctionsService } from "src/app/services/utility-functions.service";
 import { IconComponent } from "../icon/icon.component";
@@ -7,6 +7,7 @@ import { IconComponent } from "../icon/icon.component";
     selector: "wadnr-csv-download-button",
     templateUrl: "./csv-download-button.component.html",
     styleUrls: ["./csv-download-button.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [IconComponent]
 })
 export class CsvDownloadButtonComponent {

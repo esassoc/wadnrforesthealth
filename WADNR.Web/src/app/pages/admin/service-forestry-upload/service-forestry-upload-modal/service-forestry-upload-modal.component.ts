@@ -1,4 +1,4 @@
-import { Component, inject, signal } from "@angular/core";
+import { Component, inject, signal, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
 
@@ -16,6 +16,7 @@ import { AlertService } from "src/app/shared/services/alert.service";
     selector: "service-forestry-upload-modal",
     standalone: true,
     imports: [ReactiveFormsModule, FormFieldComponent, ModalAlertsComponent, ButtonLoadingDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./service-forestry-upload-modal.component.html",
 })
 export class ServiceForestryUploadModalComponent extends BaseModal {

@@ -1,9 +1,10 @@
-import { Component, Input, TemplateRef } from "@angular/core";
+import { Component, Input, TemplateRef, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { WorkflowHelpComponent } from "../workflow-help/workflow-help.component";
 import { LoadingDirective } from "src/app/shared/directives/loading.directive";
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
     selector: "workflow-body",
     imports: [CommonModule, WorkflowHelpComponent, LoadingDirective],
     templateUrl: "./workflow-body.component.html",

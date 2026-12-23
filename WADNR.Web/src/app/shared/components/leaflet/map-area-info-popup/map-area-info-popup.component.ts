@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnDestroy } from "@angular/core";
+import { Component, Input, OnChanges, OnDestroy, ChangeDetectionStrategy } from "@angular/core";
 import * as L from "leaflet";
 import { MapAreaPopupService } from "src/app/shared/services/map-area-popup.service";
 
@@ -11,6 +11,7 @@ import { MapAreaPopupService } from "src/app/shared/services/map-area-popup.serv
 @Component({
     selector: "map-area-info-popup",
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: "",
 })
 export class MapAreaInfoPopupComponent implements OnChanges, OnDestroy {

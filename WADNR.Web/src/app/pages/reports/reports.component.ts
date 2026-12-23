@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewContainerRef } from "@angular/core";
+import { Component, OnInit, ViewContainerRef, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { BehaviorSubject, Observable, switchMap } from "rxjs";
 import { ColDef } from "ag-grid-community";
@@ -23,6 +23,7 @@ import { environment } from "src/environments/environment";
     selector: "reports",
     standalone: true,
     imports: [PageHeaderComponent, WADNRGridComponent, AsyncPipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./reports.component.html",
 })
 export class ReportsComponent implements OnInit {

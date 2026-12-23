@@ -36,6 +36,8 @@ All new components must be standalone with explicit imports:
 export class EntityDetailComponent { }
 ```
 
+**Change detection:** since Angular 22, a component without `changeDetection` is `OnPush`. Components written before that are marked `ChangeDetectionStrategy.Eager` to keep their old behavior. A new component can use the default if its template reads signals, inputs or the `async` pipe. If the template reads fields that a `subscribe` callback assigns, mark it `Eager`, or the view won't refresh.
+
 ---
 
 ## Route Params with withComponentInputBinding()

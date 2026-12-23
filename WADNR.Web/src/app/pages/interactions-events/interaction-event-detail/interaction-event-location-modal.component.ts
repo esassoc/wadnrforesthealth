@@ -1,4 +1,4 @@
-import { Component, inject, signal } from "@angular/core";
+import { Component, inject, signal, ChangeDetectionStrategy } from "@angular/core";
 import { DecimalPipe } from "@angular/common";
 import { DialogRef } from "@ngneat/dialog";
 import { finalize } from "rxjs/operators";
@@ -22,6 +22,7 @@ export interface InteractionEventLocationModalData {
     selector: "interaction-event-location-modal",
     standalone: true,
     imports: [DecimalPipe, WADNRMapComponent, ModalAlertsComponent, ButtonLoadingDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <div class="modal">
             <div class="modal-header">

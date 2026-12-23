@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
 
@@ -23,6 +23,7 @@ export interface PersonEditStewardshipAreasModalData {
     selector: "person-edit-stewardship-areas-modal",
     standalone: true,
     imports: [ReactiveFormsModule, FormFieldComponent, ModalAlertsComponent, ButtonLoadingDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./person-edit-stewardship-areas-modal.component.html",
 })
 export class PersonEditStewardshipAreasModalComponent extends BaseModal implements OnInit {

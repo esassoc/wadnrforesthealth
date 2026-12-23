@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
 
@@ -18,6 +18,7 @@ interface BudgetLineItemsModalInput {
 }
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
     selector: "fund-source-allocation-budget-line-items-modal",
     standalone: true,
     imports: [ReactiveFormsModule, FormFieldComponent, ModalAlertsComponent, ButtonLoadingDirective],

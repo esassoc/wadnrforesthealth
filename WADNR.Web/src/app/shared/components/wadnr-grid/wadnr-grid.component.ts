@@ -1,9 +1,10 @@
-import { Component, ElementRef, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from "@angular/core";
+import { Component, ElementRef, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { AgGridAngular, AgGridModule } from "ag-grid-angular";
 import {
     ColDef,
     FilterChangedEvent,
+    FilterOpenedEvent,
     FirstDataRenderedEvent,
     GetRowIdFunc,
     GridApi,
@@ -13,6 +14,7 @@ import {
     RowDataUpdatedEvent,
     RowSelectionMode,
     RowSelectionOptions,
+    MultiRowSelectionOptions,
     SelectionChangedEvent,
     SelectionColumnDef,
     Theme,
@@ -30,13 +32,13 @@ import { FormsModule } from "@angular/forms";
 import { CsvDownloadButtonComponent } from "src/app/shared/components/csv-download-button/csv-download-button.component";
 import { PaginationControlsComponent } from "src/app/shared/components/ag-grid/pagination-controls/pagination-controls.component";
 import { WADNRGridHeaderComponent } from "../wadnr-grid-header/wadnr-grid-header.component";
-import { MultiRowSelectionOptions } from "node_modules/ag-grid-community/dist/types/src/entities/gridOptions";
 import { FullScreenButtonComponent } from "../full-screen-button/full-screen-button.component";
 
 @Component({
     selector: "wadnr-grid",
     imports: [CommonModule, AgGridModule, FormsModule, CsvDownloadButtonComponent, PaginationControlsComponent, WADNRGridHeaderComponent, FullScreenButtonComponent],
     templateUrl: "./wadnr-grid.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./wadnr-grid.component.scss"],
 })
 export class WADNRGridComponent implements OnInit, OnChanges {
@@ -251,6 +253,11 @@ export class WADNRGridComponent implements OnInit, OnChanges {
             this.selectedRowsCount = this.gridApi.getSelectedNodes().length;
             this.allRowsSelected = this.selectedRowsCount == this.rowData.length;
         }
+    }
+
+    // ag-grid focuses the filter's operator list. Focus its text box, so users can type as soon as it opens.
+    public onFilterOpened(event: FilterOpenedEvent) {
+        event.eGui.querySelector<HTMLInputElement>(".ag-filter-body input")?.focus({ preventScroll: true });
     }
 
     public onFilterChanged(event: FilterChangedEvent) {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { ColDef } from "ag-grid-community";
 import { BehaviorSubject, Observable, switchMap } from "rxjs";
@@ -21,6 +21,7 @@ import { MapLayerModalComponent, MapLayerModalData } from "./map-layer-modal/map
     selector: "map-layers",
     standalone: true,
     imports: [PageHeaderComponent, WADNRGridComponent, AsyncPipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./map-layers.component.html",
 })
 export class MapLayersComponent implements OnInit {

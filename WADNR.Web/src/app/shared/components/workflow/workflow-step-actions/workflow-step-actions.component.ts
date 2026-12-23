@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, inject } from "@angular/core";
+import { Component, EventEmitter, Input, Output, inject, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe, CommonModule } from "@angular/common";
 import { DialogService } from "@ngneat/dialog";
 import { BehaviorSubject } from "rxjs";
@@ -41,6 +41,7 @@ import { StepDiffModalComponent } from "../step-diff-modal/step-diff-modal.compo
     standalone: true,
     imports: [CommonModule, AsyncPipe],
     templateUrl: "./workflow-step-actions.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./workflow-step-actions.component.scss"]
 })
 export class WorkflowStepActionsComponent {

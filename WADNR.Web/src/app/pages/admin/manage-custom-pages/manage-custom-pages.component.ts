@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
 import { trustSanitizedHtml } from "src/app/shared/helpers/sanitize-html";
@@ -32,6 +32,7 @@ interface PreviewState {
     standalone: true,
     imports: [PageHeaderComponent, WADNRGridComponent, AsyncPipe, LoadingDirective],
     templateUrl: "./manage-custom-pages.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./manage-custom-pages.component.scss",
 })
 export class ManageCustomPagesComponent implements OnInit {

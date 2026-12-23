@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from "@angular/core";
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from "@angular/core";
 import * as L from "leaflet";
 import { GenericWmsWfsLayerComponent } from "../generic-wms-wfs-layer/generic-wms-wfs-layer.component";
 import { OverlayMode } from "../generic-wms-wfs-layer/overlay-mode.enum";
@@ -8,6 +8,7 @@ import { MAP_SELECTED_COLOR } from "src/app/shared/models/map-colors";
     selector: "counties-layer",
     templateUrl: "./counties-layer.component.html",
     styleUrls: ["./counties-layer.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [GenericWmsWfsLayerComponent],
 })
 export class CountiesLayerComponent {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { Observable } from "rxjs";
 import { ColDef, SelectionChangedEvent } from "ag-grid-community";
@@ -20,6 +20,7 @@ import { GenerateReportsModalComponent, GenerateReportsModalData } from "../gene
     selector: "project-reports",
     standalone: true,
     imports: [PageHeaderComponent, WADNRGridComponent, AsyncPipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./project-reports.component.html",
 })
 export class ProjectReportsComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, Output, EventEmitter } from "@angular/core";
+import { Component, Input, OnInit, Output, EventEmitter, ChangeDetectionStrategy } from "@angular/core";
 import { Alert } from "../../models/alert";
 import { AlertContext } from "../../models/enums/alert-context.enum";
 import { AlertService } from "../../services/alert.service";
@@ -7,6 +7,7 @@ import { AlertService } from "../../services/alert.service";
     selector: "alert",
     templateUrl: "./alert.component.html",
     styleUrls: ["./alert.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [],
 })
 export class AlertComponent implements OnInit {

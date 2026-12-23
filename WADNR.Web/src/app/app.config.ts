@@ -3,7 +3,7 @@ import { RouterModule, TitleStrategy, provideRouter, withComponentInputBinding }
 
 import { routes } from "./app.routes";
 import { DecimalPipe, CurrencyPipe, DatePipe, PercentPipe } from "@angular/common";
-import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptors, withInterceptorsFromDi } from "@angular/common/http";
+import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptors, withInterceptorsFromDi, withXhr } from "@angular/common/http";
 import { environment } from "src/environments/environment";
 import { HttpErrorInterceptor } from "./shared/interceptors/httpErrorInterceptor";
 import { GlobalErrorHandlerService } from "./shared/services/global-error-handler.service";
@@ -41,7 +41,7 @@ export const appConfig: ApplicationConfig = {
                 allowedList: isE2E ? [] : buildAuth0AllowedList(environment.mainAppApiUrl),
             },
         }),
-        provideHttpClient(withInterceptorsFromDi(), withInterceptors([e2eAuthInterceptor, authHttpInterceptorFn])),
+        provideHttpClient(withXhr(), withInterceptorsFromDi(), withInterceptors([e2eAuthInterceptor, authHttpInterceptorFn])),
         importProvidersFrom(
             ApiModule.forRoot(() => {
                 return new Configuration({

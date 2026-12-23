@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ViewChild, AfterViewChecked } from "@angular/core";
+import { Component, inject, OnInit, ViewChild, AfterViewChecked, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { FormControl, FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -34,6 +34,7 @@ interface ModalLoadState {
     imports: [AsyncPipe, FormsModule, ReactiveFormsModule, EditorComponent, ModalAlertsComponent, LoadingDirective, ButtonLoadingDirective, FormFieldComponent],
     providers: [{ provide: TINYMCE_SCRIPT_SRC, useValue: "tinymce/tinymce.min.js" }],
     templateUrl: "./field-definition-edit.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./field-definition-edit.component.scss"],
 })
 export class FieldDefinitionEditComponent extends BaseModal implements OnInit, AfterViewChecked {

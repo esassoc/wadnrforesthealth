@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, Input, OnInit, ViewChild, AfterViewChecked, inject, DestroyRef } from "@angular/core";
+import { Component, Input, OnInit, ViewChild, AfterViewChecked, inject, DestroyRef, ChangeDetectionStrategy } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { HttpErrorResponse } from "@angular/common/http";
 import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
@@ -26,6 +26,7 @@ import TinyMCEHelpers from "src/app/shared/helpers/tiny-mce-helpers";
     imports: [CommonModule, PageHeaderComponent, LoadingDirective, FormsModule, EditorComponent],
     providers: [{ provide: TINYMCE_SCRIPT_SRC, useValue: "tinymce/tinymce.min.js" }],
     templateUrl: "./custom-page.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./custom-page.component.scss"],
 })
 export class CustomPageComponent implements OnInit, AfterViewChecked {

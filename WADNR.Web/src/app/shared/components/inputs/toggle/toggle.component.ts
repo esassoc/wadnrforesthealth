@@ -1,8 +1,9 @@
-import { Component, OnDestroy, OnInit } from "@angular/core";
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, NG_VALUE_ACCESSOR, FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { Subscription } from "rxjs";
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
     selector: "toggle",
     templateUrl: "./toggle.component.html",
     styleUrls: ["./toggle.component.scss"],

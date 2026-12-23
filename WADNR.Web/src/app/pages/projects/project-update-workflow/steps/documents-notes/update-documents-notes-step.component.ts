@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe, CommonModule, DatePipe } from "@angular/common";
 import { combineLatest, map, Observable, of, shareReplay, startWith, switchMap, take } from "rxjs";
 import { catchError, filter } from "rxjs/operators";
@@ -34,6 +34,7 @@ interface DocumentsNotesViewModel {
     standalone: true,
     imports: [CommonModule, AsyncPipe, DatePipe, IconComponent, WorkflowStepActionsComponent],
     templateUrl: "./update-documents-notes-step.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./update-documents-notes-step.component.scss"],
 })
 export class UpdateDocumentsNotesStepComponent extends UpdateWorkflowStepBase implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
 import { concat, of } from "rxjs";
@@ -34,6 +34,7 @@ export interface InteractionEventModalData {
     standalone: true,
     imports: [ReactiveFormsModule, FormFieldComponent, IconComponent, ButtonLoadingDirective, ModalAlertsComponent],
     templateUrl: "./interaction-event-modal.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./interaction-event-modal.component.scss"],
 })
 export class InteractionEventModalComponent extends BaseModal implements OnInit {

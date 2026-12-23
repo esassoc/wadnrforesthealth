@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { ColDef } from "ag-grid-community";
 import { BehaviorSubject, map, Observable, shareReplay, switchMap } from "rxjs";
@@ -22,6 +22,7 @@ import { EditFeaturedProjectsModalComponent } from "./edit-featured-projects-mod
     selector: "featured-projects",
     standalone: true,
     imports: [PageHeaderComponent, WADNRGridComponent, AsyncPipe, TagCheckedProjectsButtonComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./featured-projects.component.html",
 })
 export class FeaturedProjectsComponent implements OnInit {

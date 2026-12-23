@@ -1,5 +1,5 @@
 import { AsyncPipe } from "@angular/common";
-import { Component, Input } from "@angular/core";
+import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
 import { BehaviorSubject, distinctUntilChanged, filter, Observable, shareReplay, switchMap } from "rxjs";
 import { toLoadingState } from "src/app/shared/interfaces/page-loading.interface";
 import { ColDef } from "ag-grid-community";
@@ -20,6 +20,7 @@ import { VendorOrganizationGridRow } from "src/app/shared/generated/model/vendor
     standalone: true,
     imports: [PageHeaderComponent, AsyncPipe, BreadcrumbComponent, WADNRGridComponent, LoadingDirective],
     templateUrl: "./vendor-detail.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./vendor-detail.component.scss"],
 })
 export class VendorDetailComponent {

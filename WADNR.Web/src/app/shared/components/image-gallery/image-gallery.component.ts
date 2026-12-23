@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from "@angular/core";
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from "@angular/core";
 import { DialogService } from "@ngneat/dialog";
 import { IconComponent } from "src/app/shared/components/icon/icon.component";
 import { environment } from "src/environments/environment";
@@ -18,6 +18,7 @@ export interface ImageGalleryItem {
     standalone: true,
     imports: [IconComponent],
     templateUrl: "./image-gallery.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./image-gallery.component.scss"],
 })
 export class ImageGalleryComponent {

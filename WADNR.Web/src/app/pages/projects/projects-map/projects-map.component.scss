@@ -133,9 +133,8 @@
         gap: var(--spacing-200);
     }
 
-    /* Stronger, more specific rules to override other checkbox sizing in the app */
-    .ng-select .ng-option .projects-map__option-with-checkbox input[type="checkbox"],
-    .ng-select .projects-map__option-with-checkbox input[type="checkbox"] {
+    /* The dropdown panel renders in an overlay outside .projects-map, so its rules can't be nested under .ng-select */
+    &__option-with-checkbox input[type="checkbox"] {
         -webkit-appearance: checkbox;
         appearance: checkbox;
         box-sizing: border-box;
@@ -147,8 +146,7 @@
         padding: 0;
     }
 
-    ::ng-deep .ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-selected,
-    .ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-selected.ng-option-marked {
+    ::ng-deep .cdk-overlay-container &__panel.ng-dropdown-panel.custom .ng-dropdown-panel-items .ng-option.ng-option-selected {
         color: #222;
         background-color: var(--white);
     }
@@ -182,14 +180,14 @@
     }
 
     /* Remove the default blue accent for checkboxes and use a subtle neutral color when checked */
-    .ng-select .projects-map__option-with-checkbox input[type="checkbox"] {
+    &__option-with-checkbox input[type="checkbox"] {
         /* modern browsers */
         accent-color: #666 !important;
         /* fallback styling for browsers not supporting accent-color */
         background-color: var(--white) !important;
         border: 1px solid #cfcfcf !important;
     }
-    .ng-select .projects-map__option-with-checkbox input[type="checkbox"]:checked {
+    &__option-with-checkbox input[type="checkbox"]:checked {
         background-color: #666 !important;
         border-color: #666 !important;
     }

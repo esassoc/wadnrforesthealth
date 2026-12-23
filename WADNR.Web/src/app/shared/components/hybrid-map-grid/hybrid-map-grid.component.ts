@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output } from "@angular/core";
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, ChangeDetectionStrategy } from "@angular/core";
 import { ColDef, GridApi, GridReadyEvent } from "ag-grid-community";
 import { WADNRGridComponent } from "../wadnr-grid/wadnr-grid.component";
 import { WADNRGridHeaderComponent } from "../wadnr-grid-header/wadnr-grid-header.component";
@@ -12,6 +12,7 @@ import { WADNRMapComponent, WADNRMapInitEvent } from "../leaflet/wadnr-map/wadnr
     selector: "hybrid-map-grid",
     imports: [WADNRGridComponent, WADNRGridHeaderComponent, IconComponent, WADNRMapComponent],
     templateUrl: "./hybrid-map-grid.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./hybrid-map-grid.component.scss",
 })
 export class HybridMapGridComponent implements OnInit, OnChanges {

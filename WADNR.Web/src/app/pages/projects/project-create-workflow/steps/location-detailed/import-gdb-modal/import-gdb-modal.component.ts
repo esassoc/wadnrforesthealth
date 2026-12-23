@@ -1,4 +1,4 @@
-import { Component, inject, signal } from "@angular/core";
+import { Component, inject, signal, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -39,6 +39,7 @@ interface LayerRow {
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, FormFieldComponent, WADNRMapComponent, ButtonLoadingDirective],
     templateUrl: "./import-gdb-modal.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./import-gdb-modal.component.scss"]
 })
 export class ImportGdbModalComponent {

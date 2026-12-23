@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnDestroy, ElementRef, Output, EventEmitter } from "@angular/core";
+import { Component, Input, OnChanges, OnDestroy, ElementRef, Output, EventEmitter, ChangeDetectionStrategy } from "@angular/core";
 import { CurrencyPipe, DecimalPipe } from "@angular/common";
 import { LoadingDirective } from "../../../directives/loading.directive";
 import { DefaultOrderKeyvaluePipe } from "src/app/shared/pipes/default-order-key-value.pipe";
@@ -14,6 +14,7 @@ import { default as vegaEmbed, VisualizationSpec } from "vega-embed";
     templateUrl: "./pie-chart.component.html",
     styleUrls: ["./pie-chart.component.scss"],
     imports: [DefaultOrderKeyvaluePipe, LoadingDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [CurrencyPipe, DecimalPipe],
 })
 export class PieChartComponent implements OnChanges, OnDestroy {

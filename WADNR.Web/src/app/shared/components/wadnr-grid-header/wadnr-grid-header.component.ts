@@ -1,4 +1,4 @@
-import { AfterContentInit, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from "@angular/core";
+import { AfterContentInit, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from "@angular/core";
 import { ClearGridFiltersButtonComponent } from "../clear-grid-filters-button/clear-grid-filters-button.component";
 import { FormsModule } from "@angular/forms";
 
@@ -9,6 +9,7 @@ import { Subscription } from "rxjs";
     selector: "wadnr-grid-header",
     imports: [ClearGridFiltersButtonComponent, FormsModule],
     templateUrl: "./wadnr-grid-header.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./wadnr-grid-header.component.scss",
 })
 export class WADNRGridHeaderComponent implements OnInit, OnDestroy, AfterContentInit {

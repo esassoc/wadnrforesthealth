@@ -1,5 +1,5 @@
 import { AsyncPipe } from "@angular/common";
-import { AfterViewChecked, Component, DestroyRef, inject, Input, ViewChild } from "@angular/core";
+import { AfterViewChecked, Component, DestroyRef, inject, Input, ViewChild, ChangeDetectionStrategy } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
 import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
@@ -79,6 +79,7 @@ import { LocalDatePipe } from "src/app/shared/pipes/local-date.pipe";
     ],
     providers: [{ provide: TINYMCE_SCRIPT_SRC, useValue: "tinymce/tinymce.min.js" }],
     templateUrl: "./fund-source-detail.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./fund-source-detail.component.scss"],
 })
 export class FundSourceDetailComponent implements AfterViewChecked {

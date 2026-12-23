@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ChangeDetectorRef, ViewChild, AfterViewInit, OnDestroy } from "@angular/core";
+import { Component, OnInit, Input, ChangeDetectorRef, ViewChild, AfterViewInit, OnDestroy, ChangeDetectionStrategy } from "@angular/core";
 import { AlertService } from "../../services/alert.service";
 import { EditorComponent, TINYMCE_SCRIPT_SRC } from "@tinymce/tinymce-angular";
 import TinyMCEHelpers from "../../helpers/tiny-mce-helpers";
@@ -16,6 +16,7 @@ import { AlertContext } from "../../models/enums/alert-context.enum";
     templateUrl: "./field-definition.component.html",
     styleUrls: ["./field-definition.component.scss"],
     imports: [EditorComponent, FormsModule, PopperDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [{ provide: TINYMCE_SCRIPT_SRC, useValue: "tinymce/tinymce.min.js" }],
 })
 export class FieldDefinitionComponent implements OnInit, AfterViewInit, OnDestroy {

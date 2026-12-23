@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from "@angular/core";
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { forkJoin, Subject, switchMap, of, Observable, concat, distinctUntilChanged, debounceTime, map } from "rxjs";
 import { DialogRef } from "@ngneat/dialog";
@@ -35,6 +35,7 @@ export interface OrganizationModalData {
     standalone: true,
     imports: [ReactiveFormsModule, FormFieldComponent, ModalAlertsComponent, LoadingDirective, ButtonLoadingDirective, NgSelectModule, AsyncPipe],
     templateUrl: "./organization-modal.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./organization-modal.component.scss"]
 })
 export class OrganizationModalComponent extends BaseModal implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, signal } from "@angular/core";
+import { Component, Input, Output, EventEmitter, OnInit, signal, ChangeDetectionStrategy } from "@angular/core";
 import { WADNRGridComponent } from "src/app/shared/components/wadnr-grid/wadnr-grid.component";
 import { ColDef } from "ag-grid-community";
 import { ProjectGridRow } from "src/app/shared/generated/model/project-grid-row";
@@ -12,6 +12,7 @@ import { UtilityFunctionsService } from "src/app/services/utility-functions.serv
     standalone: true,
     imports: [WADNRGridComponent, ButtonLoadingDirective, TagCheckedProjectsButtonComponent],
     templateUrl: "./project-grid.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./project-grid.component.scss"],
 })
 export class ProjectGridComponent implements OnInit {

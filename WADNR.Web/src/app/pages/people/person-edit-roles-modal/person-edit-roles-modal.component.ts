@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit } from "@angular/core";
+import { Component, inject, OnDestroy, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
 import { Subscription } from "rxjs";
@@ -28,6 +28,7 @@ interface SupplementalRole {
     selector: "person-edit-roles-modal",
     standalone: true,
     imports: [ReactiveFormsModule, FormFieldComponent, ModalAlertsComponent, ButtonLoadingDirective, IconComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./person-edit-roles-modal.component.html",
 })
 export class PersonEditRolesModalComponent extends BaseModal implements OnInit, OnDestroy {

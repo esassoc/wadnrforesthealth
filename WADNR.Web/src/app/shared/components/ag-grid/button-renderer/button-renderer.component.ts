@@ -1,9 +1,10 @@
-import { Component, NgZone } from "@angular/core";
+import { Component, NgZone, ChangeDetectionStrategy } from "@angular/core";
 import { Router } from "@angular/router";
 import { AgRendererComponent } from "ag-grid-angular";
 import { NgIf } from "@angular/common";
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
     selector: "button-renderer",
     templateUrl: "./button-renderer.component.html",
     styleUrls: ["./button-renderer.component.scss"],

@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
 import { FormFieldComponent, FormFieldType, FormInputOption } from "src/app/shared/components/forms/form-field/form-field.component";
@@ -40,6 +40,7 @@ export interface EditCrosswalkValuesModalData {
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, FormFieldComponent, ModalAlertsComponent, ButtonLoadingDirective],
     templateUrl: "./edit-crosswalk-values-modal.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./edit-crosswalk-values-modal.component.scss",
 })
 export class EditCrosswalkValuesModalComponent extends BaseModal implements OnInit {

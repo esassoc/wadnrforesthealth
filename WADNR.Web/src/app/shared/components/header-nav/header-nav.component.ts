@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { environment } from "src/environments/environment";
 import { AsyncPipe, CommonModule } from "@angular/common";
 import { RouterLink, RouterLinkActive } from "@angular/router";
@@ -22,6 +22,7 @@ import { RelationshipTypeService } from "src/app/shared/generated/api/relationsh
     selector: "header-nav",
     templateUrl: "./header-nav.component.html",
     styleUrls: ["./header-nav.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [CommonModule, AsyncPipe, RouterLink, RouterLinkActive, DropdownToggleDirective, IconComponent, ProjectSearchTypeaheadComponent],
 })
 export class HeaderNavComponent implements OnInit {

@@ -48,19 +48,6 @@
         border-color: var(--gray-200);
     }
 
-    .ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
-        height: var(--spacing-600);
-        line-height: var(--spacing-500);
-    }
-
-    .ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
-        &.ng-option-selected,
-        &:hover {
-            background: var(--blue-50);
-            color: var(--blue-700);
-        }
-    }
-
     .ng-clear-wrapper {
         padding-inline: var(--spacing-200);
         display: inline-block;
@@ -100,13 +87,21 @@
     top: 0;
 }
 
+// The panel renders in a CDK overlay outside the select. Selects without an `appendTo` use the overlay container on the body.
+body > .cdk-overlay-container .ng-dropdown-panel.custom .ng-dropdown-panel-items .ng-option {
+    height: var(--spacing-600);
+    line-height: var(--spacing-500);
+
+    &.ng-option-selected,
+    &:hover {
+        background: var(--blue-50);
+        color: var(--blue-700);
+    }
+}
+
 #dropdown-host {
     position: fixed;
     inset: 0;
     z-index: 1060;
     pointer-events: none;
-
-    > .ng-dropdown-panel {
-        pointer-events: auto;
-    }
 }

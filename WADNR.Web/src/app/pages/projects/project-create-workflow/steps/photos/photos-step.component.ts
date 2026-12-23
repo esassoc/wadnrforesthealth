@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe, CommonModule } from "@angular/common";
 import { BehaviorSubject, combineLatest, map, Observable, of, shareReplay, startWith, switchMap, take } from "rxjs";
 import { catchError, filter } from "rxjs/operators";
@@ -29,6 +29,7 @@ interface PhotosViewModel {
     standalone: true,
     imports: [CommonModule, AsyncPipe, IconComponent, WorkflowStepActionsComponent],
     templateUrl: "./photos-step.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./photos-step.component.scss"],
 })
 export class PhotosStepComponent extends CreateWorkflowStepBase implements OnInit {

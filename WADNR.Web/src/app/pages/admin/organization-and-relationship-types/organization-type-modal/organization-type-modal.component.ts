@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
 
@@ -27,6 +27,7 @@ export interface OrganizationTypeModalData {
     standalone: true,
     imports: [ReactiveFormsModule, FormFieldComponent, ModalAlertsComponent, ButtonLoadingDirective],
     templateUrl: "./organization-type-modal.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./organization-type-modal.component.scss",
 })
 export class OrganizationTypeModalComponent extends BaseModal implements OnInit {

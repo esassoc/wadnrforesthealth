@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { BehaviorSubject, Observable, combineLatest, switchMap, map, shareReplay } from "rxjs";
 import { PageHeaderComponent } from "src/app/shared/components/page-header/page-header.component";
@@ -19,6 +19,7 @@ import { AlertContext } from "src/app/shared/models/enums/alert-context.enum";
     standalone: true,
     imports: [CommonModule, PageHeaderComponent, IconComponent, CopyToClipboardDirective],
     templateUrl: "./json-apis.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./json-apis.component.scss",
 })
 export class JsonApisComponent {

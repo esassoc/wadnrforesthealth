@@ -1,7 +1,7 @@
 // @ts-check
 // CI gate for the bypassSecurityTrust* ban. Runs only that rule, so warnings or errors elsewhere in the full lint
 // config neither block nor hide it. Run with: npm run lint:sanitizer (the web Dockerfile runs it before building).
-// This is a flat config; the full lint (ng lint) still reads .eslintrc.js, which pulls in the same rule.
+// The full lint (ng lint) reads eslint.config.js, which pulls in the same rule.
 const tsParser = require("@typescript-eslint/parser");
 const sanitizerRule = require("./eslint.sanitizer-rule");
 

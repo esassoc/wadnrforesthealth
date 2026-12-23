@@ -1,5 +1,5 @@
 import { AsyncPipe } from "@angular/common";
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { ColDef, GridApi, GridReadyEvent } from "ag-grid-community";
 import { Map } from "leaflet";
 import { Observable, shareReplay, tap } from "rxjs";
@@ -20,6 +20,7 @@ import { PageHeaderComponent } from "src/app/shared/components/page-header/page-
     selector: "dnr-upland-regions",
     standalone: true,
     imports: [HybridMapGridComponent, AsyncPipe, LoadingDirective, DNRUplandRegionsLayerComponent, ExternalMapLayersComponent, PageHeaderComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./dnr-upland-regions.component.html",
 })
 export class DNRUplandRegionsComponent {

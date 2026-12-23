@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, AfterViewChecked, inject, DestroyRef } from "@angular/core";
+import { Component, OnInit, Input, ViewChild, AfterViewChecked, inject, DestroyRef, ChangeDetectionStrategy } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { AlertService } from "../../services/alert.service";
 import { Alert } from "../../models/alert";
@@ -21,6 +21,7 @@ import { AuthenticationService } from "src/app/services/authentication.service";
     templateUrl: "./custom-rich-text.component.html",
     styleUrls: ["./custom-rich-text.component.scss"],
     imports: [LoadingDirective, FormsModule, EditorComponent, AsyncPipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [{ provide: TINYMCE_SCRIPT_SRC, useValue: "tinymce/tinymce.min.js" }],
 })
 export class CustomRichTextComponent implements OnInit, AfterViewChecked {

@@ -1,6 +1,6 @@
 import { AsyncPipe, DatePipe, DecimalPipe } from "@angular/common";
 import { LocalDatePipe } from "src/app/shared/pipes/local-date.pipe";
-import { Component, Input, OnDestroy, signal } from "@angular/core";
+import { Component, Input, OnDestroy, signal, ChangeDetectionStrategy } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router, RouterLink } from "@angular/router";
 import { BehaviorSubject, combineLatest, distinctUntilChanged, filter, forkJoin, fromEvent, merge, Observable, of, shareReplay, skip, startWith, Subject, Subscription, switchMap, take } from "rxjs";
@@ -145,6 +145,7 @@ interface FlattenedTreatmentRow {
     standalone: true,
     imports: [PageHeaderComponent, AsyncPipe, DatePipe, DecimalPipe, BreadcrumbComponent, RouterLink, WADNRGridComponent, WADNRMapComponent, GenericFeatureCollectionLayerComponent, ImageGalleryComponent, ScrollSpyStickyDirective, DropdownToggleDirective, CountiesLayerComponent, PriorityLandscapesLayerComponent, DNRUplandRegionsLayerComponent, GenericWmsWfsLayerComponent, ExternalMapLayersComponent, FieldDefinitionComponent, LoadingDirective, FormsModule, IconComponent, LocalDatePipe],
     templateUrl: "./project-detail.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./project-detail.component.scss"],
 })
 export class ProjectDetailComponent implements OnDestroy {

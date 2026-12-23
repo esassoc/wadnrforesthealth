@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit, OnDestroy } from "@angular/core";
+import { Component, inject, signal, OnInit, OnDestroy, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe, CommonModule, LowerCasePipe } from "@angular/common";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
@@ -69,6 +69,7 @@ interface FeatureFormControls {
     standalone: true,
     imports: [CommonModule, AsyncPipe, LowerCasePipe, ReactiveFormsModule, FormFieldComponent, WADNRMapComponent, ModalAlertsComponent, CountiesLayerComponent, PriorityLandscapesLayerComponent, DNRUplandRegionsLayerComponent, GenericWmsWfsLayerComponent, ExternalMapLayersComponent, LoadingDirective, ButtonLoadingDirective],
     templateUrl: "./project-location-detailed-editor.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./project-location-detailed-editor.component.scss"],
 })
 export class ProjectLocationDetailedEditorComponent extends BaseModal implements OnInit, OnDestroy {

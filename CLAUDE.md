@@ -44,7 +44,7 @@ WA DNR Forest Health Tracker is a conservation and natural resource project trac
 ## Technology Stack
 
 - **Backend**: ASP.NET Core 10 Web API (WADNR.API)
-- **Frontend**: Angular 21 (WADNR.Web)
+- **Frontend**: Angular 22 (WADNR.Web)
 - **Database**: SQL Server with Entity Framework Core 10 (spatial support via NetTopologySuite)
 - **Background Jobs**: Hangfire
 - **Maps**: Leaflet with Esri layers, GeoServer integration
@@ -75,7 +75,7 @@ npm run lint             # Run ESLint
 npm run lint-fix         # Fix ESLint issues
 npm run gen-model        # Regenerate TypeScript models from swagger.json
 ```
-Node version: v22.17.0 (use nvm)
+Node version: v22.24.0 (use nvm)
 
 ### Backend (.NET)
 ```powershell
@@ -121,7 +121,7 @@ docker-compose -f docker-compose/docker-compose.yml up
 
 ## MVC-to-Angular Migration
 
-This project is undergoing a page-by-page migration from ASP.NET MVC (ProjectFirma.Web) to Angular 21 + ASP.NET Core 10 API.
+This project is undergoing a page-by-page migration from ASP.NET MVC (ProjectFirma.Web) to Angular 22 + ASP.NET Core 10 API.
 
 ### Page Migration Workflow
 

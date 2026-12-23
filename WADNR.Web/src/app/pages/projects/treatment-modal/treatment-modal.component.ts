@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { DialogRef } from "@ngneat/dialog";
 
@@ -33,6 +33,7 @@ export interface TreatmentModalData {
     standalone: true,
     imports: [ReactiveFormsModule, FormFieldComponent, ButtonLoadingDirective, ModalAlertsComponent],
     templateUrl: "./treatment-modal.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./treatment-modal.component.scss"]
 })
 export class TreatmentModalComponent extends BaseModal implements OnInit {
@@ -165,8 +166,8 @@ export class TreatmentModalComponent extends BaseModal implements OnInit {
             TreatmentStartDate: this.form.value.TreatmentStartDate,
             TreatmentEndDate: this.form.value.TreatmentEndDate,
             TreatmentFootprintAcres: this.form.value.TreatmentFootprintAcres,
-            TreatmentTreatedAcres: this.form.value.TreatmentTreatedAcres || null,
-            CostPerAcre: this.form.value.CostPerAcre || null,
+            TreatmentTreatedAcres: this.form.value.TreatmentTreatedAcres ?? null,
+            CostPerAcre: this.form.value.CostPerAcre ?? null,
             TreatmentNotes: this.form.value.TreatmentNotes || null
         });
 
@@ -193,8 +194,8 @@ export class TreatmentModalComponent extends BaseModal implements OnInit {
             TreatmentStartDate: this.form.value.TreatmentStartDate,
             TreatmentEndDate: this.form.value.TreatmentEndDate,
             TreatmentFootprintAcres: this.form.value.TreatmentFootprintAcres,
-            TreatmentTreatedAcres: this.form.value.TreatmentTreatedAcres || null,
-            CostPerAcre: this.form.value.CostPerAcre || null,
+            TreatmentTreatedAcres: this.form.value.TreatmentTreatedAcres ?? null,
+            CostPerAcre: this.form.value.CostPerAcre ?? null,
             TreatmentNotes: this.form.value.TreatmentNotes || null
         });
 

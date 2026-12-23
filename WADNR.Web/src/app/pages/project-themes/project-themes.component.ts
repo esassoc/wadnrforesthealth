@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
 import { ColDef } from "ag-grid-community";
 import { BehaviorSubject, Observable, switchMap, take } from "rxjs";
@@ -22,6 +22,7 @@ import { SortOrderModalComponent, SortOrderModalData } from "src/app/shared/comp
     selector: "project-themes",
     standalone: true,
     imports: [PageHeaderComponent, WADNRGridComponent, AsyncPipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./project-themes.component.html",
 })
 export class ProjectThemesComponent {
