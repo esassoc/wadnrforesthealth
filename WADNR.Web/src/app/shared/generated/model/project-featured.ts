@@ -15,10 +15,8 @@ export class ProjectFeatured {
     ProjectID?: number;
     ProjectName?: string | null;
     ProjectNumber?: string | null;
-    ActionPriority?: string | null;
     Implementers?: string | null;
     Stage?: string | null;
-    Duration?: string | null;
     ProjectDescription?: string | null;
     KeyPhotoFileResourceGuid?: string | null;
     KeyPhotoCaption?: string | null;
@@ -39,10 +37,8 @@ export interface ProjectFeaturedForm {
     ProjectID?: FormControl<number>;
     ProjectName?: FormControl<string>;
     ProjectNumber?: FormControl<string>;
-    ActionPriority?: FormControl<string>;
     Implementers?: FormControl<string>;
     Stage?: FormControl<string>;
-    Duration?: FormControl<string>;
     ProjectDescription?: FormControl<string>;
     KeyPhotoFileResourceGuid?: FormControl<string>;
     KeyPhotoCaption?: FormControl<string>;
@@ -87,16 +83,6 @@ export class ProjectFeaturedFormControls {
             ],
         }
     );
-    public static ActionPriority = (value: FormControlState<string> | string = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<string>(
-        value,
-        formControlOptions ?? 
-        {
-            nonNullable: false,
-            validators: 
-            [
-            ],
-        }
-    );
     public static Implementers = (value: FormControlState<string> | string = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<string>(
         value,
         formControlOptions ?? 
@@ -108,16 +94,6 @@ export class ProjectFeaturedFormControls {
         }
     );
     public static Stage = (value: FormControlState<string> | string = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<string>(
-        value,
-        formControlOptions ?? 
-        {
-            nonNullable: false,
-            validators: 
-            [
-            ],
-        }
-    );
-    public static Duration = (value: FormControlState<string> | string = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<string>(
         value,
         formControlOptions ?? 
         {

@@ -245,7 +245,6 @@ model/people-receiving-reminder-grid-row.ts
 model/person-api-key.ts
 model/person-detail.ts
 model/person-grid-row.ts
-model/person-lookup-item-with-email.ts
 model/person-lookup-item.ts
 model/person-primary-contact-organizations-update-request.ts
 model/person-relationship-type-lookup-item.ts

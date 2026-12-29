@@ -28851,28 +28851,6 @@
         },
         "additionalProperties": false
       },
-      "PersonLookupItemWithEmail": {
-        "type": "object",
-        "properties": {
-          "PersonID": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "FullName": {
-            "type": "string",
-            "nullable": true
-          },
-          "OrganizationName": {
-            "type": "string",
-            "nullable": true
-          },
-          "Email": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
       "PersonPrimaryContactOrganizationsUpdateRequest": {
         "type": "object",
         "properties": {
@@ -31008,14 +30986,12 @@
           "LeadImplementer": {
             "$ref": "#/components/schemas/OrganizationLookupItem"
           },
-          "PrimaryContact": {
-            "$ref": "#/components/schemas/PersonLookupItemWithEmail"
-          },
           "ProjectStage": {
             "$ref": "#/components/schemas/ProjectStageLookupItem"
           },
-          "Duration": {
+          "CompletionDate": {
             "type": "string",
+            "format": "date",
             "nullable": true
           },
           "DefaultBoundingBox": {
@@ -31039,19 +31015,11 @@
             "type": "string",
             "nullable": true
           },
-          "ActionPriority": {
-            "type": "string",
-            "nullable": true
-          },
           "Implementers": {
             "type": "string",
             "nullable": true
           },
           "Stage": {
-            "type": "string",
-            "nullable": true
-          },
-          "Duration": {
             "type": "string",
             "nullable": true
           },
@@ -31846,8 +31814,9 @@
             "type": "string",
             "nullable": true
           },
-          "Duration": {
+          "CompletionDate": {
             "type": "string",
+            "format": "date",
             "nullable": true
           },
           "ProjectType": {

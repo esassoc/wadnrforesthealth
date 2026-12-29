@@ -9,7 +9,6 @@
  */
 import { OrganizationLookupItem } from './organization-lookup-item';
 import { ProjectTypeLookupItemWithColor } from './project-type-lookup-item-with-color';
-import { PersonLookupItemWithEmail } from './person-lookup-item-with-email';
 import { BoundingBox } from './bounding-box';
 import { ProjectStageLookupItem } from './project-stage-lookup-item';
 
@@ -21,9 +20,8 @@ export class ProjectFactSheet {
     ProjectDescription?: string | null;
     ProjectType?: ProjectTypeLookupItemWithColor;
     LeadImplementer?: OrganizationLookupItem;
-    PrimaryContact?: PersonLookupItemWithEmail;
     ProjectStage?: ProjectStageLookupItem;
-    Duration?: string | null;
+    CompletionDate?: string | null;
     DefaultBoundingBox?: BoundingBox;
     constructor(obj?: any) {
         Object.assign(this, obj);
@@ -36,9 +34,8 @@ export interface ProjectFactSheetForm {
     ProjectDescription?: FormControl<string>;
     ProjectType?: FormControl<ProjectTypeLookupItemWithColor>;
     LeadImplementer?: FormControl<OrganizationLookupItem>;
-    PrimaryContact?: FormControl<PersonLookupItemWithEmail>;
     ProjectStage?: FormControl<ProjectStageLookupItem>;
-    Duration?: FormControl<string>;
+    CompletionDate?: FormControl<string>;
     DefaultBoundingBox?: FormControl<BoundingBox>;
 }
 
@@ -93,16 +90,6 @@ export class ProjectFactSheetFormControls {
             ],
         }
     );
-    public static PrimaryContact = (value: FormControlState<PersonLookupItemWithEmail> | PersonLookupItemWithEmail = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<PersonLookupItemWithEmail>(
-        value,
-        formControlOptions ?? 
-        {
-            nonNullable: false,
-            validators: 
-            [
-            ],
-        }
-    );
     public static ProjectStage = (value: FormControlState<ProjectStageLookupItem> | ProjectStageLookupItem = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<ProjectStageLookupItem>(
         value,
         formControlOptions ?? 
@@ -113,7 +100,7 @@ export class ProjectFactSheetFormControls {
             ],
         }
     );
-    public static Duration = (value: FormControlState<string> | string = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<string>(
+    public static CompletionDate = (value: FormControlState<string> | string = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<string>(
         value,
         formControlOptions ?? 
         {

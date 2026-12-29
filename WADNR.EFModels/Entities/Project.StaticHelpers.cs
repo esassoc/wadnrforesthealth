@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using NetTopologySuite.Features;
@@ -687,7 +686,7 @@ public static class Projects
     public static async Task<List<ProjectFeatured>> ListFeaturedAsync(WADNRDbContext dbContext)
     {
         // Two-step query: SQL-translatable projection first, then in-memory mapping
-        // for string.Join (Implementers) and Duration formatting.
+        // for string.Join (Implementers).
         var rawRows = await dbContext.Projects
             .AsNoTracking()
             .Where(IsActiveProjectExpr)
@@ -701,10 +700,8 @@ public static class Projects
             ProjectID = r.ProjectID,
             ProjectName = r.ProjectName,
             ProjectNumber = r.ProjectNumber,
-            ActionPriority = r.ActionPriority ?? string.Empty,
             Implementers = string.Join(", ", r.Implementers),
             Stage = r.Stage,
-            Duration = FormatDuration(r.PlannedYear, r.CompletionYear),
             ProjectDescription = r.ProjectDescription,
             KeyPhotoFileResourceGuid = r.KeyPhotoFileResourceGuid,
             KeyPhotoCaption = r.KeyPhotoCaption,
@@ -717,16 +714,6 @@ public static class Projects
             NumberOfPhotos = r.NumberOfPhotos,
             Tags = r.Tags,
         }).ToList();
-    }
-
-    private static string FormatDuration(int? startYear, int? completionYear)
-    {
-        if (startYear == completionYear && startYear.HasValue)
-        {
-            return startYear.Value.ToString(CultureInfo.InvariantCulture);
-        }
-
-        return $"{startYear?.ToString(CultureInfo.InvariantCulture) ?? "?"} - {completionYear?.ToString(CultureInfo.InvariantCulture) ?? "?"}";
     }
 
     #region User-Aware Methods for Role-Based Visibility

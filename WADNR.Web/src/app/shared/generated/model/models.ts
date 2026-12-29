@@ -183,7 +183,6 @@ export * from './person-api-key';
 export * from './person-detail';
 export * from './person-grid-row';
 export * from './person-lookup-item';
-export * from './person-lookup-item-with-email';
 export * from './person-primary-contact-organizations-update-request';
 export * from './person-relationship-type-lookup-item';
 export * from './person-roles-upsert-request';

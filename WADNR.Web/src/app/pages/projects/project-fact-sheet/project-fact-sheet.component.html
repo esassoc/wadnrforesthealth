@@ -24,16 +24,15 @@
                         }
 
                         <div class="g-col-3"><strong>Lead Implementer</strong></div>
-                        <div class="g-col-9">{{ project?.LeadImplementer.OrganizationName || "—" }}</div>
-
-                        <div class="g-col-3"><strong>Primary Contact</strong></div>
-                        <div class="g-col-9">{{ project.PrimaryContact?.FullName }} ({{ project.PrimaryContact?.Email }})</div>
+                        <div class="g-col-9">{{ project?.LeadImplementer?.OrganizationName || "—" }}</div>
 
                         <div class="g-col-3"><strong>Project Stage</strong></div>
                         <div class="g-col-9">{{ project?.ProjectStage.ProjectStageName || "—" }}</div>
 
-                        <div class="g-col-3"><strong>Duration</strong></div>
-                        <div class="g-col-9">{{ project?.Duration || "—" }}</div>
+                        @if (project.CompletionDate) {
+                        <div class="g-col-3"><strong>Completion Date</strong></div>
+                        <div class="g-col-9">{{ project.CompletionDate | date: "M/d/yyyy" }}</div>
+                        }
                     </div>
                 </div>
             </div>

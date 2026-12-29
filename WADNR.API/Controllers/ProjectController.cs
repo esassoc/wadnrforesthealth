@@ -192,6 +192,10 @@ public class ProjectController(
             classificationHtml += $"<dt><strong>{encode(group.Key)}:</strong></dt>\n<dd>{names}</dd>\n";
         }
 
+        var completionDateHtml = popup.CompletionDate.HasValue
+            ? $"<dt><strong>Completion Date:</strong></dt>\n<dd>{popup.CompletionDate.Value.ToString("M/d/yyyy", System.Globalization.CultureInfo.InvariantCulture)}</dd>"
+            : "";
+
         var leadImplHtml = popup.LeadImplementerOrganizationID != null
             ? $@"<a target=""_blank"" href=""/organizations/{popup.LeadImplementerOrganizationID}"">{encode(popup.LeadImplementerName)}</a>"
             : "";
@@ -234,8 +238,7 @@ public class ProjectController(
     <div class=""row"">
         <div class=""col-xs-12"">
             <dl class=""inline"">
-                <dt><strong>Duration:</strong></dt>
-                <dd>{encode(popup.Duration ?? "")}</dd>
+                {completionDateHtml}
                 <dt><strong>Stage:</strong></dt>
                 <dd>{encode(popup.ProjectStageName)}</dd>
                 <dt><strong>Project Type:</strong></dt>

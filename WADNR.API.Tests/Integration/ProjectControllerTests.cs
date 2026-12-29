@@ -484,6 +484,34 @@ public class ProjectControllerTests
 
     #endregion
 
+    #region Completion Date Display Tests
+
+    [TestMethod]
+    public async Task FactSheetPopupAndFeaturedQueries_ReturnCompletionDate_WhenSet()
+    {
+        // Arrange
+        var completionDate = new DateOnly(2025, 6, 30);
+        var project = await AssemblySteps.DbContext.Projects.SingleAsync(p => p.ProjectID == _testProjectID);
+        project.PlannedDate = new DateOnly(2025, 1, 1);
+        project.CompletionDate = completionDate;
+        project.IsFeatured = true;
+        await AssemblySteps.DbContext.SaveChangesWithNoAuditingAsync();
+
+        // Act
+        var factSheet = await Projects.GetByIDAsFactSheetForUserAsync(AssemblySteps.DbContext, _testProjectID, _testCallingUser);
+        var popup = await Projects.GetByIDAsMapPopupForUserAsync(AssemblySteps.DbContext, _testProjectID, _testCallingUser);
+        var popupHtml = await Projects.GetByIDAsMapPopupHtmlAsync(AssemblySteps.DbContext, _testProjectID);
+        var featured = (await Projects.ListFeaturedAsync(AssemblySteps.DbContext)).Single(p => p.ProjectID == _testProjectID);
+
+        // Assert
+        Assert.AreEqual(completionDate, factSheet!.CompletionDate);
+        Assert.AreEqual(completionDate, popup!.CompletionDate);
+        Assert.AreEqual(completionDate, popupHtml!.CompletionDate);
+        Assert.AreEqual(completionDate, featured.CompletionDate);
+    }
+
+    #endregion
+
     #region Fact Sheet Tests
 
     [TestMethod]

@@ -17,7 +17,7 @@ import { FormControl, FormControlOptions, FormControlState, Validators } from "@
 export class ProjectMapPopup { 
     ProjectID?: number;
     ProjectName?: string | null;
-    Duration?: string | null;
+    CompletionDate?: string | null;
     ProjectType?: ProjectTypeLookupItem;
     ProjectStage?: ProjectStageLookupItem;
     LeadImplementer?: OrganizationLookupItem;
@@ -30,7 +30,7 @@ export class ProjectMapPopup {
 export interface ProjectMapPopupForm { 
     ProjectID?: FormControl<number>;
     ProjectName?: FormControl<string>;
-    Duration?: FormControl<string>;
+    CompletionDate?: FormControl<string>;
     ProjectType?: FormControl<ProjectTypeLookupItem>;
     ProjectStage?: FormControl<ProjectStageLookupItem>;
     LeadImplementer?: FormControl<OrganizationLookupItem>;
@@ -58,7 +58,7 @@ export class ProjectMapPopupFormControls {
             ],
         }
     );
-    public static Duration = (value: FormControlState<string> | string = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<string>(
+    public static CompletionDate = (value: FormControlState<string> | string = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<string>(
         value,
         formControlOptions ?? 
         {

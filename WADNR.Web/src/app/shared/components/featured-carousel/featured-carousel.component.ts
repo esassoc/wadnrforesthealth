@@ -1,5 +1,5 @@
 import { Component, Input, OnDestroy, OnInit, computed, signal, ChangeDetectionStrategy } from "@angular/core";
-import { NgClass } from "@angular/common";
+import { DatePipe } from "@angular/common";
 import { RouterLink } from "@angular/router";
 import { trigger, transition, style, animate, state } from "@angular/animations";
 import { ProjectFeatured } from "../../generated/model/project-featured";
@@ -7,26 +7,12 @@ import { environment } from "src/environments/environment";
 import { getFileResourceUrlFromBase } from "src/app/shared/utils/file-resource-utils";
 import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
 
-/** Match your DTO shape; extend if you add fields later */
-export interface FeaturedProjectVm {
-    ProjectID: number;
-    ProjectName: string;
-    ProjectNumber: string;
-    ActionPriority: string;
-    Implementers: string;
-    Stage: string;
-    Duration: string;
-    ProjectDescription: string;
-    KeyPhotoFileResourceGuid?: string | null;
-    KeyPhotoCaption?: string | null;
-}
-
 @Component({
     selector: "featured-carousel",
     standalone: true,
     templateUrl: "./featured-carousel.component.html",
     styleUrls: ["./featured-carousel.component.scss"],
-    imports: [RouterLink],
+    imports: [DatePipe, RouterLink],
     changeDetection: ChangeDetectionStrategy.Eager,
     animations: [
         trigger("slide", [

@@ -26,14 +26,14 @@
                 <dl class="grid-12">
                     <dt class="g-col-4">Project Number</dt>
                     <dd class="g-col-8">{{ p.ProjectNumber }}</dd>
-                    <dt class="g-col-4">Action Priority</dt>
-                    <dd class="g-col-8">{{ p.ActionPriority }}</dd>
                     <dt class="g-col-4">Implementers</dt>
                     <dd class="g-col-8">{{ p.Implementers }}</dd>
                     <dt class="g-col-4">Stage</dt>
                     <dd class="g-col-8">{{ p.Stage }}</dd>
-                    <dt class="g-col-4">Duration</dt>
-                    <dd class="g-col-8">{{ p.Duration }}</dd>
+                    @if (p.CompletionDate) {
+                    <dt class="g-col-4">Completion Date</dt>
+                    <dd class="g-col-8">{{ p.CompletionDate | date: "M/d/yyyy" }}</dd>
+                    }
                 </dl>
 
                 <div class="featured-carousel__desc">

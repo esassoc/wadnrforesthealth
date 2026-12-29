@@ -5,15 +5,19 @@
     <a class="project-popup__title" [routerLink]="['/projects', project.ProjectID]">{{ project.ProjectName }}</a>
     <div class="project-popup__body">
         <dl class="grid-12">
-            <dt class="g-col-6">Duration</dt>
-            <dd class="g-col-6">{{ project.Duration }}</dd>
+            @if (project.CompletionDate) {
+            <dt class="g-col-6">Completion Date</dt>
+            <dd class="g-col-6">{{ project.CompletionDate | date: "M/d/yyyy" }}</dd>
+            }
             <dt class="g-col-6">Project Stage</dt>
             <dd class="g-col-6">{{ project.ProjectStage.ProjectStageName }}</dd>
             <dt class="g-col-6">Project Type</dt>
             <dd class="g-col-6">{{ project.ProjectType.ProjectTypeName }}</dd>
             <dt class="g-col-6">Lead Implementer Organization</dt>
             <dd class="g-col-6">
+                @if (project.LeadImplementer) {
                 <a routerLink="organizations/{{ project.LeadImplementer.OrganizationID }}">{{ project.LeadImplementer.OrganizationName }}</a>
+                } @else { — }
             </dd>
             <dt class="g-col-6">Project Themes</dt>
             <dd class="g-col-6">{{ project.Classifications | commaJoin : "DisplayName" }}</dd>

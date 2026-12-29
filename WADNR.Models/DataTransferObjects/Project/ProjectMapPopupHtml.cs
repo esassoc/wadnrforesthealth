@@ -6,7 +6,7 @@ public class ProjectMapPopupHtml
 {
     public int ProjectID { get; set; }
     public string ProjectName { get; set; } = string.Empty;
-    public string? Duration { get; set; }
+    public DateOnly? CompletionDate { get; set; }
     public string ProjectTypeName { get; set; } = string.Empty;
     public string ProjectStageName { get; set; } = string.Empty;
     public int? LeadImplementerOrganizationID { get; set; }

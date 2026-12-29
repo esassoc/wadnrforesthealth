@@ -142,6 +142,41 @@ public class ProjectControllerHttpTests
     }
 
     [TestMethod]
+    public async Task GetMapPopupHtml_ShowsCompletionDate_WhenSet()
+    {
+        var project = await AssemblySteps.DbContext.Projects.SingleAsync(p => p.ProjectID == _testProjectID);
+        project.PlannedDate = new DateOnly(2025, 1, 1);
+        project.CompletionDate = new DateOnly(2025, 6, 30);
+        await AssemblySteps.DbContext.SaveChangesWithNoAuditingAsync();
+
+        var html = await GetMapPopupHtmlAsync();
+
+        StringAssert.Contains(html, "<dt><strong>Completion Date:</strong></dt>");
+        StringAssert.Contains(html, "<dd>6/30/2025</dd>");
+        Assert.IsFalse(html.Contains("Duration:"));
+    }
+
+    [TestMethod]
+    public async Task GetMapPopupHtml_HidesCompletionDate_WhenNotSet()
+    {
+        var html = await GetMapPopupHtmlAsync();
+
+        StringAssert.Contains(html, "<dt><strong>Stage:</strong></dt>");
+        Assert.IsFalse(html.Contains("Completion Date:"));
+        Assert.IsFalse(html.Contains("Duration:"));
+    }
+
+    private async Task<string> GetMapPopupHtmlAsync()
+    {
+        var route = RouteHelper.GetRouteFor<ProjectController>(c => c.GetAsMapPopupHtml(_testProjectID));
+        var result = await AssemblySteps.UnauthenticatedHttpClient.GetAsync(route);
+        var html = await result.Content.ReadAsStringAsync();
+
+        Assert.IsTrue(result.IsSuccessStatusCode, $"Route: {route}\n{html}");
+        return html;
+    }
+
+    [TestMethod]
     public async Task ListImages_Returns200()
     {
         var route = RouteHelper.GetRouteFor<ProjectController>(c => c.ListImages(_testProjectID));

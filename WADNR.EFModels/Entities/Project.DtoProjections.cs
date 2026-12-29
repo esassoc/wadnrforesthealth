@@ -8,19 +8,16 @@ using WADNR.Models.DataTransferObjects.Shared;
 namespace WADNR.EFModels.Entities;
 
 /// <summary>
-/// Intermediate row for the AsFeaturedRaw projection. Fields that can't translate to SQL
-/// (string.Join for Implementers, Duration formatting) are resolved in memory in ListFeaturedAsync.
+/// Intermediate row for the AsFeaturedRaw projection. Implementers can't be joined into a string
+/// in SQL, so that is resolved in memory in ListFeaturedAsync.
 /// </summary>
 public class ProjectFeaturedRaw
 {
     public int ProjectID { get; set; }
     public string ProjectName { get; set; } = string.Empty;
     public string ProjectNumber { get; set; } = string.Empty;
-    public string? ActionPriority { get; set; }
     public List<string> Implementers { get; set; } = new();
     public string Stage { get; set; } = string.Empty;
-    public int? PlannedYear { get; set; }
-    public int? CompletionYear { get; set; }
     public string ProjectDescription { get; set; } = string.Empty;
     public Guid? KeyPhotoFileResourceGuid { get; set; }
     public string? KeyPhotoCaption { get; set; }
@@ -185,7 +182,7 @@ public static class ProjectProjections
     {
         ProjectID = x.ProjectID,
         ProjectName = x.ProjectName,
-        Duration = x.Duration,
+        CompletionDate = x.CompletionDate,
         ProjectType = new ProjectTypeLookupItem
         {
             ProjectTypeID = x.ProjectType.ProjectTypeID,
@@ -216,7 +213,7 @@ public static class ProjectProjections
     {
         ProjectID = x.ProjectID,
         ProjectName = x.ProjectName,
-        Duration = x.Duration,
+        CompletionDate = x.CompletionDate,
         ProjectTypeName = x.ProjectType.ProjectTypeName,
         ProjectStageName = x.ProjectStage.ProjectStageName,
         LeadImplementerOrganizationID = x.ProjectOrganizations
@@ -568,21 +565,12 @@ public static class ProjectProjections
                 OrganizationName = po.Organization.DisplayName
             })
             .SingleOrDefault()!,
-        PrimaryContact = x.ProjectPeople
-            .Where(pp => pp.ProjectPersonRelationshipTypeID == ProjectPersonRelationshipType.PrimaryContact.ProjectPersonRelationshipTypeID)
-            .Select(pp => new PersonLookupItemWithEmail()
-            {
-                PersonID = pp.Person.PersonID,
-                FullName = pp.Person.FirstName + " " + pp.Person.LastName,
-                Email = pp.Person.Email
-            })
-            .SingleOrDefault()!,
         ProjectStage = new ProjectStageLookupItem
         {
             ProjectStageID = x.ProjectStage.ProjectStageID,
             ProjectStageName = x.ProjectStage.ProjectStageName
         },
-        Duration = x.Duration
+        CompletionDate = x.CompletionDate
     };
 
     public static readonly Expression<Func<Project, ProjectTagDetailGridRow>> AsProjectTagDetailGridRow = x => new ProjectTagDetailGridRow
@@ -612,20 +600,17 @@ public static class ProjectProjections
     };
 
     // Intermediate row for featured projects — SQL-translatable fields only.
-    // string.Join (Implementers) and Duration formatting happen in memory in ListFeaturedAsync.
+    // string.Join (Implementers) happens in memory in ListFeaturedAsync.
     public static readonly Expression<Func<Project, ProjectFeaturedRaw>> AsFeaturedRaw = x => new ProjectFeaturedRaw
     {
         ProjectID = x.ProjectID,
         ProjectName = x.ProjectName,
         ProjectNumber = x.FhtProjectNumber,
-        ActionPriority = x.ProjectType.TaxonomyBranch.TaxonomyTrunk.TaxonomyTrunkName,
         Implementers = x.ProjectOrganizations
             .Where(po => po.RelationshipType.IsPrimaryContact)
             .Select(po => po.Organization.DisplayName)
             .ToList(),
         Stage = x.ProjectStage.ProjectStageName,
-        PlannedYear = x.PlannedDate != null ? (int?)x.PlannedDate.Value.Year : null,
-        CompletionYear = x.CompletionDate != null ? (int?)x.CompletionDate.Value.Year : null,
         ProjectDescription = x.ProjectDescription ?? string.Empty,
         KeyPhotoFileResourceGuid = x.ProjectImages
             .Where(pi => pi.IsKeyPhoto)
