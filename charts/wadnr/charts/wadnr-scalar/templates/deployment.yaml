@@ -9,6 +9,11 @@ metadata:
     {{- include "scalar.labels" . | nindent 4 }}
 spec:
   revisionHistoryLimit: 1 # Default to 10 if not specified
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -77,7 +82,7 @@ spec:
           lifecycle:
             preStop:
               exec:
-                command: ["sleep","120"]
+                command: ["sleep","5"]
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           envFrom:
@@ -87,7 +92,7 @@ spec:
           - name: secrets
             mountPath: /app/secrets
             readOnly: true
-      terminationGracePeriodSeconds: 131
+      terminationGracePeriodSeconds: 45
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

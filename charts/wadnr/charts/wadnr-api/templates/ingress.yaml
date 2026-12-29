@@ -29,9 +29,9 @@ spec:
   tls:
     - secretName: wadnr-api-tls
       hosts:
-        - {{ .Values.global.domains.api }}
+        - {{ .Values.global.domainsLegacy.api }}
   rules:
-    - host: {{ .Values.global.domains.api }}
+    - host: {{ .Values.global.domainsLegacy.api }}
       http:
         paths:
           - path: /

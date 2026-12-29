@@ -102,7 +102,8 @@ builder.Services.AddOpenApi(options =>
         };
 
         // Use relative server URL so Scalar test requests inherit the current page's scheme/host (HTTPS)
-        document.Servers = [new OpenApiServer { Url = "/" }];
+        // The /api prefix works on every hostname, see UsePathBase below
+        document.Servers = [new OpenApiServer { Url = "/api" }];
 
         return Task.CompletedTask;
     });
@@ -124,6 +125,11 @@ builder.Services.AddProblemDetails();
 var app = builder.Build();
 
 // Middleware
+// Behind the AGC gateway the public API shares the web app's hostname and is routed on /api
+// (charts/wadnr, wadnr-scalar httproute). Strip that prefix so routes stay rooted; requests without it
+// (local dev, probes on /healthz, the old api hostnames) pass through unchanged.
+app.UsePathBase("/api");
+
 app.UseSerilogRequestLogging(opts =>
 {
     opts.EnrichDiagnosticContext = LogHelper.EnrichFromRequest;

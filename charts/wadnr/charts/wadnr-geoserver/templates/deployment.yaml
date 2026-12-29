@@ -8,6 +8,11 @@ metadata:
     {{- include "geoserver.labels" . | nindent 4 }}
 spec:
   revisionHistoryLimit: 1 # Default to 10 if not specified
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -85,7 +90,7 @@ spec:
         lifecycle:
           preStop:
             exec:
-              command: ["sleep","120"]
+              command: ["sleep","5"]
         volumeMounts:
         - name: config
           mountPath: /app/config
@@ -109,7 +114,7 @@ spec:
               key: geoserverAdminPassword
         resources:
           {{- toYaml .Values.resources | nindent 12 }}
-      terminationGracePeriodSeconds: 131
+      terminationGracePeriodSeconds: 45
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
