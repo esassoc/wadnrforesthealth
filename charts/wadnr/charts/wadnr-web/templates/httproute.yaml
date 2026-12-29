@@ -1,0 +1,30 @@
+{{- if .Values.httproute.enabled }}
+# Routes this component through the in-cluster Envoy Gateway (`apps-gateway`), which sits behind
+# Application Gateway for Containers. The Ingress beside it keeps the old hostname on App Gateway until
+# this environment's legacyIngressOff is set. See tracks/deploying-to-agc/wadnr.md in esassoc/compass.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "web.fullname" . }}
+  labels:
+    {{- include "web.labels" . | nindent 4 }}
+spec:
+  # apps-gateway has a single listener on port 80; name and namespace only, no port or sectionName.
+  parentRefs:
+    - name: {{ .Values.httproute.gateway.name }}
+      namespace: {{ .Values.httproute.gateway.namespace }}
+  # The public API routes /api and the internal API /internal-api on this same hostname; this route gets
+  # everything else.
+  hostnames:
+    - {{ .Values.global.domainsAgc.web | quote }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: {{ include "web.fullname" . }}
+          port: {{ .Values.service.port }}
+      timeouts:
+        request: {{ .Values.httproute.requestTimeout | default "60s" }}
+{{- end }}

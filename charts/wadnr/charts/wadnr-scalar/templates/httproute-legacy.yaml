@@ -1,0 +1,34 @@
+{{- /*
+Temporary: the public API's old prod name (api-wadnr.esa-prod.sitkatech.com) on AGC, until WA DNR's nightly
+job has moved to /api on the web hostname. Served at the root, as it always was: paths without the /api
+prefix pass through UsePathBase unchanged. Rendered only when mode is "serve", which only the prod pipeline
+definition sets (legacyPublicApi). The platform holds a listener and certificate for the name on agc-gateway,
+and an explicit record in sitkatech.com points it at AGC. Remove this template, the legacyHost value,
+global.domainsLegacy.scalarApi and the legacyPublicApi toggle once they have moved. See step 7 of
+tracks/deploying-to-agc/wadnr.md in esassoc/compass.
+*/ -}}
+{{- $legacy := .Values.httproute.legacyHost | default dict }}
+{{- if and .Values.httproute.enabled (eq ($legacy.mode | default "off") "serve") }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "scalar.fullname" . }}-legacy
+  labels:
+    {{- include "scalar.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - name: {{ .Values.httproute.gateway.name }}
+      namespace: {{ .Values.httproute.gateway.namespace }}
+  hostnames:
+    - {{ .Values.global.domainsLegacy.scalarApi | quote }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: {{ include "scalar.fullname" . }}
+          port: {{ .Values.service.port }}
+      timeouts:
+        request: {{ .Values.httproute.requestTimeout | default "60s" }}
+{{- end }}

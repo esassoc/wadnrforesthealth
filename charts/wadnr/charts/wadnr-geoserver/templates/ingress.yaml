@@ -29,9 +29,9 @@ spec:
   tls:
     - secretName: wadnr-geoserver-tls
       hosts:
-        - {{ .Values.global.domains.geoserver }}
+        - {{ .Values.global.domainsLegacy.geoserver }}
   rules:
-    - host: {{ .Values.global.domains.geoserver }}
+    - host: {{ .Values.global.domainsLegacy.geoserver }}
       http:
         paths:
           - path: /
