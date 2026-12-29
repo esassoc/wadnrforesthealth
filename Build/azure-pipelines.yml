@@ -140,7 +140,9 @@ stages:
         subscription: '$(azureSubscription)'
         containerRegistry: '$(kv-containerRegistry)'
         dockerComposeFile: 'WADNR.Web/docker-compose/docker-compose.yml'
-        dockerComposeFileArgs: 'env=$(environment)'
+        dockerComposeFileArgs: |
+          env=$(environment)
+          BUILD_VERSION=$(Build.BuildNumber)-$(environment)
         additionalImageTags: |
           $(Build.BuildNumber)-$(environment)
         includeLatestTag: true

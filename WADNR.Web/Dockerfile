@@ -38,7 +38,9 @@ RUN npm run lint:sanitizer
 RUN npm run test:ci
 
 ARG env
-RUN npm run build-${env}
+# The image tag, so browser logs in Datadog carry the same version as the pod's. Empty outside the pipeline.
+ARG version=
+RUN npm run build-${env} -- --define "WADNR_BUILD_VERSION='${version}'"
 
 FROM build AS publish
 RUN dotnet publish WADNR.Web.csproj -c Release -o /app
