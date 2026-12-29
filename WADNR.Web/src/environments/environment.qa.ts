@@ -2,8 +2,8 @@ export const environment = {
     production: false,
     staging: true,
     dev: false,
-    mainAppApiUrl: "https://internalapi-wadnr.esa-qa.sitkatech.com",
-    geoserverMapServiceUrl: "https://geoserver-wadnr.esa-qa.sitkatech.com/geoserver/WADNRForestHealth",
+    mainAppApiUrl: "https://wadnr.qa.esassoc.dev/internal-api",
+    geoserverMapServiceUrl: "https://geoserver-wadnr.qa.esassoc.dev/geoserver/WADNRForestHealth",
     datadog: {
         clientToken: "pub6bc5bcb39be6b4c926271a35cb8cb46a",
         site: "datadoghq.com",
