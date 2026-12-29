@@ -225,6 +225,11 @@ namespace WADNR.API
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, IHostApplicationLifetime applicationLifetime, ILoggerFactory loggerFactory, ILogger logger)
         {
+            // Behind the AGC gateway this API shares the web app's hostname and is routed on /internal-api
+            // (charts/wadnr, wadnr-api httproute). Strip that prefix so routes stay rooted; requests without it
+            // (local dev, probes on /healthz, the old internalapi hostnames) pass through unchanged.
+            app.UsePathBase("/internal-api");
+
             app.UseSerilogRequestLogging(opts =>
             {
                 opts.EnrichDiagnosticContext = LogHelper.EnrichFromRequest;
@@ -303,7 +308,7 @@ namespace WADNR.API
             app.UseSwagger();
             app.UseSwaggerUI(c =>
             {
-                c.SwaggerEndpoint($"/swagger/v1/swagger.json", "V1");
+                c.SwaggerEndpoint("v1/swagger.json", "V1"); // relative, so it works under /internal-api too
             });
             #endregion
 

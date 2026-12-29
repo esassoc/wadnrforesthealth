@@ -24,6 +24,9 @@ variables:
   #domainWeb: 'wadnr.esa-$(Environment).sitkatech.com'
   domainGeoserver: 'geoserver-wadnr.esa-$(Environment).sitkatech.com'
   domainScalarApi: 'api-wadnr.esa-$(Environment).sitkatech.com'
+  # AGC names. Prod's web name is the client's (domainWeb) on both gateways, so domainWebAgc is QA's only.
+  domainWebAgc: 'wadnr.$(Environment).esassoc.dev'
+  domainGeoserverAgc: 'geoserver-wadnr.$(Environment).esassoc.dev'
 resources:
   repositories:
   - repository: self
@@ -167,6 +170,25 @@ stages:
         SecretsFilter: '*'
         RunAsPreJob: true
 
+    # AGC migration. onAgc moves this environment's consumers to the AGC addresses: both APIs by path on the web
+    # hostname. legacyIngressOff removes the App Gateway Ingresses. legacyPublicApi=serve keeps the old public API
+    # name on AGC (prod only). All three are set per pipeline definition and unset by default; an unset one stays
+    # the literal $(name), hence the single quotes. The same step runs in DeployHelm, because variables are per job.
+    - bash: |
+        if [ "$(Environment)" = "prod" ]; then webAgc="$(domainWeb)"; else webAgc="$(domainWebAgc)"; fi
+        if [ '$(onAgc)' = 'true' ]; then
+          web="$webAgc"; api="$webAgc/internal-api"; scalar="$webAgc/api"; geoserver="$(domainGeoserverAgc)"
+        else
+          web="$(domainWeb)"; api="$(domainApi)"; scalar="$(domainScalarApi)"; geoserver="$(domainGeoserver)"
+        fi
+        if [ '$(legacyIngressOff)' = 'true' ]; then ingress="false"; else ingress="true"; fi
+        if [ '$(legacyPublicApi)' = 'serve' ]; then legacyApi="serve"; else legacyApi="off"; fi
+        for kv in helmDomainWeb=$web helmDomainApi=$api helmDomainScalarApi=$scalar helmDomainGeoserver=$geoserver helmDomainWebAgc=$webAgc helmIngressEnabled=$ingress helmLegacyPublicApi=$legacyApi; do
+          echo "$kv"
+          echo "##vso[task.setvariable variable=${kv%%=*}]${kv#*=}"
+        done
+      displayName: 'Resolve AGC toggles'
+
     - template: azure-pipelines/templates/terraform/terraform.yml@BuildTemplates 
       parameters: 
         ServiceConnectionName: "$(azureSubscription)"
@@ -186,9 +208,9 @@ stages:
           -var "dbServerName=$(kv-dbServerName)"
           -var "datadogApiKey=$(kv-datadogApiKey)"
           -var "datadogAppKey=$(kv-datadogAppKey)"
-          -var "domainApi=$(domainApi)"
-          -var "domainGeoserver=$(domainGeoserver)"
-          -var "domainWeb=$(domainWeb)"
+          -var "domainApi=$(helmDomainApi)"
+          -var "domainGeoserver=$(helmDomainGeoserver)"
+          -var "domainWeb=$(helmDomainWeb)"
           -var "databaseName=$(databaseName)"
           -var "databaseEdition=$(databaseEdition)"
           -var "databaseTier=$(databaseTier)"
@@ -525,6 +547,25 @@ stages:
               command: 'dependency'
               arguments: 'update $(Pipeline.Workspace)/ChartArtifacts/chart'
 
+          # AGC migration. onAgc moves this environment's consumers to the AGC addresses: both APIs by path on the web
+          # hostname. legacyIngressOff removes the App Gateway Ingresses. legacyPublicApi=serve keeps the old public API
+          # name on AGC (prod only). All three are set per pipeline definition and unset by default; an unset one stays
+          # the literal $(name), hence the single quotes. The same step runs in BuildTerraform, because variables are per job.
+          - bash: |
+              if [ "$(Environment)" = "prod" ]; then webAgc="$(domainWeb)"; else webAgc="$(domainWebAgc)"; fi
+              if [ '$(onAgc)' = 'true' ]; then
+                web="$webAgc"; api="$webAgc/internal-api"; scalar="$webAgc/api"; geoserver="$(domainGeoserverAgc)"
+              else
+                web="$(domainWeb)"; api="$(domainApi)"; scalar="$(domainScalarApi)"; geoserver="$(domainGeoserver)"
+              fi
+              if [ '$(legacyIngressOff)' = 'true' ]; then ingress="false"; else ingress="true"; fi
+              if [ '$(legacyPublicApi)' = 'serve' ]; then legacyApi="serve"; else legacyApi="off"; fi
+              for kv in helmDomainWeb=$web helmDomainApi=$api helmDomainScalarApi=$scalar helmDomainGeoserver=$geoserver helmDomainWebAgc=$webAgc helmIngressEnabled=$ingress helmLegacyPublicApi=$legacyApi; do
+                echo "$kv"
+                echo "##vso[task.setvariable variable=${kv%%=*}]${kv#*=}"
+              done
+            displayName: 'Resolve AGC toggles'
+
           - task: HelmDeploy@0
             displayName: 'helm upgrade wadnr'
             inputs:
@@ -539,10 +580,21 @@ stages:
               chartPath: '$(Pipeline.Workspace)/ChartArtifacts/chart'
               releaseName: 'wadnr'
               overrideValues: |
-                global.domains.api="$(domainApi)"
-                global.domains.geoserver="$(domainGeoserver)"
-                global.domains.web="$(domainWeb)"
-                global.domains.scalarApi="$(domainScalarApi)"
+                global.domains.api="$(helmDomainApi)"
+                global.domains.geoserver="$(helmDomainGeoserver)"
+                global.domains.web="$(helmDomainWeb)"
+                global.domains.scalarApi="$(helmDomainScalarApi)"
+                global.domainsLegacy.api="$(domainApi)"
+                global.domainsLegacy.geoserver="$(domainGeoserver)"
+                global.domainsLegacy.web="$(domainWeb)"
+                global.domainsLegacy.scalarApi="$(domainScalarApi)"
+                global.domainsAgc.web="$(helmDomainWebAgc)"
+                global.domainsAgc.geoserver="$(domainGeoserverAgc)"
+                api.ingress.enabled=$(helmIngressEnabled)
+                web.ingress.enabled=$(helmIngressEnabled)
+                geoserver.ingress.enabled=$(helmIngressEnabled)
+                scalar.ingress.enabled=$(helmIngressEnabled)
+                scalar.httproute.legacyHost.mode="$(helmLegacyPublicApi)"
                 global.env.name="$(Environment)"
                 global.secrets.geoserverSqlServerPassword="$(SQL_GEOSERVER_PASSWORD)"
                 global.secrets.geoserverAdminPassword="$(GEOSERVER_ADMIN_PASSWORD)"
