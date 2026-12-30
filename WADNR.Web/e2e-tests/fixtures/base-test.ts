@@ -7,16 +7,16 @@ import { testUsers } from "./test-users";
  * Attached to both authedPage and publicPage fixtures.
  *
  * Excludes known false positives:
- * - /api/custom-pages/vanity-url/ 404s: background CMS lookups that 404 normally
+ * - /internal-api/custom-pages/vanity-url/ 404s: background CMS lookups that 404 normally
  */
 function attachApiErrorMonitor(page: Page): string[] {
     const errors: string[] = [];
     page.on("response", (response) => {
         const url = response.url();
         const status = response.status();
-        if (url.includes("/api/") && status >= 400) {
+        if (url.includes("/internal-api/") && status >= 400) {
             // Custom page lookups (vanity URL, about, detail) 404 normally for non-CMS routes
-            if (url.includes("/api/custom-pages/") && status === 404) {
+            if (url.includes("/internal-api/custom-pages/") && status === 404) {
                 return;
             }
             errors.push(`${status} ${response.request().method()} ${url}`);

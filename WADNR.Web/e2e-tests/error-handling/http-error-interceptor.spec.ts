@@ -27,7 +27,7 @@ test.describe("HttpErrorInterceptor", () => {
         // The reported bug: "Backend returned code 0, body was: [object ProgressEvent]" — no URL, no
         // method, and nothing to act on. Status 0 means no HTTP response arrived at all.
         const consoleErrors = collectConsoleErrors(page);
-        await page.route("**/api/**", (route) => route.abort("failed"));
+        await page.route("**/internal-api/**", (route) => route.abort("failed"));
 
         await page.goto("/projects");
 
@@ -36,7 +36,7 @@ test.describe("HttpErrorInterceptor", () => {
             .toMatch(/never reached the server \(status 0\)/);
 
         const logged = consoleErrors.join("\n");
-        expect(logged, "the failing request must be identifiable").toMatch(/HTTP GET \S*\/api\//);
+        expect(logged, "the failing request must be identifiable").toMatch(/HTTP GET \S*\/internal-api\//);
         expect(logged, "the transport event type is the diagnostic bit").toMatch(/Transport event type="/);
         expect(logged).not.toContain("[object ProgressEvent]");
         expect(logged).not.toContain("Backend returned code 0");
@@ -47,7 +47,7 @@ test.describe("HttpErrorInterceptor", () => {
         // in a log than the "[object Object]" this replaced. Falls back to Angular's own message, which
         // at least carries the URL and status.
         const consoleErrors = collectConsoleErrors(page);
-        await page.route("**/api/**", (route) => route.fulfill({ status: 500, body: "" }));
+        await page.route("**/internal-api/**", (route) => route.fulfill({ status: 500, body: "" }));
 
         await page.goto("/projects");
 
@@ -63,7 +63,7 @@ test.describe("HttpErrorInterceptor", () => {
     test("400 validation errors surface once per field, not once per request", async ({ page }) => {
         // ValidationProblemDetails, as produced by [ApiController] model validation. Its `title` is only
         // ever "One or more validation errors occurred."; the per-field entries say what to fix.
-        await page.route("**/api/**", (route) =>
+        await page.route("**/internal-api/**", (route) =>
             route.fulfill({
                 status: 400,
                 contentType: "application/json",
@@ -94,7 +94,7 @@ test.describe("HttpErrorInterceptor", () => {
 
     test("400 with a plain string body surfaces that string", async ({ page }) => {
         // What BadRequest("...") produces.
-        await page.route("**/api/**", (route) =>
+        await page.route("**/internal-api/**", (route) =>
             route.fulfill({ status: 400, contentType: "text/plain", body: "That file type is not accepted." })
         );
 
@@ -107,10 +107,10 @@ test.describe("HttpErrorInterceptor", () => {
         // The other half of per-message dedupe. A flat "Http400" code would collapse these two into
         // one alert, because AlertService drops any alert whose code it has already seen — so the
         // second endpoint's rejection would silently never reach the user.
-        await page.route("**/api/projects**", (route) =>
+        await page.route("**/internal-api/projects**", (route) =>
             route.fulfill({ status: 400, contentType: "text/plain", body: "That file type is not accepted." })
         );
-        await page.route("**/api/relationship-types**", (route) =>
+        await page.route("**/internal-api/relationship-types**", (route) =>
             route.fulfill({ status: 400, contentType: "text/plain", body: "Relationship type is unknown." })
         );
 
@@ -124,7 +124,7 @@ test.describe("HttpErrorInterceptor", () => {
         // alert-display binds [innerHTML]. Angular's sanitizer drops scripts and event handlers, but
         // it renders <a> and <img> quite happily — and 400s routinely quote user-supplied values back,
         // so without escaping one user could put a link or a tracking pixel in another user's alert.
-        await page.route("**/api/**", (route) =>
+        await page.route("**/internal-api/**", (route) =>
             route.fulfill({
                 status: 400,
                 contentType: "application/json",
@@ -148,7 +148,7 @@ test.describe("HttpErrorInterceptor", () => {
     test("403 shows the server message and does not navigate to a dead route", async ({ page }) => {
         // This used to redirect to /subscription-insufficient — a ProjectFirma fork artifact with no
         // route in this app, so it fell through to the "**" handler and landed on /not-found.
-        await page.route("**/api/**", (route) =>
+        await page.route("**/internal-api/**", (route) =>
             route.fulfill({ status: 403, contentType: "text/plain", body: "You do not have permission to view this." })
         );
 
@@ -203,7 +203,7 @@ test.describe("HttpErrorInterceptor", () => {
 
     test("a 404 from our own API still redirects to not-found", async ({ page }) => {
         // The other half of the gate: narrowing which failures navigate must not stop the ones that should.
-        await page.route("**/api/projects**", (route) =>
+        await page.route("**/internal-api/projects**", (route) =>
             route.fulfill({ status: 404, contentType: "text/plain", body: "Project does not exist!" })
         );
 

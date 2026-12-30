@@ -1,7 +1,6 @@
 {{- if .Values.httproute.enabled }}
 # Routes this component through the in-cluster Envoy Gateway (`apps-gateway`), which sits behind
-# Application Gateway for Containers. The Ingress beside it keeps the old hostname on App Gateway until
-# this environment's legacyIngressOff is set. See tracks/deploying-to-agc/wadnr.md in esassoc/compass.
+# Application Gateway for Containers.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -14,7 +13,7 @@ spec:
     - name: {{ .Values.httproute.gateway.name }}
       namespace: {{ .Values.httproute.gateway.namespace }}
   hostnames:
-    - {{ .Values.global.domainsAgc.geoserver | quote }}
+    - {{ .Values.global.domains.geoserver | quote }}
   rules:
     - matches:
         - path:

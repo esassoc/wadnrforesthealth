@@ -1,4 +1,5 @@
 import { Routes } from "@angular/router";
+import { environment } from "src/environments/environment";
 import { adminGuard } from "./shared/guards/admin.guard";
 import { authGuard } from "./shared/guards/auth.guard";
 import { elevatedAccessGuard } from "./shared/guards/elevated-access.guard";
@@ -564,7 +565,7 @@ export const routes: Routes = [
         // Admin routes
         { path: "ExcelUpload/ManageExcelUploadsAndEtl", data: { redirectTo: "/upload-excel-files" } },
         // File resource
-        { path: "FileResource/DisplayResource/:id", data: { redirectTo: "/api/file-resources/:id", externalRedirect: true } },
+        { path: "FileResource/DisplayResource/:id", data: { redirectTo: `${environment.mainAppApiUrl}/file-resources/:id`, externalRedirect: true } },
         // Custom page vanity URLs: /About/{vanityUrl} -> /{vanityUrl}
         { path: "About/:vanityUrl", data: { redirectTo: "/:vanityUrl" } },
         // Old sub-routes now nested under /projects/
