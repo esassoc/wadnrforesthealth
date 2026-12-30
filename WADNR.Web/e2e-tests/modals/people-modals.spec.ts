@@ -48,7 +48,7 @@ test.describe("People list - Add Contact modal", () => {
         let createdID: number | null = null;
 
         page.on("response", async (resp) => {
-            if (resp.url().includes("/api/people") && resp.request().method() === "POST" && resp.status() < 300) {
+            if (resp.url().includes("/internal-api/people") && resp.request().method() === "POST" && resp.status() < 300) {
                 try {
                     const body = await resp.json();
                     createdID = body.PersonID ?? body.personID;
@@ -78,7 +78,7 @@ test.describe("People list - Add Contact modal", () => {
             await waitForModalClose(page, 10000);
         } finally {
             if (createdID) {
-                await page.request.delete(`/api/people/${createdID}`).catch(() => {});
+                await page.request.delete(`/internal-api/people/${createdID}`).catch(() => {});
             }
         }
     });

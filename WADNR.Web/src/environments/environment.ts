@@ -2,7 +2,7 @@ export const environment = {
     production: false,
     staging: false,
     dev: true,
-    mainAppApiUrl: "/api",
+    mainAppApiUrl: "/internal-api",
     geoserverMapServiceUrl: "http://localhost:3280/geoserver/WADNRForestHealth",
     datadog: {
         // Leave clientToken empty locally so dev noise is not forwarded to Datadog.

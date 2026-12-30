@@ -43,7 +43,7 @@ test.describe("Classification modals from /project-themes", () => {
         let createdID: number | null = null;
 
         page.on("response", async (resp) => {
-            if (resp.url().includes("/api/classification") && resp.request().method() === "POST" && resp.status() < 300) {
+            if (resp.url().includes("/internal-api/classification") && resp.request().method() === "POST" && resp.status() < 300) {
                 try {
                     const body = await resp.json();
                     createdID = body.ClassificationID ?? body.classificationID;
@@ -78,7 +78,7 @@ test.describe("Classification modals from /project-themes", () => {
             await waitForModalClose(page, 10000);
         } finally {
             if (createdID) {
-                await page.request.delete(`/api/classifications/${createdID}`).catch(() => {});
+                await page.request.delete(`/internal-api/classifications/${createdID}`).catch(() => {});
             }
         }
     });
