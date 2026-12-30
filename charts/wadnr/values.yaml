@@ -5,23 +5,15 @@ global:
     databaseName: "WADNRDB"
     sqlUsername: "SqlAdministrator"
     sqlGeoserverUsername: "WADNRGeo"
+  # The public hostnames, set per environment by the pipeline. The public API is at /api and the internal API
+  # at /internal-api on the web hostname, so neither has a hostname of its own.
   domains:
-    api: "internalapi-wadnr.esa-qa.sitkatech.com"
-    web: "wadnr.esa-qa.sitkatech.com"
-    geoserver: "geoserver-wadnr.esa-qa.sitkatech.com"
-    scalarApi: "api-wadnr.esa-qa.sitkatech.com"
-    sitkacapture: "wadnr-sitkacapture"
-  # The old hostnames, served by the Ingresses on App Gateway whatever global.domains says.
-  domainsLegacy:
-    api: "internalapi-wadnr.esa-qa.sitkatech.com"
-    web: "wadnr.esa-qa.sitkatech.com"
-    geoserver: "geoserver-wadnr.esa-qa.sitkatech.com"
-    scalarApi: "api-wadnr.esa-qa.sitkatech.com"
-  # The hostnames the HTTPRoutes serve on AGC. The public API is at /api and the internal API at
-  # /internal-api on the web hostname, so neither has a hostname of its own.
-  domainsAgc:
     web: "wadnr.qa.esassoc.dev"
     geoserver: "geoserver-wadnr.qa.esassoc.dev"
+    sitkacapture: "wadnr-sitkacapture"
+  # Temporary: the public API's old prod hostname, kept until WA DNR's nightly job has moved to /api.
+  domainsLegacy:
+    scalarApi: "api-wadnr.esa-prod.sitkatech.com"
   secrets:
     geoserverSqlServerPassword: "passwordhere"
     geoserverAdminUser: "geomaster"
@@ -73,23 +65,12 @@ api:
   service:
     type: ClusterIP
     port: 80
-  ingress:
-    enabled: true
-    className: "azure-application-gateway"
-    annotations:
-      cert-manager.io/cluster-issuer: letsencrypt
-      acme.cert-manager.io/http01-edit-in-place: "true"
-      appgw.ingress.kubernetes.io/ssl-redirect: "true"
-      appgw.ingress.kubernetes.io/request-timeout: "1200"
-      cert-manager.io/issue-temporary-certificate: "true"
-      appgw.ingress.kubernetes.io/connection-draining: "true"
-      appgw.ingress.kubernetes.io/connection-draining-timeout: "30"
   httproute:
     enabled: true
     gateway:
       name: apps-gateway
       namespace: default
-    # Matches the Ingress request-timeout; 1200s is also the AGC ceiling.
+    # 1200s is the AGC ceiling.
     requestTimeout: "1200s"
   autoscaling:
     enabled: false
@@ -136,23 +117,12 @@ web:
   service:
     type: ClusterIP
     port: 80
-  ingress:
-    enabled: true
-    className: "azure-application-gateway"
-    annotations:
-      cert-manager.io/cluster-issuer: letsencrypt
-      acme.cert-manager.io/http01-edit-in-place: "true"
-      appgw.ingress.kubernetes.io/ssl-redirect: "true"
-      appgw.ingress.kubernetes.io/request-timeout: "1200"
-      cert-manager.io/issue-temporary-certificate: "true"
-      appgw.ingress.kubernetes.io/connection-draining: "true"
-      appgw.ingress.kubernetes.io/connection-draining-timeout: "30"
   httproute:
     enabled: true
     gateway:
       name: apps-gateway
       namespace: default
-    # Matches the Ingress request-timeout; 1200s is also the AGC ceiling.
+    # 1200s is the AGC ceiling.
     requestTimeout: "1200s"
   autoscaling:
     enabled: false
@@ -201,16 +171,6 @@ geoserver:
   service:
     type: ClusterIP
     port: 80
-  ingress:
-    enabled: true
-    className: "azure-application-gateway"
-    annotations:
-      cert-manager.io/cluster-issuer: letsencrypt
-      acme.cert-manager.io/http01-edit-in-place: "true"
-      appgw.ingress.kubernetes.io/ssl-redirect: "true"
-      cert-manager.io/issue-temporary-certificate: "true"
-      appgw.ingress.kubernetes.io/connection-draining: "true"
-      appgw.ingress.kubernetes.io/connection-draining-timeout: "30"
   httproute:
     enabled: true
     gateway:
@@ -326,23 +286,11 @@ scalar:
   service:
     type: ClusterIP
     port: 80
-  ingress:
-    enabled: true
-    className: "azure-application-gateway"
-    annotations:
-      cert-manager.io/cluster-issuer: letsencrypt
-      acme.cert-manager.io/http01-edit-in-place: "true"
-      appgw.ingress.kubernetes.io/ssl-redirect: "true"
-      appgw.ingress.kubernetes.io/request-timeout: "300"
-      cert-manager.io/issue-temporary-certificate: "true"
-      appgw.ingress.kubernetes.io/connection-draining: "true"
-      appgw.ingress.kubernetes.io/connection-draining-timeout: "30"
   httproute:
     enabled: true
     gateway:
       name: apps-gateway
       namespace: default
-    # Matches the Ingress request-timeout.
     requestTimeout: "300s"
     # Temporary: the old prod API name on AGC, mode serve or off; prod only, via the legacyPublicApi variable.
     legacyHost:

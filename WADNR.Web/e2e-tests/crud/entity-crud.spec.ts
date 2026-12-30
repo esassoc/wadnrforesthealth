@@ -28,7 +28,7 @@ interface CrudEntityConfig {
     createButtonText: string;
     /** Expected modal title */
     expectedModalTitle: string;
-    /** API path fragment for POST intercept (e.g., "/api/project-types") */
+    /** API path fragment for POST intercept (e.g., "/internal-api/project-types") */
     apiPath: string;
     /** PascalCase ID field name in the POST response (e.g., "ProjectTypeID") */
     idField: string;
@@ -46,7 +46,7 @@ const entities: CrudEntityConfig[] = [
         url: "/project-types",
         createButtonText: "Create New Project Type",
         expectedModalTitle: "Create Project Type",
-        apiPath: "/api/project-types",
+        apiPath: "/internal-api/project-types",
         idField: "ProjectTypeID",
         fillFields: async (page, prefix) => {
             const name = `${prefix} ProjType`;
@@ -64,7 +64,7 @@ const entities: CrudEntityConfig[] = [
         url: "/project-themes",
         createButtonText: "Create New Theme",
         expectedModalTitle: "Create Theme",
-        apiPath: "/api/classification",
+        apiPath: "/internal-api/classification",
         idField: "ClassificationID",
         fillFields: async (page, prefix) => {
             const name = `${prefix} Theme`;
@@ -86,7 +86,7 @@ const entities: CrudEntityConfig[] = [
         url: "/map-layers",
         createButtonText: "Add External Map Layer",
         expectedModalTitle: "Add External Map Layer",
-        apiPath: "/api/external-map-layers",
+        apiPath: "/internal-api/external-map-layers",
         idField: "ExternalMapLayerID",
         fillFields: async (page, prefix) => {
             const name = `${prefix} MapLayer`;
@@ -102,7 +102,7 @@ const entities: CrudEntityConfig[] = [
         url: "/tags",
         createButtonText: "Create New Tag",
         expectedModalTitle: "Create Tag",
-        apiPath: "/api/tags",
+        apiPath: "/internal-api/tags",
         idField: "TagID",
         fillFields: async (page, prefix) => {
             const name = `${prefix} Tag`;

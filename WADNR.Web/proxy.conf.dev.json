@@ -1,10 +1,10 @@
 {
-    "/api": {
+    "/internal-api": {
         "target": "https://localhost:3212",
         "secure": false,
         "changeOrigin": true,
         "pathRewrite": {
-            "^/api": ""
+            "^/internal-api": ""
         }
     },
     "/hangfire": {

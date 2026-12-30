@@ -39,7 +39,7 @@ test.describe("Project Types modals", () => {
 
         // Intercept POST response to capture created ID
         page.on("response", async (resp) => {
-            if (resp.url().includes("/api/project-types") && resp.request().method() === "POST" && resp.status() < 300) {
+            if (resp.url().includes("/internal-api/project-types") && resp.request().method() === "POST" && resp.status() < 300) {
                 try {
                     const body = await resp.json();
                     createdID = body.ProjectTypeID ?? body.projectTypeID;
@@ -71,7 +71,7 @@ test.describe("Project Types modals", () => {
         } finally {
             // Cleanup: delete via API
             if (createdID) {
-                await page.request.delete(`/api/project-types/${createdID}`).catch(() => {});
+                await page.request.delete(`/internal-api/project-types/${createdID}`).catch(() => {});
             }
         }
     });
@@ -109,7 +109,7 @@ test.describe("Project Themes modals", () => {
         let createdID: number | null = null;
 
         page.on("response", async (resp) => {
-            if (resp.url().includes("/api/classification") && resp.request().method() === "POST" && resp.status() < 300) {
+            if (resp.url().includes("/internal-api/classification") && resp.request().method() === "POST" && resp.status() < 300) {
                 try {
                     const body = await resp.json();
                     createdID = body.ClassificationID ?? body.classificationID;
@@ -151,7 +151,7 @@ test.describe("Project Themes modals", () => {
             await waitForModalClose(page, 10000);
         } finally {
             if (createdID) {
-                await page.request.delete(`/api/classifications/${createdID}`).catch(() => {});
+                await page.request.delete(`/internal-api/classifications/${createdID}`).catch(() => {});
             }
         }
     });
@@ -204,7 +204,7 @@ test.describe("Map Layers modals", () => {
         let createdID: number | null = null;
 
         page.on("response", async (resp) => {
-            if (resp.url().includes("/api/external-map-layers") && resp.request().method() === "POST" && resp.status() < 300) {
+            if (resp.url().includes("/internal-api/external-map-layers") && resp.request().method() === "POST" && resp.status() < 300) {
                 try {
                     const body = await resp.json();
                     createdID = body.ExternalMapLayerID ?? body.externalMapLayerID;
@@ -234,7 +234,7 @@ test.describe("Map Layers modals", () => {
             await expect(page.locator(".ag-row", { hasText: uniqueName }).first()).toBeVisible({ timeout: 15000 });
         } finally {
             if (createdID) {
-                await page.request.delete(`/api/external-map-layers/${createdID}`).catch(() => {});
+                await page.request.delete(`/internal-api/external-map-layers/${createdID}`).catch(() => {});
             }
         }
     });
