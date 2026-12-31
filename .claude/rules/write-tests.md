@@ -98,6 +98,8 @@ Examples:
 
 `npm test` runs Vitest through Angular's `unit-test` builder. It only picks up specs matching `test.options.include` in `WADNR.Web/angular.json`, currently `src/app/shared/pipes/` and `src/app/shared/helpers/`. For a spec anywhere else, extend that list, or the spec never runs. Page behavior is covered by the Playwright specs in `WADNR.Web/e2e-tests/`.
 
+AG Grid renders only the columns in view. A Playwright spec that checks a grid's full set of headers needs a wide viewport, e.g. `page.setViewportSize({ width: 2400, height: 1200 })`.
+
 ### Spec Template
 
 Import the test functions from `vitest`. See `src/app/shared/pipes/trust-html.pipe.spec.ts` for a full example.

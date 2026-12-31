@@ -82,7 +82,7 @@ Node version: v22.24.0 (use nvm)
 
 ### Backend (.NET)
 ```powershell
-dotnet build WADNR.sln   # Build all projects
+dotnet build WADNR.API.Tests  # Build the API, its libraries and the tests. Not WADNR.sln: the CLI cannot load WADNR.Database.sqlproj
 dotnet run --project WADNR.API  # Run the API
 ```
 

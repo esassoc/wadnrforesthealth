@@ -101,8 +101,8 @@ To verify: read the legacy controller + views referenced by the migration (remov
 Run the following to verify the changes compile:
 
 ```powershell
-# Backend build
-dotnet build WADNR.sln
+# Backend build (not WADNR.sln: the dotnet CLI cannot load WADNR.Database.sqlproj)
+dotnet build WADNR.API.Tests
 
 # Frontend build
 cd {FrontendProject}

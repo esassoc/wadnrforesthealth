@@ -649,7 +649,7 @@ public async Task<IActionResult> ReturnUpdate(
 Build the API and regenerate TypeScript:
 
 ```powershell
-dotnet build WADNR.sln
+dotnet build WADNR.API.Tests
 cd WADNR.Web
 npm run gen-model
 ```

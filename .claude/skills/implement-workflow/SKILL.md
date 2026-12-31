@@ -112,7 +112,7 @@ Read `03-create-api.md`. Create:
 ### Phase 4: Build API + Generate TypeScript
 
 ```powershell
-dotnet build WADNR.sln
+dotnet build WADNR.API.Tests
 cd WADNR.Web
 npm run gen-model
 ```
@@ -136,7 +136,7 @@ Read `05-update-api.md`. Create:
 ### Phase 7: Build API + Generate TypeScript (again)
 
 ```powershell
-dotnet build WADNR.sln
+dotnet build WADNR.API.Tests
 cd WADNR.Web
 npm run gen-model
 ```
@@ -152,7 +152,7 @@ Read `06-update-angular.md`. Create:
 ### Phase 9: Verify
 
 ```powershell
-dotnet build WADNR.sln
+dotnet build WADNR.API.Tests
 cd WADNR.Web
 npm run build
 ```
