@@ -7,7 +7,7 @@ export const environment = {
     datadog: {
         clientToken: "pub6bc5bcb39be6b4c926271a35cb8cb46a",
         site: "datadoghq.com",
-        service: "wadnr-web",
+        service: "wadnr-angular",
         env: "prod",
     },
     auth0: {
