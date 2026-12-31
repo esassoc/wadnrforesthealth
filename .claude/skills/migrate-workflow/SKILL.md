@@ -78,14 +78,14 @@ public static class {Entity}WorkflowProgress
     }
 
     // Public entry point: loads context and computes step states
-    public static async Task<{Entity}WorkflowProgressDto?> GetProgressAsync(
+    public static async Task<{Entity}WorkflowProgressResponse?> GetProgressAsync(
         {DbContext} dbContext,
         int {entity}ID)
     {
         var ctx = await LoadWorkflowContextAsync(dbContext, {entity}ID);
         if (ctx == null) return null;
 
-        return new {Entity}WorkflowProgressDto
+        return new {Entity}WorkflowProgressResponse
         {
             {Entity}ID = ctx.{Entity}ID,
             Name = ctx.Name,
@@ -157,7 +157,7 @@ public static class {Entity}WorkflowProgress
     }
 
     // DTO for API response
-    public class {Entity}WorkflowProgressDto
+    public class {Entity}WorkflowProgressResponse
     {
         public int {Entity}ID { get; set; }
         public string? Name { get; set; }
@@ -177,20 +177,20 @@ Create DTOs for each step that needs data beyond the main entity:
 
 ### Naming Conventions
 
-- `{Entity}{StepName}StepResponseDto` - GET response with current step data
-- `{Entity}{StepName}RequestDto` - POST/PUT request for step save
-- Simple form steps can reuse existing `{Entity}UpsertRequestDto`
+- `{Entity}{StepName}StepResponse` - GET response with current step data
+- `{Entity}{StepName}Request` - POST/PUT request for step save
+- Simple form steps can reuse existing `{Entity}UpsertRequest`
 
 ### Example: File Upload Step DTO
 
 ```csharp
-public class {Entity}FileUploadRequestDto
+public class {Entity}FileUploadRequest
 {
     public IFormFile File { get; set; } = null!;
     public string? Description { get; set; }
 }
 
-public class {Entity}FileUploadResponseDto
+public class {Entity}FileUploadResponse
 {
     public int {Entity}ID { get; set; }
     public string? FileName { get; set; }
@@ -210,7 +210,7 @@ Add workflow endpoints to `{ApiProject}/Controllers/{Entity}Controller.cs`:
 
 // Progress endpoint - returns step completion/disabled states
 [HttpGet("{id}/workflow/progress")]
-public async Task<ActionResult<{Entity}WorkflowProgressDto>> GetWorkflowProgress([FromRoute] int id)
+public async Task<ActionResult<{Entity}WorkflowProgressResponse>> GetWorkflowProgress([FromRoute] int id)
 {
     var progress = await {Entity}WorkflowProgress.GetProgressAsync(DbContext, id);
     if (progress == null) return NotFound();
@@ -219,7 +219,7 @@ public async Task<ActionResult<{Entity}WorkflowProgressDto>> GetWorkflowProgress
 
 // Step GET - returns current data for a step
 [HttpGet("{id}/workflow/steps/{step-name}")]
-public async Task<ActionResult<StepResponseDto>> Get{StepName}([FromRoute] int id)
+public async Task<ActionResult<StepResponse>> Get{StepName}([FromRoute] int id)
 {
     var response = await {Entities}.Get{StepName}StepAsync(DbContext, id);
     if (response == null) return NotFound();
@@ -228,7 +228,7 @@ public async Task<ActionResult<StepResponseDto>> Get{StepName}([FromRoute] int i
 
 // Step POST/PUT - saves step data
 [HttpPut("{id}/workflow/steps/{step-name}")]
-public async Task<IActionResult> Save{StepName}([FromRoute] int id, [FromBody] StepRequestDto request)
+public async Task<IActionResult> Save{StepName}([FromRoute] int id, [FromBody] StepRequest request)
 {
     var entity = await DbContext.{Entities}.FindAsync(id);
     if (entity == null) return NotFound();
@@ -239,9 +239,9 @@ public async Task<IActionResult> Save{StepName}([FromRoute] int id, [FromBody] S
 
 // File upload step
 [HttpPost("{id}/workflow/steps/{step-name}/upload")]
-public async Task<ActionResult<StepResponseDto>> Upload{StepName}(
+public async Task<ActionResult<StepResponse>> Upload{StepName}(
     [FromRoute] int id,
-    [FromForm] FileUploadRequestDto request)
+    [FromForm] FileUploadRequest request)
 {
     var entity = await DbContext.{Entities}.FindAsync(id);
     if (entity == null) return NotFound();
@@ -807,7 +807,7 @@ npm run gen-model
 ```
 
 Verify generated files include:
-- `{entity}-workflow-progress-dto.ts`
+- `{entity}-workflow-progress-response.ts`
 - `{entity}-status-enum.ts`
 - Step DTOs and enums
 - Service methods for workflow and state transition endpoints
@@ -822,14 +822,14 @@ Create `{FrontendProject}/src/app/services/{entity}-workflow-progress.service.ts
 import { Injectable } from "@angular/core";
 import { Subject, ReplaySubject, Observable, Subscription } from "rxjs";
 import { {Entity}Service } from "../shared/generated/api/{entity}.service";
-import { {Entity}WorkflowProgressDto } from "../shared/generated/model/{entity}-workflow-progress-dto";
+import { {Entity}WorkflowProgressResponse } from "../shared/generated/model/{entity}-workflow-progress-response";
 
 @Injectable({
     providedIn: "root",
 })
 export class {Entity}WorkflowProgressService {
-    private progressSubject: Subject<{Entity}WorkflowProgressDto> = new ReplaySubject();
-    public progressObservable$: Observable<{Entity}WorkflowProgressDto> = this.progressSubject.asObservable();
+    private progressSubject: Subject<{Entity}WorkflowProgressResponse> = new ReplaySubject();
+    public progressObservable$: Observable<{Entity}WorkflowProgressResponse> = this.progressSubject.asObservable();
 
     private progressSubscription = Subscription.EMPTY;
 
@@ -881,7 +881,7 @@ import { IconComponent } from "src/app/shared/components/icon/icon.component";
 import { ConfirmService } from "src/app/shared/services/confirm/confirm.service";
 import { {Entity}Service } from "src/app/shared/generated/api/{entity}.service";
 import { AlertService } from "src/app/shared/services/alert.service";
-import { {Entity}WorkflowProgressDto } from "src/app/shared/generated/model/{entity}-workflow-progress-dto";
+import { {Entity}WorkflowProgressResponse } from "src/app/shared/generated/model/{entity}-workflow-progress-response";
 import { Alert } from "src/app/shared/models/alert";
 import { AlertContext } from "src/app/shared/models/enums/alert-context.enum";
 
@@ -893,7 +893,7 @@ import { AlertContext } from "src/app/shared/models/enums/alert-context.enum";
     styleUrls: ["./{entity}-workflow-outlet.component.scss"],
 })
 export class {Entity}WorkflowOutletComponent implements OnInit {
-    public progress$: Observable<{Entity}WorkflowProgressDto>;
+    public progress$: Observable<{Entity}WorkflowProgressResponse>;
     @Input() {entity}ID: number | null = null;
 
     constructor(
@@ -937,25 +937,25 @@ export class {Entity}WorkflowOutletComponent implements OnInit {
 ```html
 <div class="workflow dashboard">
     <aside class="sidebar">
-        @if (progress$ | async; as progressDto) {
+        @if (progress$ | async; as progress) {
             <div class="sidebar-header">
                 <h5 class="sidebar-title">
                     <div>
                         <p class="registration-label">
                             {Entity Title}
-                            @if (progressDto?.{Entity}ID) {
+                            @if (progress?.{Entity}ID) {
                                 <a
                                     class="ml-2 delete"
                                     title="Delete {Entity}"
-                                    (click)="delete{Entity}(progressDto.{Entity}ID, progressDto.Name)">
+                                    (click)="delete{Entity}(progress.{Entity}ID, progress.Name)">
                                     <icon icon="Delete"></icon>
                                 </a>
                             }
                         </p>
-                        @if (progressDto?.{Entity}ID) {
+                        @if (progress?.{Entity}ID) {
                             <p>
-                                <a class="assessment-link" [routerLink]="['/{entities}', progressDto.{Entity}ID]">
-                                    <strong>{{ progressDto.Name }}</strong>
+                                <a class="assessment-link" [routerLink]="['/{entities}', progress.{Entity}ID]">
+                                    <strong>{{ progress.Name }}</strong>
                                 </a>
                             </p>
                         } @else {
@@ -967,13 +967,13 @@ export class {Entity}WorkflowOutletComponent implements OnInit {
             <workflow-nav>
                 <workflow-nav-item
                     [navRouterLink]="['step-1']"
-                    [complete]="progressDto?.Steps?.Step1Name?.Completed"
-                    [disabled]="progressDto?.Steps?.Step1Name?.Disabled"
+                    [complete]="progress?.Steps?.Step1Name?.Completed"
+                    [disabled]="progress?.Steps?.Step1Name?.Disabled"
                     >Step 1 Title</workflow-nav-item>
                 <workflow-nav-item
                     [navRouterLink]="['step-2']"
-                    [complete]="progressDto?.Steps?.Step2Name?.Completed"
-                    [disabled]="progressDto?.Steps?.Step2Name?.Disabled"
+                    [complete]="progress?.Steps?.Step2Name?.Completed"
+                    [disabled]="progress?.Steps?.Step2Name?.Disabled"
                     >Step 2 Title</workflow-nav-item>
                 <!-- ... remaining steps -->
             </workflow-nav>

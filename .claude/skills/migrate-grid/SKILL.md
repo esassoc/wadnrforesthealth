@@ -60,19 +60,19 @@ Create a column inventory table:
 
 ### Naming Convention
 
-- Grid DTOs: `{Entity}{Context}GridRowDto`
+- Grid DTOs: `{Entity}{Context}GridRow`
 - Examples:
-  - `ProjectGridRowDto` - main project grid
-  - `ProjectOrganizationDetailGridRowDto` - projects on org detail page
-  - `AgreementGridRowDto` - agreements grid
+  - `ProjectGridRow` - main project grid
+  - `ProjectOrganizationDetailGridRow` - projects on org detail page
+  - `InvoiceGridRow` - invoices grid
 
 ### DTO Structure
 
 ```csharp
-// In {ModelsProject}/DataTransferObjects/{Entity}/{Entity}GridRowDto.cs
+// In {ModelsProject}/DataTransferObjects/{Entity}/{Entity}GridRow.cs
 namespace {ModelsProject}.DataTransferObjects;
 
-public class EntityGridRowDto
+public class EntityGridRow
 {
     // Primary key for row identification
     public int EntityID { get; set; }
@@ -82,10 +82,10 @@ public class EntityGridRowDto
     public string Description { get; set; }
 
     // Nested objects for linked columns
-    public RelatedEntitySimpleDto? RelatedEntity { get; set; }
+    public RelatedEntityLookupItem? RelatedEntity { get; set; }
 
     // Lists for multi-link columns
-    public List<TagSimpleDto> Tags { get; set; } = new();
+    public List<TagLookupItem> Tags { get; set; } = new();
 
     // Formatted/calculated fields
     public decimal? TotalAmount { get; set; }
@@ -102,7 +102,7 @@ For columns that link to other entities:
 
 ```csharp
 // Simple nested object for link columns
-public class OrganizationSimpleDto
+public class OrganizationLookupItem
 {
     public int OrganizationID { get; set; }
     public string OrganizationName { get; set; }
@@ -117,21 +117,21 @@ public class OrganizationSimpleDto
 // In {EFModelsProject}/Entities/{Entity}.DtoProjections.cs
 public static class EntityProjections
 {
-    public static Expression<Func<Entity, EntityGridRowDto>> AsGridRow => x => new EntityGridRowDto
+    public static Expression<Func<Entity, EntityGridRow>> AsGridRow => x => new EntityGridRow
     {
         EntityID = x.EntityID,
         Name = x.Name,
         Description = x.Description,
 
         // Nested object projection
-        RelatedEntity = x.RelatedEntity == null ? null : new RelatedEntitySimpleDto
+        RelatedEntity = x.RelatedEntity == null ? null : new RelatedEntityLookupItem
         {
             RelatedEntityID = x.RelatedEntity.RelatedEntityID,
             RelatedEntityName = x.RelatedEntity.Name
         },
 
         // List projection
-        Tags = x.EntityTags.Select(et => new TagSimpleDto
+        Tags = x.EntityTags.Select(et => new TagLookupItem
         {
             TagID = et.Tag.TagID,
             TagName = et.Tag.TagName
@@ -153,7 +153,7 @@ public static class EntityProjections
 // In {EFModelsProject}/Entities/{PluralEntity}.cs
 public static class Entities
 {
-    public static async Task<List<EntityGridRowDto>> ListAsGridRowAsync({DbContext} dbContext)
+    public static async Task<List<EntityGridRow>> ListAsGridRowAsync({DbContext} dbContext)
     {
         return await dbContext.Entities
             .AsNoTracking()
@@ -162,7 +162,7 @@ public static class Entities
     }
 
     // For filtered grids (e.g., entities for a specific parent)
-    public static async Task<List<EntityGridRowDto>> ListByParentIDAsGridRowAsync(
+    public static async Task<List<EntityGridRow>> ListByParentIDAsGridRowAsync(
         {DbContext} dbContext, int parentID)
     {
         return await dbContext.Entities
@@ -181,7 +181,7 @@ public static class Entities
 ```csharp
 // In {ApiProject}/Controllers/{Entity}Controller.cs
 [HttpGet]
-public async Task<ActionResult<List<EntityGridRowDto>>> List()
+public async Task<ActionResult<List<EntityGridRow>>> List()
 {
     var entities = await Entities.ListAsGridRowAsync(DbContext);
     return Ok(entities);
@@ -189,7 +189,7 @@ public async Task<ActionResult<List<EntityGridRowDto>>> List()
 
 // For child grids on parent detail pages
 [HttpGet("{parentID}/entities")]
-public async Task<ActionResult<List<EntityGridRowDto>>> ListByParent([FromRoute] int parentID)
+public async Task<ActionResult<List<EntityGridRow>>> ListByParent([FromRoute] int parentID)
 {
     var entities = await Entities.ListByParentIDAsGridRowAsync(DbContext, parentID);
     return Ok(entities);
@@ -205,11 +205,11 @@ public async Task<ActionResult<List<EntityGridRowDto>>> ListByParent([FromRoute]
 ```typescript
 import { UtilityFunctionsService } from "src/app/services/utility-functions.service";
 import { ColDef } from "ag-grid-community";
-import { EntityGridRowDto } from "src/app/shared/generated/model/entity-grid-row-dto";
+import { EntityGridRow } from "src/app/shared/generated/model/entity-grid-row";
 
 constructor(private utilityFunctions: UtilityFunctionsService) {}
 
-public columnDefs: ColDef<EntityGridRowDto>[] = [];
+public columnDefs: ColDef<EntityGridRow>[] = [];
 
 ngOnInit(): void {
     this.columnDefs = this.createColumnDefs();
@@ -236,7 +236,7 @@ ngOnInit(): void {
 ### Column Definition Examples
 
 ```typescript
-private createColumnDefs(): ColDef<EntityGridRowDto>[] {
+private createColumnDefs(): ColDef<EntityGridRow>[] {
     return [
         // Basic text column
         this.utilityFunctions.createBasicColumnDef("Name", "Name", {
@@ -313,7 +313,7 @@ private createColumnDefs(): ColDef<EntityGridRowDto>[] {
 }
 ```
 
-### LtinfoColumnDefParams Options
+### ColumnDefParams Options
 
 ```typescript
 {
@@ -354,9 +354,9 @@ this.utilityFunctions.createBasicColumnDef("Project Stage", "ProjectStage.Projec
 }),
 
 // Another lookup example
-this.utilityFunctions.createBasicColumnDef("Agreement Type", "AgreementTypeName", {
-    FieldDefinitionType: "AgreementType",
-    CustomDropdownFilterField: "AgreementTypeName",
+this.utilityFunctions.createBasicColumnDef("Status", "InvoiceStatusDisplayName", {
+    FieldDefinitionType: "InvoiceStatus",
+    CustomDropdownFilterField: "InvoiceStatusDisplayName",
 }),
 ```
 
@@ -364,7 +364,7 @@ this.utilityFunctions.createBasicColumnDef("Agreement Type", "AgreementTypeName"
 | Column Type | Use Dropdown Filter? | Example |
 |-------------|---------------------|---------|
 | Boolean (Yes/No) | Yes | IsActive, IsComplete |
-| Status/Stage | Yes | ProjectStage, AgreementStatus |
+| Status/Stage | Yes | ProjectStage, InvoiceStatus |
 | Type/Category | Yes | OrganizationType, FundSourceType |
 | Linked entity name | Yes | Organization.OrganizationName |
 | Free-form text | No | Description, Notes |
@@ -424,16 +424,17 @@ this.utilityFunctions.createBasicColumnDef("Project Stage", "ProjectStage.Projec
 **Pattern 2: `ToGridHeaderString("Override")` - WITH override parameter**
 ```csharp
 // Legacy overrides the field definition label
-Add(Models.FieldDefinition.AgreementType.ToGridHeaderString("Type"), ...)
-Add(Models.FieldDefinition.AgreementStartDate.ToGridHeaderString("Start Date"), ...)
+Add(Models.FieldDefinition.Organization.ToGridHeaderString("Parent Organization"), ...)
+Add(Models.FieldDefinition.ClassificationDescription.ToGridHeaderString("Description"), ...)
 ```
 → In Angular: Use `FieldDefinitionType` WITH `FieldDefinitionLabelOverride` to match the override.
 
 ```typescript
 // Angular - override the field definition label
-this.utilityFunctions.createBasicColumnDef("Type", "AgreementTypeAbbrev", {
-    FieldDefinitionType: "AgreementType",
-    FieldDefinitionLabelOverride: "Type",  // Matches legacy override
+this.utilityFunctions.createLinkColumnDef("Organization", "Organization.OrganizationName", "Organization.OrganizationID", {
+    InRouterLink: "/organizations/",
+    FieldDefinitionType: "Organization",
+    FieldDefinitionLabelOverride: "Parent Organization",  // Matches legacy override
 }),
 ```
 
@@ -585,12 +586,12 @@ Before considering migration complete, verify:
 ### Multiple Grids on One Page
 
 ```typescript
-public projectColumnDefs: ColDef<ProjectGridRowDto>[] = [];
-public agreementColumnDefs: ColDef<AgreementGridRowDto>[] = [];
+public projectColumnDefs: ColDef<ProjectGridRow>[] = [];
+public invoiceColumnDefs: ColDef<InvoiceGridRow>[] = [];
 
 ngOnInit(): void {
     this.projectColumnDefs = this.createProjectColumnDefs();
-    this.agreementColumnDefs = this.createAgreementColumnDefs();
+    this.invoiceColumnDefs = this.createInvoiceColumnDefs();
 }
 ```
 
@@ -632,11 +633,11 @@ private createColumnDefs(): ColDef[] {
     ];
 }
 
-openEditModal(entity: EntityGridRowDto): void {
+openEditModal(entity: EntityGridRow): void {
     // Open modal logic
 }
 
-confirmDelete(entity: EntityGridRowDto): void {
+confirmDelete(entity: EntityGridRow): void {
     // Delete confirmation logic
 }
 ```

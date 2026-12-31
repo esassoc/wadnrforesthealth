@@ -347,9 +347,11 @@ isSectionExpanded(section: YourSectionType): boolean {
 
 ## Reference Implementations
 
-- **Flat sections**: `LtInfo.Web/src/app/areas/threshold/about.component.ts` (before CMS conversion)
-- **Hierarchical sections**: `LtInfo.Web/src/app/areas/threshold/threshold-evaluation-period-detail/`
-- **With ScrollSpyStickyDirective**: `LtInfo.Web/src/app/areas/climate/outcome-detail/`
+`WADNR.Web/src/app/pages/projects/project-detail/project-detail.component.ts` is the only page with a scrollspy TOC. It shows all three variants:
+
+- **Flat sections**: the `sectionsTree` entries without `children`, such as `card-activities`
+- **Hierarchical sections**: the `sectionsTree` entries with `children`, tracked by `activeParentId` and `activeChildId` in `updateActiveSection()`
+- **With ScrollSpyStickyDirective**: the `<aside>` in `project-detail.component.html`. Pass the content selector as `appScrollSpySticky=".content-area"`, as shown above; that page passes it as `contentSelector`, which the directive does not read.
 
 ## Checklist
 

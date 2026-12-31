@@ -14,67 +14,69 @@
 
 ## MSTest API Tests
 
-Create tests in `WADNR.API.Tests` project.
+Create tests in `WADNR.API.Tests` project. Running any of them needs `environment.json` (copy `environment.json.template`) and a reachable database, because `AssemblySteps` connects before the first test.
+
+Pick the database by what the test covers:
+- **Controller endpoints**: HTTP tests against the real database, in `Integration/{Entity}ControllerHttpTests.cs`. Follow an existing one, and restore any data the test changes.
+- **Helper logic that needs no SQL or spatial behavior**: the in-memory provider. It cannot run raw SQL or stored procedures, and it evaluates geometry differently from SQL Server.
+
+The template below is for controller endpoints. For the in-memory setup, see `ProjectPeopleSaveAllTests.cs`.
 
 ### Controller Test Template
 
 ```csharp
 [TestClass]
-public class EntityControllerTests
+[DoNotParallelize]
+public class EntityControllerHttpTests
 {
-    private WADNRDbContext _dbContext;
-    private EntityController _controller;
+    private int _testEntityID;
 
     [TestInitialize]
-    public void Setup()
+    public async Task TestInitialize()
     {
-        var options = new DbContextOptionsBuilder<WADNRDbContext>()
-            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
-            .Options;
-        _dbContext = new WADNRDbContext(options);
-        _controller = new EntityController(_dbContext, Mock.Of<ILogger<EntityController>>());
+        AssemblySteps.DbContext.ChangeTracker.Clear();
+        AssemblySteps.SetCurrentUser(AssemblySteps.TestAdminPersonID);
+
+        // Create the test record with a helper in WADNR.API.Tests/Helpers/
+        var entity = await EntityHelper.CreateEntityAsync(AssemblySteps.DbContext);
+        _testEntityID = entity.EntityID;
+    }
+
+    [TestCleanup]
+    public async Task TestCleanup()
+    {
+        await EntityHelper.DeleteEntityAsync(AssemblySteps.DbContext, _testEntityID);
     }
 
     [TestMethod]
     public async Task List_ReturnsAllEntities()
     {
-        // Arrange
-        _dbContext.Entities.Add(new Entity { Name = "Test" });
-        await _dbContext.SaveChangesAsync();
+        var route = RouteHelper.GetRouteFor<EntityController>(c => c.List());
+        var result = await AssemblySteps.AdminHttpClient.GetAsync(route);
 
-        // Act
-        var result = await _controller.List();
-
-        // Assert
-        Assert.IsInstanceOfType(result.Result, typeof(OkObjectResult));
-        var okResult = (OkObjectResult)result.Result;
-        var entities = (List<EntityGridRowDto>)okResult.Value;
-        Assert.AreEqual(1, entities.Count);
+        Assert.IsTrue(result.IsSuccessStatusCode, $"Route: {route}\n{await result.Content.ReadAsStringAsync()}");
+        var entities = await result.DeserializeContentAsync<List<EntityGridRow>>();
+        Assert.IsTrue(entities.Any(x => x.EntityID == _testEntityID));
     }
 
     [TestMethod]
     public async Task GetByID_ReturnsEntity_WhenExists()
     {
-        // Arrange
-        var entity = new Entity { EntityID = 1, Name = "Test" };
-        _dbContext.Entities.Add(entity);
-        await _dbContext.SaveChangesAsync();
+        var route = RouteHelper.GetRouteFor<EntityController>(c => c.GetByID(_testEntityID));
+        var result = await AssemblySteps.AdminHttpClient.GetAsync(route);
 
-        // Act
-        var result = await _controller.GetByID(1);
-
-        // Assert
-        Assert.IsInstanceOfType(result.Result, typeof(OkObjectResult));
+        Assert.IsTrue(result.IsSuccessStatusCode, $"Route: {route}\n{await result.Content.ReadAsStringAsync()}");
+        var entity = await result.DeserializeContentAsync<EntityDetail>();
+        Assert.AreEqual(_testEntityID, entity.EntityID);
     }
 
     [TestMethod]
     public async Task GetByID_ReturnsNotFound_WhenNotExists()
     {
-        // Act
-        var result = await _controller.GetByID(999);
+        var route = RouteHelper.GetRouteFor<EntityController>(c => c.GetByID(-1));
+        var result = await AssemblySteps.AdminHttpClient.GetAsync(route);
 
-        // Assert
-        Assert.IsInstanceOfType(result.Result, typeof(NotFoundResult));
+        Assert.AreEqual(HttpStatusCode.NotFound, result.StatusCode);
     }
 }
 ```
@@ -92,92 +94,51 @@ Examples:
 
 ---
 
-## Jasmine Angular Tests
+## Vitest Angular Tests
 
-Component tests in `*.spec.ts` files alongside components.
+`npm test` runs Vitest through Angular's `unit-test` builder. It only picks up specs matching `test.options.include` in `WADNR.Web/angular.json`, currently `src/app/shared/pipes/` and `src/app/shared/helpers/`. For a spec anywhere else, extend that list, or the spec never runs. Page behavior is covered by the Playwright specs in `WADNR.Web/e2e-tests/`.
 
-### Component Test Template
+### Spec Template
+
+Import the test functions from `vitest`. See `src/app/shared/pipes/trust-html.pipe.spec.ts` for a full example.
 
 ```typescript
-describe('EntityDetailComponent', () => {
-  let component: EntityDetailComponent;
-  let fixture: ComponentFixture<EntityDetailComponent>;
-  let entityServiceSpy: jasmine.SpyObj<EntityService>;
+import { TestBed } from "@angular/core/testing";
+import { DomSanitizer } from "@angular/platform-browser";
+import { beforeEach, describe, expect, it } from "vitest";
+import { TrustHtmlPipe } from "./trust-html.pipe";
 
-  beforeEach(async () => {
-    entityServiceSpy = jasmine.createSpyObj('EntityService', ['getByID']);
+describe("TrustHtmlPipe", () => {
+    let pipe: TrustHtmlPipe;
 
-    await TestBed.configureTestingModule({
-      imports: [EntityDetailComponent],
-      providers: [
-        { provide: EntityService, useValue: entityServiceSpy }
-      ]
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(EntityDetailComponent);
-    component = fixture.componentInstance;
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('should load entity when entityID is set', fakeAsync(() => {
-    const mockEntity = { entityID: 1, name: 'Test Entity' };
-    entityServiceSpy.getByID.and.returnValue(of(mockEntity));
-
-    component.entityID = '1';
-    tick();
-
-    component.entity$.subscribe(entity => {
-      expect(entity).toEqual(mockEntity);
+    beforeEach(() => {
+        pipe = new TrustHtmlPipe(TestBed.inject(DomSanitizer));
     });
 
-    expect(entityServiceSpy.getByID).toHaveBeenCalledWith(1);
-  }));
-
-  it('should display entity name in template', fakeAsync(() => {
-    const mockEntity = { entityID: 1, name: 'Test Entity' };
-    entityServiceSpy.getByID.and.returnValue(of(mockEntity));
-
-    component.entityID = '1';
-    fixture.detectChanges();
-    tick();
-    fixture.detectChanges();
-
-    const compiled = fixture.nativeElement;
-    expect(compiled.querySelector('.card-title').textContent).toContain('Test Entity');
-  }));
+    it("returns a value for null input", () => {
+        expect(pipe.transform(null)).toBeTruthy();
+    });
 });
-```
-
-### Testing Async Observables
-
-Use `fakeAsync` and `tick()` for testing observables:
-
-```typescript
-it('should handle async data', fakeAsync(() => {
-  serviceSpy.getData.and.returnValue(of(mockData));
-
-  component.loadData();
-  tick();  // Advance virtual time
-
-  expect(component.data).toEqual(mockData);
-}));
 ```
 
 ### Service Mocking Pattern
 
-```typescript
-// Create spy with methods
-const serviceSpy = jasmine.createSpyObj('ServiceName', ['method1', 'method2']);
+Use `vi.fn()`; there is no `jasmine` global.
 
-// Configure return values
-serviceSpy.method1.and.returnValue(of(mockData));
-serviceSpy.method2.and.returnValue(throwError(() => new Error('Test error')));
+```typescript
+import { of, throwError } from "rxjs";
+import { vi } from "vitest";
+
+const entityService = {
+    getEntity: vi.fn().mockReturnValue(of(mockEntity)),
+    deleteEntity: vi.fn().mockReturnValue(throwError(() => new Error("Test error"))),
+};
 
 // Provide in TestBed
-providers: [{ provide: ServiceName, useValue: serviceSpy }]
+providers: [{ provide: EntityService, useValue: entityService }]
+
+// Assert
+expect(entityService.getEntity).toHaveBeenCalledWith(1);
 ```
 
 ---
@@ -192,6 +153,6 @@ dotnet test WADNR.API.Tests
 ### Angular Tests
 ```powershell
 cd WADNR.Web
-npm test           # Run tests once
-npm run test:watch # Run tests in watch mode
+npm run test:ci    # Run tests once
+npm test           # Run tests in watch mode
 ```

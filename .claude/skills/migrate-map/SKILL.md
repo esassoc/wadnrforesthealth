@@ -91,17 +91,15 @@ public static async Task<FeatureCollection> GetBoundaryAsFeatureCollectionAsync(
 Add boolean flags to the detail DTO to indicate if map data exists:
 
 ```csharp
-// In {Entity}DetailDto.cs
+// In {Entity}Detail.cs
 public bool HasBoundary { get; set; }
 public bool HasLocations { get; set; }
-public BoundingBoxDto? BoundingBox { get; set; }
+public BoundingBox? BoundingBox { get; set; }
 
 // In {Entity}Projections.cs (AsDetail)
 HasBoundary = x.EntityBoundary != null,
 HasLocations = x.EntityLocations.Any(),
-BoundingBox = x.EntityBoundary != null
-    ? BoundingBoxDto.FromGeometry(x.EntityBoundary)
-    : null,
+BoundingBox = null, // Set in the static helper after the query, from the geometry's envelope (see Project.StaticHelpers.cs)
 ```
 
 ---

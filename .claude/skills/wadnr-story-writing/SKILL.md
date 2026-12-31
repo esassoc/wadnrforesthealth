@@ -53,7 +53,7 @@ A card has three readers: the dev needs what's changing, where and the outcome; 
 - Group items under `####` headings **by where they're tested**. The heading is the location, and the heading text itself is the link to the page on QA (not a separate "(QA)" link): `#### Projects › Map › project popup`. A page not on QA, or an API-only endpoint, keeps a plain heading. Every item under a heading is tested there, so items need no navigation of their own.
 - Prefer a list-page link to a record link: data refreshes renumber records. Link a specific record only when that record *is* the test data.
 - Every item starts with `[_]`, no numbering. A check that confirms existing behaviour the card must not break starts `[_] Regression: `. An edge case of the new behaviour is not a regression check.
-- **Migration cards** (MVC → Angular page moves) label every item `New:`, `Changed:` or `Regression:` and open the AC with an info panel defining them: **New** = the Forest Health Tracker doesn't do it today; **Changed** = existing behaviour that will work differently; **Regression** = existing behaviour, same rules, new look. Classify against the legacy code in `Source/ProjectFirma.Web`, not against a prototype or the old card text. Something the new page omits is a question for the user (default: keep it), never a silent removal.
+- **Migration cards** (MVC → Angular page moves) label every item `New:`, `Changed:` or `Regression:` and open the AC with an info panel defining them: **New** = the Forest Health Tracker doesn't do it today; **Changed** = existing behaviour that will work differently; **Regression** = existing behaviour, same rules, new look. Classify against the legacy code (`Source/ProjectFirma.Web`, now only in git history; see CLAUDE.md), not against a prototype or the old card text. Something the new page omits is a question for the user (default: keep it), never a silent removal.
 - Open each item with the expected result, aiming for under 20 words. No bold lead-ins on items; explanation belongs in Investigation details.
 - Name only what the tester sees, never a back-end source (which DTO, view or column supplies the value).
 - Add an expand titled **"Test setup"** after an item only when the tester needs something they couldn't guess: data to prepare (e.g. one project with a completion date and one without), an admin page to configure first, a direct URL for an API-rendered endpoint, a quirk (carousel auto-rotation). Use bold **Setup:** / **Note:** / **Compare against:** lead-ins. No expand when the heading says it all.
@@ -90,7 +90,7 @@ A card has three readers: the dev needs what's changing, where and the outcome; 
 | A map popup | two implementations: the Angular `project-detail-popup` custom element and the server-built HTML in `ProjectController.GetAsMapPopupHtml` |
 | A PDF / print | the fact sheet's "Print to PDF" renders the Angular page, so page changes carry over; test both |
 | A lookup value or status | `WADNR.Database/Scripts/LookupTables/` |
-| Current production behaviour on a migrated page | the legacy controller and views in `Source/ProjectFirma.Web` (scope Grep to that path) |
+| Current production behaviour on a migrated page | the legacy controller and views, removed from the working tree: search with `git grep <text> 6eab64853^ -- Source/ProjectFirma.Web`, read with `git show 6eab64853^:<path>` |
 
 **Follow existing patterns instead of inventing behaviour.** When the card describes something another page already does, find that page and mirror it.
 

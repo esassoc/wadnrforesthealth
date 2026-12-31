@@ -61,8 +61,8 @@ After making database changes, run this pipeline:
 
 | Category | Purpose | Examples |
 |----------|---------|----------|
-| Domain | Core business entities | `Project`, `Agreement`, `FocusArea` |
-| Lookup | Enum-like reference tables with fixed IDs | `ProjectStage`, `Role`, `AgreementStatus` |
+| Domain | Core business entities | `Project`, `FundSource`, `Organization` |
+| Lookup | Enum-like reference tables with fixed IDs | `ProjectStage`, `Role`, `InvoiceStatus` |
 | Join | Many-to-many relationships | `ProjectCounty`, `ProjectOrganization` |
 | Staging | Temporary import/processing data | `ProjectCodeImportStaging` |
 
@@ -72,13 +72,13 @@ After making database changes, run this pipeline:
 
 | Convention | Pattern | Examples |
 |------------|---------|----------|
-| Primary key | `{TableName}ID` | `ProjectID`, `AgreementID` |
+| Primary key | `{TableName}ID` | `ProjectID`, `FundSourceID` |
 | Foreign key | Match referenced table's PK name | `ProjectID`, `PersonID` |
 | Boolean | `Is{Adjective}` | `IsActive`, `IsComplete`, `IsApproved` |
 | Audit (create) | `CreateDate`, `CreatePersonID` | — |
 | Audit (update) | `UpdateDate`, `UpdatePersonID` | — |
 | Money | `decimal(18,2)` or `money` | `TotalCost`, `FederalFunding` |
-| Spatial | `geometry` (NTS type) | `ProjectLocationGeometry`, `FocusAreaBoundary` |
+| Spatial | `geometry` (NTS type) | `ProjectLocationGeometry`, `OrganizationBoundary` |
 | Soft delete | `IsActive` flag | — |
 
 ---

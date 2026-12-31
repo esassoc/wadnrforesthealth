@@ -105,14 +105,13 @@ Report which jobs are migrated, pending, or new:
 
 | Job | Schedule | Legacy | New | Status |
 |-----|----------|--------|-----|--------|
-| Expenditure Import | Every 15 min | `{LegacyPath}/ScheduledJobs/` | — | **Not migrated** |
-| Vendor Import | Every 15 min | `{LegacyPath}/ScheduledJobs/` | — | **Not migrated** |
-| Project Code Import | Every 15 min | `{LegacyPath}/ScheduledJobs/` | — | **Not migrated** |
-| Program Index Import | Every 15 min | `{LegacyPath}/ScheduledJobs/` | — | **Not migrated** |
-| LOA Data Import | Daily | `{LegacyPath}/ScheduledJobs/` | — | **Not migrated** |
-| USFS Data Import | Daily (2 jobs) | `{LegacyPath}/ScheduledJobs/` | — | **Not migrated** |
-| Program Notifications | Daily | `{LegacyPath}/ScheduledJobs/` | — | **Not migrated** |
-| Blob File Transfer | N/A | — | `{ApiProject}/Hangfire/` | **New** |
+| Expenditure Import | Every 15 min | `{LegacyPath}/ScheduledJobs/` | `{ApiProject}/Hangfire/FundSourceExpenditureImportJob.cs` | Migrated |
+| Vendor Import | Every 15 min | `{LegacyPath}/ScheduledJobs/` | `{ApiProject}/Hangfire/VendorImportJob.cs` | Migrated |
+| Project Code Import | Every 15 min | `{LegacyPath}/ScheduledJobs/` | `{ApiProject}/Hangfire/ProjectCodeImportJob.cs` | Migrated |
+| Program Index Import | Every 15 min | `{LegacyPath}/ScheduledJobs/` | `{ApiProject}/Hangfire/ProgramIndexImportJob.cs` | Migrated |
+| LOA Data Import | Daily | `{LegacyPath}/ScheduledJobs/` | `{ApiProject}/Hangfire/LoaDataImportJob.cs` | Migrated |
+| USFS Data Import | Daily (2 jobs) | `{LegacyPath}/ScheduledJobs/` | `{ApiProject}/Hangfire/UsfsDataImportJob.cs`, `UsfsNepaBoundaryDataImportJob.cs` | Migrated |
+| Program Notifications | Daily | `{LegacyPath}/ScheduledJobs/` | `{ApiProject}/Hangfire/ProgramNotificationJob.cs` | Migrated |
 
 Verify the above by scanning the actual source directories. Report any additional jobs found that are not in this list.
 
@@ -124,7 +123,7 @@ Report the migration status of cross-cutting infrastructure concerns:
 |-----------|----------------------|-------------------|--------|
 | Email Service | SitkaSmtpClient | SendGrid (`WADNR.Common`) | Migrated |
 | Project Notifications | Custom notification system | ProjectNotificationService | Migrated |
-| Program Notifications | Scheduled job | Not yet implemented | **Not migrated** |
+| Program Notifications | Scheduled job | `ProgramNotificationJob` (Hangfire) | Migrated |
 | Report Generation | SharpDocx templates | SharpDocx (`{ApiProject}`) | Migrated |
 | PDF/Screenshot | N/A | SitkaCaptureService | New |
 | Authentication | Keystone OIDC | Auth0 JWT | Migrated |
@@ -145,7 +144,7 @@ Output a markdown report covering all three audit areas.
 ### 8. Priority Assessment
 
 For unmigrated entities, suggest priority based on:
-- **High**: Core business entities (Project, Agreement, Organization)
+- **High**: Core business entities (Project, FundSource, Organization)
 - **Medium**: Supporting entities with moderate complexity
 - **Low**: Simple lookup/reference entities
 

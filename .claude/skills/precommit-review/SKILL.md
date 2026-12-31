@@ -2,11 +2,11 @@
 
 When the user invokes `/precommit-review`:
 
-Review all uncommitted changes like a thorough PR reviewer before committing. Optionally pass `--card JIRA-123` to cross-reference a Jira ticket.
+Review all uncommitted changes like a thorough PR reviewer before committing. For a review of the whole card, including commits already made, use `/review`. Optionally pass `--card WADNR-123` to cross-reference a Jira ticket.
 
 ## Arguments
 
-- `--card JIRA-123` (optional) — Fetch the Jira ticket and verify changes align with acceptance criteria
+- `--card WADNR-123` (optional) — Fetch the Jira ticket and verify changes align with acceptance criteria
 
 ---
 
@@ -21,8 +21,8 @@ If there are untracked files, read them to include in the review.
 ## Step 2: (Optional) Fetch Jira Context
 
 If `--card` was provided:
-1. Call `mcp__atlassian__getAccessibleAtlassianResources` to get the cloud ID
-2. Call `mcp__atlassian__getJiraIssue` with the card key to fetch the ticket details
+1. Call the Atlassian connector's `getAccessibleAtlassianResources` tool to get the cloud ID
+2. Call its `getJiraIssue` tool with the card key. Request the Acceptance Criteria field (`customfield_10034`) as well as the description; rework feedback is written there
 3. Note the acceptance criteria, description, and scope for cross-referencing
 
 ---
@@ -45,7 +45,7 @@ If the changes are part of a migration from legacy MVC to Angular, this is the *
 - [ ] Authorization attributes on API endpoints match the legacy `*Feature` attributes
 - [ ] Sort order of sections, columns, and fields matches legacy
 
-To verify: read the legacy controller + views referenced by the migration, then compare against the new Angular output element by element.
+To verify: read the legacy controller + views referenced by the migration (removed from the working tree; use `git show 6eab64853^:Source/ProjectFirma.Web/<path>`), then compare against the new Angular output element by element.
 
 ### Code Quality
 - [ ] No TODO/FIXME/HACK comments introduced without a tracking ticket
@@ -79,13 +79,14 @@ To verify: read the legacy controller + views referenced by the migration, then 
 - [ ] Generated files in `shared/generated/` are not manually edited
 
 ### Database
-- [ ] Migration scripts follow the `DatabaseMigration` idempotent pattern
+- [ ] Schema changes edit the table definition in `WADNR.Database/dbo/Tables/`; they need no release script
+- [ ] Data scripts follow the `DatabaseMigration` idempotent pattern
 - [ ] No destructive changes without rollback consideration
 - [ ] Foreign keys and indexes are appropriate
 
 ### Project Patterns
 - [ ] Review CLAUDE.md for project-specific patterns to check against
-- [ ] Changes are consistent with patterns in `.claude/docs/api-patterns.md` and `.claude/docs/angular-patterns.md`
+- [ ] Changes are consistent with the `.claude/rules/` files for the layers touched
 - [ ] File placement follows the project's directory conventions
 
 ### Tests
@@ -101,11 +102,11 @@ Run the following to verify the changes compile:
 
 ```powershell
 # Backend build
-dotnet build LtInfo.sln
+dotnet build WADNR.sln
 
 # Frontend build
 cd {FrontendProject}
-npx ng build --configuration development
+npm run build
 ```
 
 Report any build errors as **Blockers**.

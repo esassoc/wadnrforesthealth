@@ -479,7 +479,7 @@ export class Update{StepName}StepComponent extends UpdateWorkflowStepBase implem
     readonly stepKey = "{StepKey}";  // PascalCase key matching backend
 
     // Step-specific observables
-    vm$: Observable<{ isLoading: boolean; data: {StepDto} | null; }>;
+    vm$: Observable<{ isLoading: boolean; data: ProjectUpdate{StepName}Step | null; }>;
 
     form: FormGroup;
 
@@ -618,7 +618,7 @@ When data is imported from an external system (e.g., GIS), fields should be disa
 
 **TypeScript** — in `populateForm()`:
 ```typescript
-private populateForm(data: StepDto): void {
+private populateForm(data: ProjectUpdate{StepName}Step): void {
     this.form.patchValue({ /* ... */ });
 
     // Disable GIS-imported fields

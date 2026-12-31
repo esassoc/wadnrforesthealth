@@ -64,12 +64,12 @@ Create a field inventory:
 ### DTO with Validation Attributes
 
 ```csharp
-// In {ModelsProject}/DataTransferObjects/{Entity}/{Entity}UpsertRequestDto.cs
+// In {ModelsProject}/DataTransferObjects/{Entity}/{Entity}UpsertRequest.cs
 using System.ComponentModel.DataAnnotations;
 
 namespace {ModelsProject}.DataTransferObjects;
 
-public class EntityUpsertRequestDto
+public class EntityUpsertRequest
 {
     [Required(ErrorMessage = "Name is required")]
     [StringLength(200, ErrorMessage = "Name cannot exceed 200 characters")]
@@ -105,7 +105,7 @@ public class EntityUpsertRequestDto
 
 [HttpPost]
 [LoggedInUnclassifiedFeature]
-public async Task<ActionResult<EntityDetailDto>> Create([FromBody] EntityUpsertRequestDto dto)
+public async Task<ActionResult<EntityDetail>> Create([FromBody] EntityUpsertRequest dto)
 {
     var entity = await Entities.CreateAsync(DbContext, dto);
     var detail = await Entities.GetByIDAsDetailAsync(DbContext, entity.EntityID);
@@ -114,9 +114,9 @@ public async Task<ActionResult<EntityDetailDto>> Create([FromBody] EntityUpsertR
 
 [HttpPut("{entityID}")]
 [LoggedInUnclassifiedFeature]
-public async Task<ActionResult<EntityDetailDto>> Update(
+public async Task<ActionResult<EntityDetail>> Update(
     [FromRoute] int entityID,
-    [FromBody] EntityUpsertRequestDto dto)
+    [FromBody] EntityUpsertRequest dto)
 {
     var entity = await DbContext.Entities.FindAsync(entityID);
     if (entity == null)
@@ -155,7 +155,7 @@ public async Task<IActionResult> Delete([FromRoute] int entityID)
 ```csharp
 // In {EFModelsProject}/Entities/{PluralEntity}.cs
 
-public static async Task<Entity> CreateAsync({DbContext} dbContext, EntityUpsertRequestDto dto)
+public static async Task<Entity> CreateAsync({DbContext} dbContext, EntityUpsertRequest dto)
 {
     var entity = new Entity
     {
@@ -189,7 +189,7 @@ public static async Task<Entity> CreateAsync({DbContext} dbContext, EntityUpsert
     return entity;
 }
 
-public static async Task UpdateAsync({DbContext} dbContext, Entity entity, EntityUpsertRequestDto dto)
+public static async Task UpdateAsync({DbContext} dbContext, Entity entity, EntityUpsertRequest dto)
 {
     entity.EntityName = dto.EntityName;
     entity.Description = dto.Description;
@@ -241,7 +241,7 @@ The OpenAPI code generator produces reactive form helpers for every UpsertReques
 | Type safety | Manual, can drift | Automatic, tied to DTO |
 | Boilerplate | High | Low |
 | Maintenance | Update in 2 places | Update in 1 place (C# DTO) |
-| Mapping | Manual field-by-field | Constructor: `new Dto(form.value)` |
+| Mapping | Manual field-by-field | Constructor: `new EntityUpsertRequest(form.value)` |
 | Refactoring | Error-prone | Safe |
 
 ### TypeScript Component
@@ -546,7 +546,7 @@ openCreateModal(): void {
 }
 
 // For editing existing entity
-openEditModal(entity: EntityDetailDto): void {
+openEditModal(entity: EntityDetail): void {
     this.categoryService.listCategories().subscribe(categories => {
         const dialogRef = this.dialogService.open(EntityModalComponent, {
             data: {
@@ -586,7 +586,7 @@ import { ConfirmService } from "src/app/shared/services/confirm/confirm.service"
 
 constructor(private confirmService: ConfirmService) {}
 
-async confirmDelete(entity: EntityDetailDto): Promise<void> {
+async confirmDelete(entity: EntityDetail): Promise<void> {
     const confirmed = await this.confirmService.confirm({
         title: "Delete Entity",
         message: `Are you sure you want to delete "${entity.EntityName}"? This action cannot be undone.`,
@@ -745,7 +745,7 @@ private uniqueNameValidator(): ValidatorFn {
 
 ### Backend
 
-- [ ] Created `{Entity}UpsertRequestDto` with validation attributes
+- [ ] Created `{Entity}UpsertRequest` with validation attributes
 - [ ] Added `Create` endpoint to controller
 - [ ] Added `Update` endpoint to controller
 - [ ] Added `Delete` endpoint to controller

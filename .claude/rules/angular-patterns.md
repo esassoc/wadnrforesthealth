@@ -74,27 +74,32 @@ When adding a route to `app.routes.ts`, check the corresponding API controller's
 
 | API Controller Attribute | Route Guard |
 |--------------------------|-------------|
-| `[AllowAnonymous]` | None (public) |
-| `[Authorize]`, `[NormalUserFeature]`, `[VendorViewFeature]`, `[PageContentManageFeature]`, `[AdminFeature]`, or any other auth attribute | `canActivate: [authGuard]` |
+| `[AllowAnonymous]`, `[ProjectViewFeature]`, `[ProgramViewFeature]` | None (public; the API filters what each caller sees) |
+| `[AdminFeature]` | `canActivate: [adminGuard]` |
+| Admin, EsaAdmin and ProjectSteward only, e.g. `[VendorViewFeature]`, `[InvoiceManageFeature]` | `canActivate: [elevatedAccessGuard]` |
+| `[PageContentManageFeature]` | `canActivate: [pageContentManageGuard]` |
+| `[UserManageFeature]` | `canActivate: [userManageGuard]` |
+| `[PersonViewFeature]` | `canActivate: [personDetailGuard]` |
 | Project create/edit workflows | `canActivate: [projectEditGuard]` |
+| `[NormalUserFeature]` or another attribute open to any assigned user | `canActivate: [authGuard]` |
 
-Guards are in `WADNR.Web/src/app/shared/guards/`.
+Guards are in `WADNR.Web/src/app/shared/guards/`. Compare the roles in the guard with the roles in the attribute class. If no guard matches, write one instead of using the nearest: for example, `authGuard` blocks the Unassigned users that `[LoggedInFeature]` admits, and no guard covers the supplemental roles in `[FundSourceManageFeature]`, `[TreatmentManageFeature]` or `[ProgramEditMappingsFeature]`.
 
 ```typescript
-// CORRECT: API controller has [NormalUserFeature] — route is guarded
+// CORRECT: API controller has [VendorViewFeature] — route has the matching guard
 {
-    path: "focus-areas",
-    title: "Focus Areas",
-    canActivate: [authGuard],
-    loadComponent: () => import("./pages/focus-areas/focus-areas.component").then((m) => m.FocusAreasComponent),
+    path: "vendors",
+    title: "Vendors",
+    canActivate: [elevatedAccessGuard],
+    loadComponent: () => import("./pages/vendors/vendors.component").then((m) => m.VendorsComponent),
 },
 
-// WRONG: API controller has [NormalUserFeature] but route has no guard
+// WRONG: API controller has [VendorViewFeature] but route has no guard
 // Unauthenticated users will see a broken page with 401/403 errors
 {
-    path: "focus-areas",
-    title: "Focus Areas",
-    loadComponent: () => import("./pages/focus-areas/focus-areas.component").then((m) => m.FocusAreasComponent),
+    path: "vendors",
+    title: "Vendors",
+    loadComponent: () => import("./pages/vendors/vendors.component").then((m) => m.VendorsComponent),
 },
 ```
 

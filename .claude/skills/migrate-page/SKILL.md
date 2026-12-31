@@ -56,10 +56,10 @@ Document which skills you'll need for this migration.
 Before writing code, plan the artifacts needed:
 
 **DTOs to create:**
-- `{Entity}GridRowDto` - Fields needed for list/index view
-- `{Entity}DetailDto` - Fields for detail view including related data
-- `{Entity}UpsertRequestDto` - Fields for create/edit forms
-- `{Entity}LookupItemDto` - If used in dropdowns elsewhere
+- `{Entity}GridRow` - Fields needed for list/index view
+- `{Entity}Detail` - Fields for detail view including related data
+- `{Entity}UpsertRequest` - Fields for create/edit forms
+- `{Entity}LookupItem` - If used in dropdowns elsewhere
 
 **Identify:**
 - Which related entities need to be included in projections
@@ -72,9 +72,9 @@ Create the following files in order:
 
 ### 3.1 DTOs
 Location: `{ModelsProject}/DataTransferObjects/{Entity}/`
-- `{Entity}GridRowDto.cs`
-- `{Entity}DetailDto.cs`
-- `{Entity}UpsertRequestDto.cs`
+- `{Entity}GridRow.cs`
+- `{Entity}Detail.cs`
+- `{Entity}UpsertRequest.cs`
 
 ### 3.2 Projections
 Location: `{EFModelsProject}/Entities/{Entity}.DtoProjections.cs`
@@ -101,13 +101,13 @@ Apply authorization attributes to controller endpoints based on legacy `*Feature
 **Step 1: Identify legacy features**
 Search for `Feature]` in the legacy controller to find which features protect each action:
 ```bash
-grep -E "Feature\]" {LegacyPath}/Controllers/{Entity}Controller.cs
+git show "6eab64853^:{LegacyPath}/Controllers/{Entity}Controller.cs" | grep -E "Feature\]"
 ```
 
 **Step 2: Check legacy feature definitions**
 Read the feature class to see which roles are allowed:
 ```bash
-cat {LegacyPath}/Security/{FeatureName}.cs
+git show "6eab64853^:{LegacyPath}/Security/{FeatureName}.cs"
 ```
 
 **Step 3: Map to new authorization attributes**
@@ -117,10 +117,10 @@ cat {LegacyPath}/Security/{FeatureName}.cs
 | `AnonymousUnclassifiedFeature` or inherits from it | `[AllowAnonymous]` | No auth required |
 | Admin + EsaAdmin only | `[AdminFeature]` | Admin, EsaAdmin |
 | Normal + ProjectSteward + Admin + EsaAdmin + CanEditProgram | `[ProjectEditFeature]` | Project editors |
-| Admin + EsaAdmin + CanManageFundSourcesAndAgreements | `[AgreementManageFeature]` or `[FundSourceManageFeature]` | Fund/Agreement managers |
+| Admin + EsaAdmin + CanManageFundSourcesAndAgreements (now `CanManageFundSources`) | `[FundSourceManageFeature]` | Fund source managers |
 | Admin + EsaAdmin + CanAddEditUsersContactsOrganizations | `[UserManageFeature]` | User managers |
 | Admin + EsaAdmin + CanManagePageContent | `[PageContentManageFeature]` | Content managers |
-| Admin + EsaAdmin + CanEditProgram | `[ProgramManageFeature]` | Program managers |
+| Admin + EsaAdmin + CanEditProgram | `[ProgramEditMappingsFeature]` | Program editors |
 | Any authenticated user | `[LoggedInFeature]` | All logged-in users |
 | Normal + ProjectSteward + Admin + EsaAdmin | `[NormalUserFeature]` | Standard users |
 
@@ -134,11 +134,11 @@ cat {LegacyPath}/Security/{FeatureName}.cs
 **Example:**
 ```csharp
 [HttpGet]
-[AllowAnonymous]  // Legacy: AgreementsViewFeature (extends AnonymousUnclassifiedFeature)
+[AllowAnonymous]  // Legacy: a feature that extends AnonymousUnclassifiedFeature
 public async Task<ActionResult<List<EntityGridRow>>> List() { ... }
 
 [HttpPost]
-[AgreementManageFeature]  // Legacy: AgreementCreateFeature (Admin, EsaAdmin, CanManageFundSourcesAndAgreements)
+[FundSourceManageFeature]  // Legacy: FundSourceCreateFeature (Admin, EsaAdmin, CanManageFundSourcesAndAgreements)
 public async Task<ActionResult<EntityDetail>> Create([FromBody] EntityUpsertRequest dto) { ... }
 ```
 
@@ -230,24 +230,19 @@ Add route to `{FrontendProject}/src/app/app.routes.ts`:
 ## 6. Write Tests
 
 ### 6.1 API Tests (MSTest)
-Location: `{ApiProject}.Tests/Controllers/{Entity}ControllerTests.cs`
+Location: `{ApiProject}.Tests/Integration/{Entity}ControllerHttpTests.cs`
 - Test all controller actions
-- Use in-memory database
+- These run against a real database through `AssemblySteps`, so restore any data the test changes (see `write-tests.md` for when to use the in-memory provider instead)
 - Test success and error cases
 
-### 6.2 Angular Tests (Jasmine)
-Location: Same folder as component with `.spec.ts` extension
-- Test component creation
-- Test data loading
-- Test user interactions
-- Mock services with `jasmine.createSpyObj`
+### 6.2 Angular Tests (Vitest and Playwright)
+- Pages: Playwright specs in `{FrontendProject}/e2e-tests/` covering data loading and user interactions
+- Pipes and helpers: Vitest specs next to the file, with a `.spec.ts` extension; mock services with `vi.fn()`
+- A Vitest spec only runs if its path matches `test.options.include` in `angular.json`
 
-## 7. Remove/Deprecate Legacy Code
+## 7. Update Links
 
-After migration is complete and tested:
-- Add `[Obsolete("Migrated to Angular - {FrontendProject}")]` attribute to legacy controller
-- Or remove legacy controller/views entirely if safe
-- Update any internal links to point to new Angular routes
+The legacy code is already removed. After migration is complete and tested, update any internal links to point to the new Angular routes.
 
 ## 8. Run Tests and Verify
 
@@ -257,7 +252,7 @@ dotnet test
 
 # Run Angular tests
 cd {FrontendProject}
-npm test
+npm run test:ci
 
 # Manual verification
 npm start

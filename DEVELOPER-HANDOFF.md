@@ -334,16 +334,14 @@ wadnrforesthealth/
 │           ├── services/       # Shared Angular services
 │           └── directives/     # Loading spinners, etc.
 │
-├── Build/                      # Build scripts & code generation
-│   ├── build.ini               # Database & scaffold config
-│   ├── secrets.ini.template    # Azure credentials template
-│   ├── Scaffold.ps1            # Regenerate EF models from DB
-│   ├── DatabaseBuild.ps1       # Build & deploy .dacpac
-│   ├── DatabaseDownload.ps1    # Download backup from Azure
-│   ├── DatabaseRestore.ps1     # Restore backup locally
-│   └── typescript-angular/     # OpenAPI codegen templates
-│
-└── Source/                     # ⚠️ LEGACY - ProjectFirma MVC code (reference only)
+└── Build/                      # Build scripts & code generation
+    ├── build.ini               # Database & scaffold config
+    ├── secrets.ini.template    # Azure credentials template
+    ├── Scaffold.ps1            # Regenerate EF models from DB
+    ├── DatabaseBuild.ps1       # Build & deploy .dacpac
+    ├── DatabaseDownload.ps1    # Download backup from Azure
+    ├── DatabaseRestore.ps1     # Restore backup locally
+    └── typescript-angular/     # OpenAPI codegen templates
 ```
 
 ### Legacy comparison
@@ -435,7 +433,7 @@ public static class Classifications
 **Naming conventions:**
 - `ListAs{DtoType}Async()` - returns a list
 - `GetByIDAs{DtoType}Async()` - returns a single item
-- Class name is **plural** (e.g., `Classifications`, `Projects`, `Agreements`)
+- Class name is **plural** (e.g., `Classifications`, `Projects`, `FundSources`)
 
 ### Projections (DTO Mapping)
 
@@ -1006,7 +1004,7 @@ public async Task<ActionResult> Create([FromBody] ProjectUpsertRequest dto) { }
 public async Task<ActionResult<List<ProjectSummary>>> ListPublic() { }
 ```
 
-Key attributes: `[AllowAnonymous]`, `[NormalUserFeature]`, `[AdminFeature]`, `[ProjectEditFeature]`, `[ProjectViewFeature]`, `[AgreementManageFeature]`, `[ProgramManageFeature]`.
+Key attributes: `[AllowAnonymous]`, `[NormalUserFeature]`, `[AdminFeature]`, `[ProjectEditFeature]`, `[ProjectViewFeature]`, `[FundSourceManageFeature]`, `[ProgramManageFeature]`.
 
 ### Anonymous-With-User-Context Pattern (`[ProjectViewFeature]` / `[ProgramViewFeature]`)
 
@@ -1248,5 +1246,5 @@ cd Build
 
 - **CLAUDE.md** in the repo root has the complete project conventions
 - **`.claude/rules/`** has detailed patterns for Angular, .NET, database, and testing
-- The legacy code is still in the repo at `Source/` for reference during migration
+- The legacy code was removed in commit `6eab64853`; read it from git history, e.g. `git show "6eab64853^:Source/ProjectFirma.Web/<path>"`
 - Check the `Build/` directory README or scripts for database tooling questions

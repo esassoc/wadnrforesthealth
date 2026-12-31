@@ -47,17 +47,17 @@ Then proceed to the **Execution Sequence** below.
 
 ### Mode B: Custom Entity Workflow
 
-For a different entity (e.g., Agreement, Grant) with different steps and fields.
+For a different entity (e.g., FundSource, Invoice) with different steps and fields.
 
 **Gather from user:**
 
-1. **Entity name** (singular PascalCase): e.g., `Agreement`
-2. **Entity plural**: e.g., `Agreements`
-3. **Entity kebab**: e.g., `agreement`
+1. **Entity name** (singular PascalCase): e.g., `FundSource`
+2. **Entity plural**: e.g., `FundSources`
+3. **Entity kebab**: e.g., `fund-source`
 4. **Step definitions** — for each step:
-   - Step name (PascalCase): e.g., `Basics`, `Parties`, `FundingSources`
-   - Display name: e.g., "Agreement Basics", "Parties", "Funding Sources"
-   - Route segment (kebab): e.g., `basics`, `parties`, `funding-sources`
+   - Step name (PascalCase): e.g., `Basics`, `Allocations`, `Documents`
+   - Display name: e.g., "Fund Source Basics", "Allocations", "Documents"
+   - Route segment (kebab): e.g., `basics`, `allocations`, `documents`
    - Step type: `form` | `collection` | `geographic` | `map` | `review`
    - Required for submission: yes/no
    - Fields (for form steps) or collection entity (for collection steps)
@@ -70,12 +70,12 @@ For a different entity (e.g., Agreement, Grant) with different steps and fields.
 
 | Variable | Example | Description |
 |----------|---------|-------------|
-| `{Entity}` | `Agreement` | PascalCase singular |
-| `{Entities}` | `Agreements` | PascalCase plural |
-| `{entity}` | `agreement` | camelCase singular |
-| `{entities}` | `agreements` | camelCase plural |
-| `{entity-kebab}` | `agreement` | kebab-case singular |
-| `{entities-kebab}` | `agreements` | kebab-case plural |
+| `{Entity}` | `FundSource` | PascalCase singular |
+| `{Entities}` | `FundSources` | PascalCase plural |
+| `{entity}` | `fundSource` | camelCase singular |
+| `{entities}` | `fundSources` | camelCase plural |
+| `{entity-kebab}` | `fund-source` | kebab-case singular |
+| `{entities-kebab}` | `fund-sources` | kebab-case plural |
 | `{StepName}` | `Basics` | PascalCase step name |
 | `{step-route}` | `basics` | kebab-case step route |
 

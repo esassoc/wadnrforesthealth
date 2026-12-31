@@ -30,7 +30,7 @@ These variables are used by migration skills (`.claude/skills/`). When copying s
 | `{EFModelsProject}` | WADNR.EFModels | Entity Framework models project |
 | `{ModelsProject}` | WADNR.Models | DTOs project |
 | `{DbContext}` | WADNRDbContext | EF DbContext class name |
-| `{LegacyPath}` | Source/ProjectFirma.Web | Legacy MVC project path |
+| `{LegacyPath}` | Source/ProjectFirma.Web | Legacy MVC project path. **In git history only**, at `6eab64853^` (see Solution Structure) |
 | `{GridComponent}` | wadnr-grid | Grid component selector |
 | `{MapComponent}` | wadnr-map | Map component selector |
 | `{BaseController}` | SitkaController\<T\> | Base controller class |
@@ -59,7 +59,10 @@ The main solution is `WADNR.sln` containing:
 - **WADNR.Database** - SQL Server database project (.sqlproj)
 - **SitkaCaptureService** - Screenshot/capture service
 
-Legacy code exists in `Source/WADNRForestHealth.sln` (ProjectFirma.Web - ASP.NET MVC) but new development uses the WADNR.* projects.
+The legacy ASP.NET MVC code (`Source/ProjectFirma.Web`) was removed in commit `6eab64853`. It is not in the working tree, so Read, Grep and Glob will not find it. Use git, quoting the revision:
+- List: `git ls-tree -r --name-only "6eab64853^" -- Source/ProjectFirma.Web/Views/<Entity>`
+- Search: `git grep <text> "6eab64853^" -- Source/ProjectFirma.Web`
+- Read: `git show "6eab64853^:Source/ProjectFirma.Web/<path>"`
 
 ## Common Commands
 
@@ -127,7 +130,7 @@ This project is undergoing a page-by-page migration from ASP.NET MVC (ProjectFir
 
 Follow these steps when migrating any entity/page:
 
-1. **Analyze Legacy MVC Code**
+1. **Analyze Legacy MVC Code** (from git history, see Solution Structure)
    - Read controller: `Source/ProjectFirma.Web/Controllers/{Entity}Controller.cs`
    - Review Razor views: `Source/ProjectFirma.Web/Views/{Entity}/`
    - Identify CRUD operations, special endpoints, Bootstrap patterns used
@@ -149,14 +152,14 @@ Follow these steps when migrating any entity/page:
 
 5. **Write Unit Tests**
    - MSTest for API controllers
-   - Jasmine for Angular components
+   - Vitest for Angular pipes and helpers, Playwright for pages
 
-6. **Remove/Deprecate Legacy Code**
-   - Mark legacy controller/views as deprecated or remove
+6. **Update Links**
+   - Point internal links at the new Angular routes (the legacy code is already removed)
 
 7. **Run Tests**
    - `dotnet test` for API
-   - `npm test` for Angular
+   - `npm run test:ci` for Angular
 
 ---
 
@@ -187,6 +190,10 @@ Skills in `.claude/skills/` are invoked via `/skill-name`. They define step-by-s
 | `/crud-modal` | Create/Edit modal dialog forms |
 | `/add-scrollspy-toc` | Scrollspy Table of Contents sidebar |
 | `/check-migration-status` | MVC to Angular migration audit |
+| `/precommit-review` | Check uncommitted changes, build them, and compare with the Jira card before a commit |
+| `/review` | Code review of the card's changes against `develop`, or of a given commit or range |
+| `/security-review` | Security review of the same changes |
+| `/retro` | End-of-card retrospective: record what the session taught |
 | `/csharp-test-coverage` | Run C# tests with coverage, report uncovered lines per class |
 | `/audit-a11y` | WCAG 2.2 AA accessibility audit (Playwright axe-core + ESLint template rules) |
 | `/upgrade-backend` | Refresh NuGet packages across all .NET projects with license/vulnerability checks |

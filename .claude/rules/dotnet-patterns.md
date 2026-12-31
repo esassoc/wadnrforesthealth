@@ -19,22 +19,27 @@ Controllers extend `SitkaController<T>` using primary constructor:
 
 ```csharp
 [ApiController]
-[Route("api/[controller]")]
-public class EntityController(WADNRDbContext dbContext, ILogger<EntityController> logger)
-    : SitkaController<EntityController>(dbContext, logger)
+[Route("entities")]
+public class EntityController(
+    WADNRDbContext dbContext,
+    ILogger<EntityController> logger,
+    IOptions<WADNRConfiguration> configuration)
+    : SitkaController<EntityController>(dbContext, logger, configuration)
 {
     [HttpGet]
-    public async Task<ActionResult<List<EntityGridRowDto>>> List()
+    [NormalUserFeature] // pick the attribute that fits; see Authorization Attributes
+    public async Task<ActionResult<List<EntityGridRow>>> List()
     {
         var entities = await Entities.ListAsGridRowAsync(DbContext);
         return Ok(entities);
     }
 
     [HttpGet("{entityID}")]
-    public async Task<ActionResult<EntityDetailDto>> GetByID([FromRoute] int entityID)
+    [NormalUserFeature]
+    public async Task<ActionResult<EntityDetail>> GetByID([FromRoute] int entityID)
     {
         var entity = await Entities.GetByIDAsDetailAsync(DbContext, entityID);
-        return Ok(entity);
+        return RequireNotNullThrowNotFound(entity, "Entity", entityID);
     }
 }
 ```
@@ -45,12 +50,12 @@ public class EntityController(WADNRDbContext dbContext, ILogger<EntityController
 
 | DTO Type | Purpose | Example |
 |----------|---------|---------|
-| `{Entity}GridRowDto` | List/grid views with minimal fields | `ProjectGridRowDto` |
-| `{Entity}DetailDto` | Full detail views with related data | `ProjectDetailDto` |
-| `{Entity}UpsertRequestDto` | Create/update requests | `ProjectUpsertRequestDto` |
-| `{Entity}LookupItemDto` | Dropdown/select options | `ProjectLookupItemDto` |
+| `{Entity}GridRow` | List/grid views with minimal fields | `ProjectGridRow` |
+| `{Entity}Detail` | Full detail views with related data | `ProjectDetail` |
+| `{Entity}UpsertRequest` | Create/update requests | `ProjectUpsertRequest` |
+| `{Entity}LookupItem` | Dropdown/select options | `ProjectLookupItem` |
 
-Place DTOs in `WADNR.Models/DataTransferObjects/{Entity}/`.
+DTO class names carry no `Dto` suffix. Place them in `WADNR.Models/DataTransferObjects/{Entity}/`.
 
 ---
 
@@ -73,7 +78,7 @@ Use verb prefixes that indicate return cardinality:
 ```csharp
 // GOOD - Each entity owns its queries
 var projects = await Projects.ListForPersonAsGridRowAsync(dbContext, personID);
-var agreements = await Agreements.ListForPersonAsGridRowAsync(dbContext, personID);
+var interactionEvents = await InteractionEvents.ListForPersonAsGridRowAsync(dbContext, personID);
 
 // BAD - Person shouldn't know how to query other entities
 var projects = await People.ListProjectsForPersonAsync(dbContext, personID);
@@ -88,7 +93,7 @@ Create `{PluralEntity}.cs` in `WADNR.EFModels/Entities/`:
 ```csharp
 public static class Entities
 {
-    public static async Task<List<EntityGridRowDto>> ListAsGridRowAsync(WADNRDbContext dbContext)
+    public static async Task<List<EntityGridRow>> ListAsGridRowAsync(WADNRDbContext dbContext)
     {
         return await dbContext.Entities
             .AsNoTracking()
@@ -96,7 +101,7 @@ public static class Entities
             .ToListAsync();
     }
 
-    public static async Task<EntityDetailDto?> GetByIDAsDetailAsync(WADNRDbContext dbContext, int entityID)
+    public static async Task<EntityDetail?> GetByIDAsDetailAsync(WADNRDbContext dbContext, int entityID)
     {
         return await dbContext.Entities
             .AsNoTracking()
@@ -105,7 +110,7 @@ public static class Entities
             .SingleOrDefaultAsync();
     }
 
-    public static async Task<Entity> CreateAsync(WADNRDbContext dbContext, EntityUpsertRequestDto request)
+    public static async Task<Entity> CreateAsync(WADNRDbContext dbContext, EntityUpsertRequest request)
     {
         var entity = new Entity { /* map from request */ };
         dbContext.Entities.Add(entity);
@@ -113,7 +118,7 @@ public static class Entities
         return entity;
     }
 
-    public static async Task UpdateAsync(WADNRDbContext dbContext, Entity entity, EntityUpsertRequestDto request)
+    public static async Task UpdateAsync(WADNRDbContext dbContext, Entity entity, EntityUpsertRequest request)
     {
         // map from request to entity
         await dbContext.SaveChangesAsync();
@@ -136,20 +141,20 @@ Create `{Entity}Projections.cs` with `Expression<Func<Entity, DTO>>`:
 ```csharp
 public static class EntityProjections
 {
-    public static Expression<Func<Entity, EntityGridRowDto>> AsGridRow => x => new EntityGridRowDto
+    public static Expression<Func<Entity, EntityGridRow>> AsGridRow => x => new EntityGridRow
     {
         EntityID = x.EntityID,
         Name = x.Name,
         // Only include fields needed for grid display
     };
 
-    public static Expression<Func<Entity, EntityDetailDto>> AsDetail => x => new EntityDetailDto
+    public static Expression<Func<Entity, EntityDetail>> AsDetail => x => new EntityDetail
     {
         EntityID = x.EntityID,
         Name = x.Name,
         Description = x.Description,
         // Include all fields and related data
-        RelatedItems = x.RelatedEntities.Select(r => new RelatedItemDto { /* ... */ }).ToList()
+        RelatedItems = x.RelatedEntities.Select(r => new RelatedItem { /* ... */ }).ToList()
     };
 }
 ```
@@ -273,15 +278,19 @@ All custom attributes live in `WADNR.API/Services/Authorization/` and extend `Ba
 | `[NormalUserFeature]` | Normal, ProjectSteward, Admin, EsaAdmin | Standard user features |
 | `[ProjectViewFeature]` | Anonymous allowed (special attribute) | Public project viewing |
 | `[ProjectEditFeature]` | Normal, ProjectSteward, Admin, EsaAdmin, CanEditProgram (supplemental) | Project create/edit |
-| `[ProjectApproveFeature]` | ProjectSteward, Admin, EsaAdmin | Approve/return projects |
+| `[ProjectApproveFeature]` | ProjectSteward, Admin, EsaAdmin, CanEditProgram (supplemental) | Approve/return projects |
 | `[ProjectPendingViewFeature]` | Normal, ProjectSteward, Admin, EsaAdmin, CanEditProgram (supplemental) | View pending projects |
 | `[ProjectEditAsAdminFeature]` | ProjectSteward, Admin, EsaAdmin, CanEditProgram (supplemental) | Admin-level project edits |
 | `[AdminFeature]` | Admin, EsaAdmin | Admin-only operations |
-| `[AgreementManageFeature]` | Admin, EsaAdmin, CanManageFundSourcesAndAgreements (supplemental) | Agreement CRUD |
-| `[FundSourceManageFeature]` | Admin, EsaAdmin, CanManageFundSourcesAndAgreements (supplemental) | Fund source CRUD |
+| `[FundSourceManageFeature]` | Admin, EsaAdmin, CanManageFundSources (supplemental) | Fund source CRUD |
 | `[PageContentManageFeature]` | Admin, EsaAdmin, CanManagePageContent (supplemental) | CMS page editing |
-| `[ProgramManageFeature]` | Admin, EsaAdmin, CanEditProgram (supplemental) | Program management |
+| `[ProgramManageFeature]` | Admin, EsaAdmin | Program management |
+| `[ProgramEditMappingsFeature]` | Admin, EsaAdmin, CanEditProgram (supplemental) | Program import mappings |
 | `[UserManageFeature]` | Admin, EsaAdmin, CanAddEditUsersContactsOrganizations (supplemental) | User/org management |
 | `[VendorViewFeature]` | Admin, EsaAdmin, ProjectSteward | Vendor data access |
+
+The table covers the common attributes, not all of them; the class itself is the authority on who gets in.
+
+The `Project*` attributes other than `[ProjectViewFeature]` check access to the specific project only when the route has a `projectID` value. With the ID in the form or body, or only a child ID in the route, they check the role alone, and the action has to check access to the project itself.
 
 **Supplemental roles** are added via `SupplementalRoleEnum` — users get these in addition to their base role.

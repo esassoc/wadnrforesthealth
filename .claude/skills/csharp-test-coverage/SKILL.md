@@ -19,7 +19,7 @@ Run C# tests with coverlet code coverage collection and produce a per-class cove
 
 ```
 /csharp-test-coverage FullyQualifiedName~ProjectControllerHttpTests --classes Projects,ProjectController
-/csharp-test-coverage --classes Agreements,AgreementController
+/csharp-test-coverage --classes FundSources,FundSourceController
 /csharp-test-coverage FullyQualifiedName~AuthorizationTests
 /csharp-test-coverage
 ```
@@ -71,7 +71,7 @@ Run C# tests with coverlet code coverage collection and produce a per-class cove
    | # | Class | Gap Description | Lines | Priority | Difficulty | Suggested Test |
    |---|-------|----------------|-------|----------|------------|----------------|
    | 1 | ProjectController | Delete — missing 403 and 404 branches | 82-95 | High | Quick win | Add Delete_Returns403_WhenUnauthorized and _Returns404 |
-   | 2 | Agreements | CreateAsync — null FundSource branch | 44-51 | High | Standard | Seed Agreement without FundSource, assert validation error |
+   | 2 | Invoices | CreateAsync — null FundSource branch | 44-51 | High | Standard | Seed Invoice without FundSource, assert validation error |
    ```
 
    Every uncovered line range MUST appear in the table — never silently skip gaps.
