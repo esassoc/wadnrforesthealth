@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -62,6 +63,23 @@ namespace WADNR.Web
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory, IHostApplicationLifetime applicationLifetime, Serilog.ILogger logger)
         {
             loggerFactory.AddSerilog(logger);
+
+            // Set in OnStarting so error responses, which clear the headers, get them too. HSTS is written directly
+            // because UseHsts() only sends it on HTTPS requests, and the gateway terminates TLS and forwards HTTP.
+            app.Use((context, next) =>
+            {
+                context.Response.OnStarting(() =>
+                {
+                    context.Response.Headers.XContentTypeOptions = "nosniff";
+                    if (!env.IsDevelopment())
+                    {
+                        context.Response.Headers.StrictTransportSecurity = "max-age=2592000"; // 30 days
+                    }
+                    return Task.CompletedTask;
+                });
+                return next(context);
+            });
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();

@@ -125,6 +125,22 @@ builder.Services.AddProblemDetails();
 var app = builder.Build();
 
 // Middleware
+// Set in OnStarting so error responses, which clear the headers, get them too. HSTS is written directly
+// because UseHsts() only sends it on HTTPS requests, and the gateway terminates TLS and forwards HTTP.
+app.Use((context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        context.Response.Headers.XContentTypeOptions = "nosniff";
+        if (!app.Environment.IsDevelopment())
+        {
+            context.Response.Headers.StrictTransportSecurity = "max-age=2592000"; // 30 days
+        }
+        return Task.CompletedTask;
+    });
+    return next(context);
+});
+
 // Behind the AGC gateway the public API shares the web app's hostname and is routed on /api
 // (charts/wadnr, wadnr-scalar httproute). Strip that prefix so routes stay rooted; requests without it
 // (local dev, probes on /healthz, the old api hostnames) pass through unchanged.

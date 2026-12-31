@@ -24,6 +24,7 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using System.Threading.Tasks;
 using Hangfire;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -225,6 +226,22 @@ namespace WADNR.API
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, IHostApplicationLifetime applicationLifetime, ILoggerFactory loggerFactory, ILogger logger)
         {
+            // Set in OnStarting so error responses, which clear the headers, get them too. HSTS is written directly
+            // because UseHsts() only sends it on HTTPS requests, and the gateway terminates TLS and forwards HTTP.
+            app.Use((context, next) =>
+            {
+                context.Response.OnStarting(() =>
+                {
+                    context.Response.Headers.XContentTypeOptions = "nosniff";
+                    if (!env.IsDevelopment())
+                    {
+                        context.Response.Headers.StrictTransportSecurity = "max-age=2592000"; // 30 days
+                    }
+                    return Task.CompletedTask;
+                });
+                return next(context);
+            });
+
             // Behind the AGC gateway this API shares the web app's hostname and is routed on /internal-api
             // (charts/wadnr, wadnr-api httproute). Strip that prefix so routes stay rooted; requests without it
             // (local dev, probes on /healthz, the old internalapi hostnames) pass through unchanged.
@@ -263,8 +280,6 @@ namespace WADNR.API
                         });
                     });
                 });
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-                app.UseHsts();
             }
             app.UseHttpsRedirection();
             app.UseResponseCompression();
