@@ -57,14 +57,14 @@ public class CountyController(
     }
 
     [HttpGet("{countyID}/projects/feature-collection")]
-    [AllowAnonymous]
+    [ProjectViewFeature]
     [EntityNotFound(typeof(County), "countyID")]
     public async Task<ActionResult<FeatureCollection>> ListProjectsFeatureCollectionForCountyID([FromRoute] int countyID)
     {
-        var projectQuery = DbContext.ProjectCounties
-            .Where(pc => pc.CountyID == countyID)
-            .Select(pc => pc.Project);
-        var featureCollection = await Projects.MapProjectFeatureCollection(projectQuery);
+        var visibleProjects = ProjectVisibility.ApplyVisibilityFilter(DbContext.Projects, CallingUser);
+        var projectsThatShouldShowOnMap = visibleProjects
+            .Where(x => x.ProjectCounties.Any(y => y.CountyID == countyID));
+        var featureCollection = await Projects.MapProjectFeatureCollection(projectsThatShouldShowOnMap);
         return Ok(featureCollection);
     }
 }

@@ -105,14 +105,14 @@ public class PriorityLandscapeController(
     }
 
     [HttpGet("{priorityLandscapeID}/projects/feature-collection")]
-    [AllowAnonymous]
+    [ProjectViewFeature]
     [EntityNotFound(typeof(PriorityLandscape), "priorityLandscapeID")]
     public async Task<ActionResult<FeatureCollection>> ListProjectsFeatureCollectionForPriorityLandscapeID([FromRoute] int priorityLandscapeID)
     {
-        var projectQuery = DbContext.ProjectPriorityLandscapes
-            .Where(ppl => ppl.PriorityLandscapeID == priorityLandscapeID)
-            .Select(ppl => ppl.Project);
-        var featureCollection = await Projects.MapProjectFeatureCollection(projectQuery);
+        var visibleProjects = ProjectVisibility.ApplyVisibilityFilter(DbContext.Projects, CallingUser);
+        var projectsThatShouldShowOnMap = visibleProjects
+            .Where(x => x.ProjectPriorityLandscapes.Any(y => y.PriorityLandscapeID == priorityLandscapeID));
+        var featureCollection = await Projects.MapProjectFeatureCollection(projectsThatShouldShowOnMap);
         return Ok(featureCollection);
     }
 

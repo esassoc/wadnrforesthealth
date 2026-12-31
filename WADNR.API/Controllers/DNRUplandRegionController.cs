@@ -98,14 +98,14 @@ public class DNRUplandRegionController(
     }
 
     [HttpGet("{dnrUplandRegionID}/projects/feature-collection")]
-    [AllowAnonymous]
+    [ProjectViewFeature]
     [EntityNotFound(typeof(DNRUplandRegion), "dnrUplandRegionID")]
     public async Task<ActionResult<FeatureCollection>> ListProjectsFeatureCollectionForDNRUplandRegionID([FromRoute] int dnrUplandRegionID)
     {
-        var projectQuery = DbContext.ProjectRegions
-            .Where(pr => pr.DNRUplandRegionID == dnrUplandRegionID)
-            .Select(pr => pr.Project);
-        var featureCollection = await Projects.MapProjectFeatureCollection(projectQuery);
+        var visibleProjects = ProjectVisibility.ApplyVisibilityFilter(DbContext.Projects, CallingUser);
+        var projectsThatShouldShowOnMap = visibleProjects
+            .Where(x => x.ProjectRegions.Any(y => y.DNRUplandRegionID == dnrUplandRegionID));
+        var featureCollection = await Projects.MapProjectFeatureCollection(projectsThatShouldShowOnMap);
         return Ok(featureCollection);
     }
 
