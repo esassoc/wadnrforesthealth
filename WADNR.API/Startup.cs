@@ -244,7 +244,7 @@ namespace WADNR.API
 
             // Behind the AGC gateway this API shares the web app's hostname and is routed on /internal-api
             // (charts/wadnr, wadnr-api httproute). Strip that prefix so routes stay rooted; requests without it
-            // (local dev, probes on /healthz, the old internalapi hostnames) pass through unchanged.
+            // (local dev, probes on /healthz) pass through unchanged.
             app.UsePathBase("/internal-api");
 
             app.UseSerilogRequestLogging(opts =>

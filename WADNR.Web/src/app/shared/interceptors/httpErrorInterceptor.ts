@@ -20,7 +20,7 @@ import { environment } from "src/environments/environment";
 @Injectable()
 export class HttpErrorInterceptor implements HttpInterceptor {
     /**
-     * Absolute form of the API base. mainAppApiUrl is relative in dev ("/api") and absolute in the
+     * Absolute form of the API base. mainAppApiUrl is relative in dev ("/internal-api") and absolute in the
      * deployed environments, while request URLs resolve to absolute — normalize both before comparing.
      */
     private static readonly apiBaseUrl = new URL(environment.mainAppApiUrl, window.location.origin).href.replace(/\/+$/, "");
@@ -236,7 +236,7 @@ export class HttpErrorInterceptor implements HttpInterceptor {
         } catch {
             return false;
         }
-        // Segment boundary check so a sibling path like "/apiary" can't match a base of "/api".
+        // Segment boundary check so a sibling path like "/internal-apiary" can't match a base of "/internal-api".
         return href === base || href.startsWith(`${base}/`) || href.startsWith(`${base}?`);
     }
 

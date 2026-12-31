@@ -12,8 +12,8 @@ Cards live in Jira project WADNR on `sitkatech.atlassian.net` (cloudId `8ae98cd4
 
 | Environment | URL |
 |---|---|
-| QA web app | `https://wadnr.esa-qa.sitkatech.com/` |
-| QA API | `https://internalapi-wadnr.esa-qa.sitkatech.com` |
+| QA web app | `https://wadnr.qa.esassoc.dev/` |
+| QA API | `https://wadnr.qa.esassoc.dev/internal-api` |
 | Production | `https://foresthealthtracker.dnr.wa.gov/` |
 
 ## Workflow
@@ -102,7 +102,7 @@ A card has three readers: the dev needs what's changing, where and the outcome; 
   - **Description:** write HTML with `contentFormat: "html"`. Markdown drops media and expands. Shapes that worked (2026-11-30): bold paragraph `<p><strong>…</strong></p>`; date `<time datetime="YYYY-MM-DD"></time>`; quote `<blockquote><ul><li><p>…</p></li></ul></blockquote>`; expand `<details><summary>Investigation details</summary>…</details>`. Keep existing media by copying its attributes (see the CBF skill for the media markup). For anything else, `executeRead(name: "getContentFormatGuide", inputs: {toolName: "editJiraIssue"})`.
 - ADF shapes for the AC:
   - Item: `{"type":"paragraph","content":[{"type":"text","text":"[_] …"}]}`
-  - Location heading linked to QA: `{"type":"heading","attrs":{"level":4},"content":[{"type":"text","text":"Projects › Map › project popup","marks":[{"type":"link","attrs":{"href":"https://wadnr.esa-qa.sitkatech.com/projects/map"}}]}]}`
+  - Location heading linked to QA: `{"type":"heading","attrs":{"level":4},"content":[{"type":"text","text":"Projects › Map › project popup","marks":[{"type":"link","attrs":{"href":"https://wadnr.qa.esassoc.dev/projects/map"}}]}]}`
   - Test setup: `{"type":"expand","attrs":{"title":"Test setup"},"content":[{"type":"paragraph","content":[{"type":"text","text":"Setup: ","marks":[{"type":"strong"}]},{"type":"text","text":"…"}]}]}`
   - Open item: `{"type":"emoji","attrs":{"shortName":":question_mark:","id":"atlassian-question_mark","text":":question_mark:"}}`
   - Info panel: `{"type":"panel","attrs":{"panelType":"info"},"content":[paragraphs…]}`

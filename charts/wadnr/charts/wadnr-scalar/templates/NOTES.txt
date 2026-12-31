@@ -1,6 +1,2 @@
-WADNR Scalar has been deployed.
-
-{{- if .Values.ingress.enabled }}
-Access the API documentation at:
-  https://{{ .Values.global.domains.scalarApi }}
-{{- end }}
+The public API documentation is at:
+  https://{{ .Values.global.domains.web }}/api/docs

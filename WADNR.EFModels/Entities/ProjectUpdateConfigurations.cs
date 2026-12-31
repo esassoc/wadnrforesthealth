@@ -177,7 +177,7 @@ public static class ProjectUpdateConfigurations
             .FirstOrDefaultAsync();
 
         var logoUrl = systemInfo?.LogoGuid != null
-            ? $"{webUrl}/api/file-resources/{systemInfo.LogoGuid}"
+            ? $"{webUrl}/internal-api/file-resources/{systemInfo.LogoGuid}"
             : "";
 
         var supportEmail = systemInfo?.SupportEmail ?? "support@wadnr.wa.gov";

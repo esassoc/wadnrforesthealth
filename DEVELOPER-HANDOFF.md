@@ -237,16 +237,16 @@ The Angular app starts on `https://wadnr.localhost.esassoc.com:3215`.
 
 ### How the Proxy Works
 
-The Angular dev server proxies API requests to the Docker containers. When the Angular app makes a request to `/api/projects`, the dev server (configured in `proxy.conf.dev.json`) forwards it to `https://localhost:3212/projects` (stripping the `/api` prefix and hitting the containerized API on port 3212).
+The Angular dev server proxies API requests to the Docker containers. When the Angular app makes a request to `/internal-api/projects`, the dev server (configured in `proxy.conf.dev.json`) forwards it to `https://localhost:3212/projects` (stripping the `/internal-api` prefix and hitting the containerized API on port 3212).
 
 ```json
 // proxy.conf.dev.json
 {
-    "/api": {
+    "/internal-api": {
         "target": "https://localhost:3212",
         "secure": false,
         "changeOrigin": true,
-        "pathRewrite": { "^/api": "" }
+        "pathRewrite": { "^/internal-api": "" }
     },
     "/hangfire": {
         "target": "https://localhost:3212",
@@ -471,8 +471,8 @@ DTOs live in `WADNR.Models/DataTransferObjects/{Entity}/`:
 ### How a Request Flows
 
 ```
-Browser → Angular component → Generated API service → /api/projects/123
-    ↓ (proxy strips /api)
+Browser → Angular component → Generated API service → /internal-api/projects/123
+    ↓ (proxy strips /internal-api)
 API Controller (ProjectController.GetByID)
     ↓
 Static Helper (Projects.GetByIDAsDetailAsync)
@@ -784,7 +784,7 @@ charts/wadnr/
     │       ├── configmap-qa.yaml       # QA-specific env vars (non-secret)
     │       ├── configmap-prod.yaml     # Prod-specific env vars (non-secret)
     │       ├── wadnr-api-secrets.yaml  # Secret values (DB password, API keys) → mounted as file
-    │       ├── ingress.yaml            # External routing via Azure App Gateway
+    │       ├── httproute.yaml          # External routing via Application Gateway for Containers
     │       ├── service.yaml
     │       └── serviceaccount.yaml
     ├── wadnr-web/                      # Angular frontend (same template pattern)
@@ -838,7 +838,7 @@ So the pod gets environment variables like `SitkaEmailRedirect`, `WebUrl`, `Auth
 | `ASPNETCORE_ENVIRONMENT` | `Staging` | `Production` |
 | `SitkaEmailRedirect` | `notifications-qa@sitkatech.com` | `` (empty — real emails sent) |
 | `Auth0__Authority` | `https://wadnr-qa.us.auth0.com/` | `https://wadnr.us.auth0.com/` |
-| `WebUrl` | `https://wadnr.esa-qa.sitkatech.com` | `https://wadnr.esa-prod.sitkatech.com` |
+| `WebUrl` | `https://wadnr.qa.esassoc.dev` | `https://foresthealthtracker.dnr.wa.gov` |
 
 #### Secrets
 
