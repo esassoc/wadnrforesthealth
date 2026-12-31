@@ -7,23 +7,21 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { ProjectTypeLookupItem } from './project-type-lookup-item';
 import { OrganizationLookupItem } from './organization-lookup-item';
-import { ProjectStageLookupItem } from './project-stage-lookup-item';
+import { PriorityLandscapeLookupItem } from './priority-landscape-lookup-item';
 
 
 import { FormControl, FormControlOptions, FormControlState, Validators } from "@angular/forms";
 export class ProjectCountyDetailGridRow { 
     ProjectID?: number;
     ProjectName?: string | null;
-    FhtProjectNumber?: string | null;
-    PrimaryContactOrganization?: OrganizationLookupItem;
-    ProjectStage?: ProjectStageLookupItem;
-    ProjectInitiationDate?: string | null;
-    ExpirationDate?: string | null;
-    CompletionDate?: string | null;
-    EstimatedTotalCost?: number | null;
-    TotalAmount?: number | null;
-    ProjectDescription?: string | null;
+    ProjectStageName?: string | null;
+    LeadImplementer?: OrganizationLookupItem;
+    ProjectType?: ProjectTypeLookupItem;
+    PriorityLandscapes?: Array<PriorityLandscapeLookupItem> | null;
+    Latitude?: number | null;
+    Longitude?: number | null;
     constructor(obj?: any) {
         Object.assign(this, obj);
     }
@@ -32,15 +30,12 @@ export class ProjectCountyDetailGridRow {
 export interface ProjectCountyDetailGridRowForm { 
     ProjectID?: FormControl<number>;
     ProjectName?: FormControl<string>;
-    FhtProjectNumber?: FormControl<string>;
-    PrimaryContactOrganization?: FormControl<OrganizationLookupItem>;
-    ProjectStage?: FormControl<ProjectStageLookupItem>;
-    ProjectInitiationDate?: FormControl<string>;
-    ExpirationDate?: FormControl<string>;
-    CompletionDate?: FormControl<string>;
-    EstimatedTotalCost?: FormControl<number>;
-    TotalAmount?: FormControl<number>;
-    ProjectDescription?: FormControl<string>;
+    ProjectStageName?: FormControl<string>;
+    LeadImplementer?: FormControl<OrganizationLookupItem>;
+    ProjectType?: FormControl<ProjectTypeLookupItem>;
+    PriorityLandscapes?: FormControl<Array<PriorityLandscapeLookupItem>>;
+    Latitude?: FormControl<number>;
+    Longitude?: FormControl<number>;
 }
 
 export class ProjectCountyDetailGridRowFormControls { 
@@ -64,7 +59,7 @@ export class ProjectCountyDetailGridRowFormControls {
             ],
         }
     );
-    public static FhtProjectNumber = (value: FormControlState<string> | string = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<string>(
+    public static ProjectStageName = (value: FormControlState<string> | string = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<string>(
         value,
         formControlOptions ?? 
         {
@@ -74,7 +69,7 @@ export class ProjectCountyDetailGridRowFormControls {
             ],
         }
     );
-    public static PrimaryContactOrganization = (value: FormControlState<OrganizationLookupItem> | OrganizationLookupItem = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<OrganizationLookupItem>(
+    public static LeadImplementer = (value: FormControlState<OrganizationLookupItem> | OrganizationLookupItem = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<OrganizationLookupItem>(
         value,
         formControlOptions ?? 
         {
@@ -84,7 +79,7 @@ export class ProjectCountyDetailGridRowFormControls {
             ],
         }
     );
-    public static ProjectStage = (value: FormControlState<ProjectStageLookupItem> | ProjectStageLookupItem = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<ProjectStageLookupItem>(
+    public static ProjectType = (value: FormControlState<ProjectTypeLookupItem> | ProjectTypeLookupItem = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<ProjectTypeLookupItem>(
         value,
         formControlOptions ?? 
         {
@@ -94,7 +89,7 @@ export class ProjectCountyDetailGridRowFormControls {
             ],
         }
     );
-    public static ProjectInitiationDate = (value: FormControlState<string> | string = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<string>(
+    public static PriorityLandscapes = (value: FormControlState<Array<PriorityLandscapeLookupItem>> | Array<PriorityLandscapeLookupItem> = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<Array<PriorityLandscapeLookupItem>>(
         value,
         formControlOptions ?? 
         {
@@ -104,7 +99,7 @@ export class ProjectCountyDetailGridRowFormControls {
             ],
         }
     );
-    public static ExpirationDate = (value: FormControlState<string> | string = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<string>(
+    public static Latitude = (value: FormControlState<number> | number = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<number>(
         value,
         formControlOptions ?? 
         {
@@ -114,37 +109,7 @@ export class ProjectCountyDetailGridRowFormControls {
             ],
         }
     );
-    public static CompletionDate = (value: FormControlState<string> | string = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<string>(
-        value,
-        formControlOptions ?? 
-        {
-            nonNullable: false,
-            validators: 
-            [
-            ],
-        }
-    );
-    public static EstimatedTotalCost = (value: FormControlState<number> | number = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<number>(
-        value,
-        formControlOptions ?? 
-        {
-            nonNullable: false,
-            validators: 
-            [
-            ],
-        }
-    );
-    public static TotalAmount = (value: FormControlState<number> | number = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<number>(
-        value,
-        formControlOptions ?? 
-        {
-            nonNullable: false,
-            validators: 
-            [
-            ],
-        }
-    );
-    public static ProjectDescription = (value: FormControlState<string> | string = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<string>(
+    public static Longitude = (value: FormControlState<number> | number = undefined, formControlOptions?: FormControlOptions | null) => new FormControl<number>(
         value,
         formControlOptions ?? 
         {

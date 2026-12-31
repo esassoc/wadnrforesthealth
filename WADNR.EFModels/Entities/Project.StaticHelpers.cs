@@ -1096,6 +1096,7 @@ public static class Projects
         return await query
             .Where(p => p.ProjectCounties.Any(pc => pc.CountyID == countyID))
             .AsNoTracking()
+            .OrderBy(p => p.ProjectName)
             .Select(ProjectProjections.AsProjectCountyDetailGridRow)
             .ToListAsync();
     }

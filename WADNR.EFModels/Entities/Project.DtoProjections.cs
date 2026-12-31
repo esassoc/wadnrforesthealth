@@ -382,8 +382,8 @@ public static class ProjectProjections
     {
         ProjectID = x.ProjectID,
         ProjectName = x.ProjectName,
-        FhtProjectNumber = x.FhtProjectNumber,
-        PrimaryContactOrganization = x.ProjectOrganizations
+        ProjectStageName = x.ProjectStage.ProjectStageDisplayName,
+        LeadImplementer = x.ProjectOrganizations
             .Where(po => po.RelationshipType.IsPrimaryContact)
             .Select(po => new OrganizationLookupItem
             {
@@ -391,19 +391,20 @@ public static class ProjectProjections
                 OrganizationName = po.Organization.DisplayName
             })
             .SingleOrDefault(),
-        ProjectStage = new ProjectStageLookupItem
+        ProjectType = new ProjectTypeLookupItem
         {
-            ProjectStageID = x.ProjectStageID,
-            ProjectStageName = x.ProjectStage.ProjectStageName
+            ProjectTypeID = x.ProjectType.ProjectTypeID,
+            ProjectTypeName = x.ProjectType.ProjectTypeName
         },
-        ProjectInitiationDate = x.PlannedDate,
-        ExpirationDate = x.ExpirationDate,
-        CompletionDate = x.CompletionDate,
-        EstimatedTotalCost = x.EstimatedTotalCost,
-        TotalAmount = x.ProjectFundSourceAllocationRequests.Any()
-            ? x.ProjectFundSourceAllocationRequests.Sum(r => (decimal?)r.TotalAmount)
-            : null,
-        ProjectDescription = x.ProjectDescription
+        PriorityLandscapes = x.ProjectPriorityLandscapes
+            .Select(ppl => new PriorityLandscapeLookupItem
+            {
+                PriorityLandscapeID = ppl.PriorityLandscape.PriorityLandscapeID,
+                PriorityLandscapeName = ppl.PriorityLandscape.PriorityLandscapeName
+            }).ToList(),
+        // ProjectLocationPoint is stored in WGS84 (SRID 4326): X = Longitude, Y = Latitude.
+        Latitude = x.ProjectLocationPoint != null ? x.ProjectLocationPoint.Coordinate.Y : (double?)null,
+        Longitude = x.ProjectLocationPoint != null ? x.ProjectLocationPoint.Coordinate.X : (double?)null
     };
 
     public static readonly Expression<Func<Project, ProjectProjectTypeDetailGridRow>> AsProjectProjectTypeDetailGridRow = x => new ProjectProjectTypeDetailGridRow

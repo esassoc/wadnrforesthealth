@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using NetTopologySuite.Geometries;
 using WADNR.API.Tests.Helpers;
 using WADNR.EFModels.Entities;
 using WADNR.Models.DataTransferObjects;
@@ -368,36 +369,58 @@ public class ProjectControllerTests
     }
 
     [TestMethod]
-    public async Task ListAsCountyDetailGridRowForUser_ReturnsProjects_WhenProjectsExistInCounty()
+    public async Task ListAsCountyDetailGridRowForUser_ReturnsOnePopulatedRow_WhenProjectInCounty()
     {
         // Arrange
         Assert.IsNotNull(_testCallingUser);
+        var dbContext = AssemblySteps.DbContext;
 
-        // Add a county to the test project
-        var county = await AssemblySteps.DbContext.Counties.FirstAsync();
-        AssemblySteps.DbContext.ProjectCounties.Add(new ProjectCounty
+        var county = await dbContext.Counties.AsNoTracking().FirstAsync();
+        var organization = await dbContext.Organizations.AsNoTracking().FirstAsync();
+        var primaryContactRelationshipType = await dbContext.RelationshipTypes.AsNoTracking().FirstAsync(x => x.IsPrimaryContact);
+        var priorityLandscapes = await dbContext.PriorityLandscapes.AsNoTracking()
+            .OrderBy(x => x.PriorityLandscapeID)
+            .Select(x => new { x.PriorityLandscapeID, x.PriorityLandscapeName })
+            .Take(2)
+            .ToListAsync();
+
+        var project = await dbContext.Projects.Include(x => x.ProjectType).SingleAsync(x => x.ProjectID == _testProjectID);
+        project.ProjectLocationPoint = new Point(-120.5, 47.25) { SRID = 4326 };
+        dbContext.ProjectCounties.Add(new ProjectCounty
         {
             ProjectID = _testProjectID,
             CountyID = county.CountyID
         });
-        await AssemblySteps.DbContext.SaveChangesWithNoAuditingAsync();
-
-        try
+        dbContext.ProjectOrganizations.Add(new ProjectOrganization
         {
-            // Act
-            var projects = await Projects.ListAsCountyDetailGridRowForUserAsync(
-                AssemblySteps.DbContext, county.CountyID, _testCallingUser);
-
-            // Assert
-            Assert.IsNotNull(projects);
-            Assert.IsTrue(projects.Any(p => p.ProjectID == _testProjectID));
-        }
-        finally
+            ProjectID = _testProjectID,
+            OrganizationID = organization.OrganizationID,
+            RelationshipTypeID = primaryContactRelationshipType.RelationshipTypeID
+        });
+        dbContext.ProjectPriorityLandscapes.AddRange(priorityLandscapes.Select(x => new ProjectPriorityLandscape
         {
-            // Cleanup
-            await AssemblySteps.DbContext.Database.ExecuteSqlInterpolatedAsync(
-                $"DELETE FROM dbo.ProjectCounty WHERE ProjectID = {_testProjectID}");
-        }
+            ProjectID = _testProjectID,
+            PriorityLandscapeID = x.PriorityLandscapeID
+        }));
+        await dbContext.SaveChangesWithNoAuditingAsync();
+
+        // Act
+        var projects = await Projects.ListAsCountyDetailGridRowForUserAsync(dbContext, county.CountyID, _testCallingUser);
+
+        // Assert. TestCleanup deletes the project along with the rows added above, but it ignores errors,
+        // so a failed delete leaves them in the database.
+        var row = projects.Single(p => p.ProjectID == _testProjectID);
+        Assert.AreEqual(project.ProjectName, row.ProjectName);
+        Assert.AreEqual(ProjectStage.Planned.ProjectStageDisplayName, row.ProjectStageName);
+        Assert.AreEqual(organization.OrganizationID, row.LeadImplementer?.OrganizationID);
+        Assert.AreEqual(organization.DisplayName, row.LeadImplementer?.OrganizationName);
+        Assert.AreEqual(project.ProjectTypeID, row.ProjectType?.ProjectTypeID);
+        Assert.AreEqual(project.ProjectType.ProjectTypeName, row.ProjectType?.ProjectTypeName);
+        CollectionAssert.AreEquivalent(
+            priorityLandscapes.Select(x => x.PriorityLandscapeName).ToList(),
+            row.PriorityLandscapes.Select(x => x.PriorityLandscapeName).ToList());
+        Assert.AreEqual(47.25, row.Latitude);
+        Assert.AreEqual(-120.5, row.Longitude);
     }
 
     [TestMethod]

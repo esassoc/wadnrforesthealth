@@ -97,4 +97,31 @@ public class CountyControllerHttpTests
         Assert.IsNotNull(detail);
         Assert.AreEqual("<p>roundtrip</p>", detail.CountyContent);
     }
+
+    [TestMethod]
+    public async Task ListProjectsForCountyID_ReturnsPendingProjectToAdminOnly()
+    {
+        var project = await ProjectHelper.CreatePendingApprovalProjectWithValidLookupsAsync(
+            AssemblySteps.DbContext, AssemblySteps.TestAdminPersonID);
+        try
+        {
+            AssemblySteps.DbContext.ProjectCounties.Add(new ProjectCounty { ProjectID = project.ProjectID, CountyID = _testCountyID });
+            await AssemblySteps.DbContext.SaveChangesWithNoAuditingAsync();
+
+            var route = RouteHelper.GetRouteFor<CountyController>(c => c.ListProjectsForCountyID(_testCountyID));
+            var adminResult = await AssemblySteps.AdminHttpClient.GetAsync(route);
+            var anonymousResult = await AssemblySteps.UnauthenticatedHttpClient.GetAsync(route);
+
+            Assert.IsTrue(adminResult.IsSuccessStatusCode, $"Route: {route}\n{await adminResult.Content.ReadAsStringAsync()}");
+            Assert.IsTrue(anonymousResult.IsSuccessStatusCode, $"Route: {route}\n{await anonymousResult.Content.ReadAsStringAsync()}");
+            var adminRows = await adminResult.DeserializeContentAsync<List<ProjectCountyDetailGridRow>>();
+            var anonymousRows = await anonymousResult.DeserializeContentAsync<List<ProjectCountyDetailGridRow>>();
+            Assert.AreEqual(1, adminRows!.Count(x => x.ProjectID == project.ProjectID));
+            Assert.IsFalse(anonymousRows!.Any(x => x.ProjectID == project.ProjectID));
+        }
+        finally
+        {
+            await ProjectHelper.DeleteProjectAsync(AssemblySteps.DbContext, project.ProjectID);
+        }
+    }
 }

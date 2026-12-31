@@ -13,6 +13,16 @@ test.describe("Public detail pages", () => {
         await expect(page.locator(".card").first()).toBeVisible();
     });
 
+    test("County detail Projects grid shows the same columns as the Fund Source projects grid", async ({ publicPage: page }) => {
+        // The grid only renders the columns in view, so use a viewport wide enough for all of them.
+        await page.setViewportSize({ width: 2400, height: 1200 });
+        await page.goto(`/counties/${testData.countyID}`);
+        await expect(page.locator(".ag-header-cell-text")).toHaveText(
+            ["Project", "Stage", "Lead Implementer", "Project Type", "Priority Landscapes", "Latitude", "Longitude"],
+            { timeout: 15000 }
+        );
+    });
+
     test("Project fact sheet page loads", async ({ publicPage: page }) => {
         await page.goto(`/projects/fact-sheet/${testData.projectID}`);
         await expect(page.locator("main, .fact-sheet, .page-header").first()).toBeVisible({ timeout: 15000 });

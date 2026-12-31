@@ -82,10 +82,6 @@ export class CountyDetailComponent implements OnInit, AfterViewChecked {
     public OverlayMode = OverlayMode;
     public MapLayerSortOrder = MAP_LAYER_SORT_ORDER;
     public columnDefs: ColDef<ProjectCountyDetailGridRow>[] = [];
-    public pinnedTotalsRow = {
-        fields: ["EstimatedTotalCost", "TotalAmount"],
-        filteredOnly: true,
-    };
 
     @ViewChild("tinyMceEditor") tinyMceEditor: EditorComponent;
     public tinyMceConfig: object;
@@ -161,41 +157,29 @@ export class CountyDetailComponent implements OnInit, AfterViewChecked {
         this.projectsIsLoading$ = toLoadingState(this.projects$);
 
         this.columnDefs = [
-            this.utilityFunctions.createLinkColumnDef("FHT Project Number", "FhtProjectNumber", "ProjectID", {
-                InRouterLink: "/projects/",
-                FieldDefinitionType: "FhtProjectNumber",
-            }),
             this.utilityFunctions.createLinkColumnDef("Project", "ProjectName", "ProjectID", {
                 InRouterLink: "/projects/",
-                FieldDefinitionType: "ProjectName",
             }),
-            this.utilityFunctions.createLinkColumnDef("Primary Contact Organization", "PrimaryContactOrganization.OrganizationName", "PrimaryContactOrganization.OrganizationID", {
+            this.utilityFunctions.createBasicColumnDef("Stage", "ProjectStageName", {
+                CustomDropdownFilterField: "ProjectStageName",
+            }),
+            this.utilityFunctions.createLinkColumnDef("Lead Implementer", "LeadImplementer.OrganizationName", "LeadImplementer.OrganizationID", {
                 InRouterLink: "/organizations/",
-                FieldDefinitionType: "PrimaryContactOrganization",
-                CustomDropdownFilterField: "PrimaryContactOrganization.OrganizationName",
+                FieldDefinitionType: "LeadImplementerOrganization",
+                CustomDropdownFilterField: "LeadImplementer.OrganizationName",
             }),
-            this.utilityFunctions.createBasicColumnDef("Project Stage", "ProjectStage.ProjectStageName", {
-                FieldDefinitionType: "ProjectStage",
-                CustomDropdownFilterField: "ProjectStage.ProjectStageName",
+            this.utilityFunctions.createBasicColumnDef("Project Type", "ProjectType.ProjectTypeName", {
+                FieldDefinitionType: "ProjectType",
+                CustomDropdownFilterField: "ProjectType.ProjectTypeName",
             }),
-            this.utilityFunctions.createDateColumnDef("Initiation Date", "ProjectInitiationDate", "M/d/yyyy", {
-                FieldDefinitionType: "ProjectInitiationDate",
+            this.utilityFunctions.createMultiLinkColumnDef("Priority Landscapes", "PriorityLandscapes", "PriorityLandscapeID", "PriorityLandscapeName", {
+                InRouterLink: "/priority-landscapes/",
+                FieldDefinitionType: "PriorityLandscape",
+                FieldDefinitionLabelOverride: "Priority Landscapes",
+                CustomDropdownFilterField: "PriorityLandscapes.PriorityLandscapeName",
             }),
-            this.utilityFunctions.createDateColumnDef("Expiration Date", "ExpirationDate", "M/d/yyyy", {
-                FieldDefinitionType: "ExpirationDate",
-            }),
-            this.utilityFunctions.createDateColumnDef("Completion Date", "CompletionDate", "M/d/yyyy", {
-                FieldDefinitionType: "CompletionDate",
-            }),
-            this.utilityFunctions.createCurrencyColumnDef("Estimated Total Cost", "EstimatedTotalCost", {
-                MaxDecimalPlacesToDisplay: 0,
-                FieldDefinitionType: "EstimatedTotalCost",
-            }),
-            this.utilityFunctions.createCurrencyColumnDef("Total Amount", "TotalAmount", {
-                MaxDecimalPlacesToDisplay: 0,
-                FieldDefinitionType: "ProjectFundSourceAllocationRequestTotalAmount",
-            }),
-            this.utilityFunctions.createBasicColumnDef("Project Description", "ProjectDescription", { FieldDefinitionType: "ProjectDescription" }),
+            this.utilityFunctions.createLatLonColumnDef("Latitude", "Latitude"),
+            this.utilityFunctions.createLatLonColumnDef("Longitude", "Longitude"),
         ];
     }
 

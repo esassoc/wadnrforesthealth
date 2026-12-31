@@ -30333,43 +30333,31 @@
             "type": "string",
             "nullable": true
           },
-          "FhtProjectNumber": {
+          "ProjectStageName": {
             "type": "string",
             "nullable": true
           },
-          "PrimaryContactOrganization": {
+          "LeadImplementer": {
             "$ref": "#/components/schemas/OrganizationLookupItem"
           },
-          "ProjectStage": {
-            "$ref": "#/components/schemas/ProjectStageLookupItem"
+          "ProjectType": {
+            "$ref": "#/components/schemas/ProjectTypeLookupItem"
           },
-          "ProjectInitiationDate": {
-            "type": "string",
-            "format": "date",
+          "PriorityLandscapes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriorityLandscapeLookupItem"
+            },
             "nullable": true
           },
-          "ExpirationDate": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
-          },
-          "CompletionDate": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
-          },
-          "EstimatedTotalCost": {
+          "Latitude": {
             "type": "number",
             "format": "double",
             "nullable": true
           },
-          "TotalAmount": {
+          "Longitude": {
             "type": "number",
             "format": "double",
-            "nullable": true
-          },
-          "ProjectDescription": {
-            "type": "string",
             "nullable": true
           }
         },
