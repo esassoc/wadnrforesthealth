@@ -8,7 +8,7 @@ export const environment = {
         // Leave clientToken empty locally so dev noise is not forwarded to Datadog.
         clientToken: "",
         site: "datadoghq.com",
-        service: "wadnr-web",
+        service: "wadnr-angular",
         env: "local",
     },
     auth0: {
